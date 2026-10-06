@@ -1,0 +1,28 @@
+/* Calculator layout. Loads after ../../styles/main.css */
+.calculator-container{max-width:1200px;margin:0 auto;padding:var(--s4) var(--s3)}
+.calculator-hero{margin-bottom:var(--s4)}
+.subtitle{color:var(--muted);margin:0}
+.calculator-grid{display:grid;gap:var(--s3)}
+.calculator-section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4)}
+.control-group{margin-bottom:var(--s3)}
+.control-group label,.result-item label{display:block;font-weight:600;font-size:.875rem;margin-bottom:var(--s2);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.control-group small{display:block;color:var(--muted);margin-top:var(--s1)}
+.button-group{display:flex;gap:var(--s2);flex-wrap:wrap}
+.button-group .btn{flex:1;padding:0 var(--s3)}
+.preset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2)}
+.btn-preset{font-size:.875rem;padding:0 var(--s2)}
+.input-field{width:100%;min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);font:inherit;font-family:var(--mono)}
+.input-large{min-height:72px;font-size:2rem;font-weight:700;text-align:center}
+.active-input-card{padding:var(--s3) 0}
+.mode-hint{color:var(--muted);font-size:.9375rem}
+.result-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s3);padding:var(--s3);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:var(--s3)}
+.result-value{font-family:var(--mono);font-size:1.75rem;font-weight:700;color:var(--green)}
+.info-box{background:var(--bg);border-radius:var(--radius);padding:var(--s3)}
+.info-box dt{font-weight:700;margin-top:var(--s2)}
+.info-box dd{margin:0;color:var(--muted)}
+.advanced-options summary{list-style:none;margin-bottom:var(--s3)}
+.error-message{background:#FDECEA;color:#8A1C12;border:1px solid #F3B9B3;border-radius:var(--radius);padding:var(--s2) var(--s3)}
+.share-section{margin-top:var(--s4)}
+@media (min-width:1000px){
+  .calculator-grid{grid-template-columns:1fr 0.8fr 1fr}
+}

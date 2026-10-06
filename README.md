@@ -1,75 +1,25 @@
-# React + TypeScript + Vite
+# Bikes Explained: Gearing Calculator
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Static site (no build step) for exploring gear ratio, development, cadence, speed and power.
 
-Currently, two official plugins are available:
+## Layout
+- `public/` is deployed as-is (Cloudflare Pages output directory)
+- `public/app/gearing/` the Bike Gearing Lab app (`index.html`, `app.css`, `app.js`), ported from prototype v0.7
+- `src/tests/smoke.test.js` loads the app in jsdom and exercises it (`npm test`)
+- `doc/` specifications
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+## Develop
+```
+npm test      # run engine tests
+npm run dev   # serve ./public at http://localhost:3000
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Status
+Port step 1 complete: prototype v0.7 runs unchanged in this repo.
+Next: extract calculation functions into a module and test them against spec v0.7; then visual redesign.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Note
+The app's Content Security Policy (meta tag in `index.html`) allows only same-origin scripts. Adding Cloudflare Web Analytics will require allowing its beacon host.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+## License
+MIT

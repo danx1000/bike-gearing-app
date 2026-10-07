@@ -1,72 +1,18 @@
-const presets={
- road_current_5034:{group:'Road — Current/common',name:'Road 2× 50/34 + 11–36 (12-speed)',front:[34,50],rear:[11,12,13,14,15,17,19,21,24,28,32,36],tire:[28,622]},
- road_current_5236:{group:'Road — Current/common',name:'Road 2× 52/36 + 11–34 (12-speed)',front:[36,52],rear:[11,12,13,14,15,17,19,21,24,27,30,34],tire:[28,622]},
- road_old_28:{group:'Road — Older/common',name:'Road 2× 50/34 + 11–28 (11-speed)',front:[34,50],rear:[11,12,13,14,15,17,19,21,23,25,28],tire:[28,622]},
- road_old_32:{group:'Road — Older/common',name:'Road 2× 50/34 + 11–32 (11-speed)',front:[34,50],rear:[11,12,13,14,16,18,20,22,25,28,32],tire:[28,622]},
- road_old_5236:{group:'Road — Older/common',name:'Road 2× 52/36 + 11–28 (11-speed)',front:[36,52],rear:[11,12,13,14,15,17,19,21,23,25,28],tire:[28,622]},
- road_old_5339:{group:'Road — Older/common',name:'Road 2× 53/39 + 11–28 (11-speed)',front:[39,53],rear:[11,12,13,14,15,17,19,21,23,25,28],tire:[25,622]},
- gravel_2x:{group:'Gravel — Current/common',name:'Gravel 2× 46/30 + 11–36 (12-speed)',front:[30,46],rear:[11,12,13,15,17,19,21,24,28,32,34,36],tire:[40,622]},
- gravel_1x40:{group:'Gravel — Current/common',name:'Gravel 1× 40 + 11–44 (12-speed)',front:[40],rear:[11,12,13,15,17,19,21,24,28,32,38,44],tire:[40,622]},
- gravel_1x42:{group:'Gravel — Current/common',name:'Gravel 1× 42 + 10–44 (12-speed)',front:[42],rear:[10,11,12,13,15,17,19,21,24,28,36,44],tire:[40,622]},
- gravel_old_2x:{group:'Gravel — Older/common',name:'Gravel 2× 48/32 + 11–34 (10-speed)',front:[32,48],rear:[11,13,15,17,19,21,24,27,30,34],tire:[38,622]},
- gravel_old_4630:{group:'Gravel — Older/common',name:'Gravel 2× 46/30 + 11–36 (10-speed)',front:[30,46],rear:[11,13,15,17,19,21,24,28,32,36],tire:[38,622]},
- gravel_old_1x:{group:'Gravel — Older/common',name:'Gravel 1× 42 + 11–42 (10-speed)',front:[42],rear:[11,13,15,18,21,24,28,32,36,42],tire:[38,622]},
- hybrid_3x9:{group:'Hybrid / commuter — Older/common',name:'Hybrid 3× 48/36/26 + 11–34 (9-speed)',front:[26,36,48],rear:[11,13,15,17,20,23,26,30,34],tire:[38,622]},
- hybrid_3x7:{group:'Hybrid / commuter — Older/common',name:'Hybrid 3× 48/38/28 + 14–34 (7-speed)',front:[28,38,48],rear:[14,16,18,21,24,28,34],tire:[38,622]},
- mtb_51:{group:'Mountain — Current/common',name:'Mountain 1× 32 + 10–51 (12-speed)',front:[32],rear:[10,12,14,16,18,21,24,28,33,39,45,51],tire:[61,622]},
- mtb_52:{group:'Mountain — Current/common',name:'Mountain 1× 32 + 10–52 (12-speed)',front:[32],rear:[10,12,14,16,18,21,24,28,33,39,45,52],tire:[61,622]},
- mtb_3x8:{group:'Mountain — Older/common',name:'Mountain 3× 44/32/22 + 11–34 (8-speed)',front:[22,32,44],rear:[11,13,15,18,21,24,28,34],tire:[54,559]},
- mtb_2x10:{group:'Mountain — Older/common',name:'Mountain 2× 36/22 + 11–36 (10-speed)',front:[22,36],rear:[11,13,15,17,19,21,24,28,32,36],tire:[57,584]},
- mtb_1x11:{group:'Mountain — Older/common',name:'Mountain 1× 30 + 11–42 (11-speed)',front:[30],rear:[11,13,15,17,19,21,24,28,32,36,42],tire:[57,584]},
- mtb_1x12:{group:'Mountain — Older/common',name:'Mountain 1× 32 + 10–50 (12-speed)',front:[32],rear:[10,12,14,16,18,21,24,28,32,36,42,50],tire:[60,622]}
-};
-
-
-delete presets.hybrid_3x9;delete presets.hybrid_3x7;delete presets.mtb_3x8;
-presets.road_current_5034.rear=[11,12,13,14,15,17,19,21,24,28,32,34];
-presets.gravel_2x.rear=[11,13,15,17,19,21,24,28,32,36];
-presets.gravel_1x40.rear=[10,12,14,16,18,21,24,28,32,38,44];
+const {G,LB_KG,DENSITY_FACTOR,AREA_FACTOR,MAX_SPEED,elevationPresets,defaultRide,circumference,calculate,summarize,numberedGears,crossChain,closestGear,startingGear,solveClimb:solveClimbCore,parseTeeth,strictNumber,withinBounds,nearOverlap,cadenceAdvice:cadenceAdviceCore,powerGuidance,presets:basePresets}=window.GearingEngine;
+const presets=JSON.parse(JSON.stringify(basePresets));
 for(const p of Object.values(presets)){p.category=p.name.split(' ')[0];p.group=p.category+' examples';p.name=presetLabel(p);}
-
+function solveClimb(ride,target,cadence,candidates){const r=solveClimbCore(ride,target,cadence,candidates);r.matches.forEach(m=>{m.name=presetLabel(m.p,true);});return r;}
+function cadenceAdvice(c,setup,mode){const st=setup||state.active;return cadenceAdviceCore(c,summarize(st.data),mode||state.ride.inputMode);}
 'use strict';
-const G = 9.80665;
-const LB_KG = 0.45359237;
 const $ = id => document.getElementById(id);
 const copy = value => JSON.parse(JSON.stringify(value));
-const defaultRide = () => ({cadence:80,grade:0,riderKg:175*LB_KG,bikeKg:22*LB_KG,cda:.4,crr:.005,eff:.97,rho:1.225});
 // Pure calculation functions: no document, state, storage, or network dependency.
-function circumference(p){return p.measuredM ?? Math.PI*(p.tire[1]+2*p.tire[0])/1000;}
-function calculate(p,fi,ri,ride){
- const f=p.front[fi],r=p.rear[ri],ratio=f/r,c=circumference(p),dev=c*ratio,v=ride.inputMode==='speed'?ride.speedMps:dev*ride.cadence/60,cadence=ride.inputMode==='speed'?60*v/dev:ride.cadence;
- const theta=Math.atan(ride.grade/100),m=ride.riderKg+ride.bikeKg;
- const aero=.5*ride.rho*ride.cda*v**3,rolling=ride.crr*m*G*Math.cos(theta)*v,gravity=m*G*Math.sin(theta)*v;
- const wheel=aero+rolling+gravity,pedal=Math.max(0,wheel/ride.eff);
- if(![ratio,c,dev,v,wheel,pedal].every(Number.isFinite))throw new Error('Unable to calculate with these settings.');
- return {f,r,ratio,dev,v,cadence,pedal,wheel,aero,rolling,gravity,gearInches:c/Math.PI/.0254*ratio,wheelRpm:v/c*60};
-}
-function summarize(p){const min=Math.min(...p.front)/Math.max(...p.rear),max=Math.max(...p.front)/Math.min(...p.rear);return {min,max,range:max/min*100,minDev:circumference(p)*min,maxDev:circumference(p)*max};}
-function parseTeeth(raw,minCount,maxCount,min,max){
- const parts=raw.split(',').map(x=>x.trim());
- if(!raw.trim()||parts.some(x=>!/^\d+$/.test(x)))throw new Error('Use comma-separated whole tooth counts only. Do not leave empty entries.');
- if(parts.length<minCount||parts.length>maxCount)throw new Error(minCount===maxCount?`Enter exactly ${minCount} tooth count${minCount===1?'':'s'} to match the chainring selector.`:`Enter ${minCount}–${maxCount} tooth counts.`);
- const values=parts.map(Number);
- if(values.some(n=>!Number.isSafeInteger(n)||n<min||n>max))throw new Error(`Each tooth count must be a whole number from ${min} to ${max}.`);
- const duplicate=values.find((n,i)=>values.indexOf(n)!==i);
- if(duplicate!==undefined)throw new Error(`Duplicate tooth count: ${duplicate}. Each value must be unique.`);
- return values.sort((a,b)=>a-b);
-}
-function strictNumber(raw,min,max,integer=false){
- if(!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw.trim()))throw new Error('Enter a number. Blank, exponent, and malformed values are not accepted.');
- const n=Number(raw);if(!Number.isFinite(n)||n<min||n>max||(integer&&!Number.isInteger(n)))throw new Error(`Enter ${integer?'a whole number':'a number'} from ${min} to ${max}.`);return n;
-}
 let state={elevation:'sea',ride:defaultRide(),units:'imperial',mode:'understanding',active:makePreset('road_current_5034'),baseline:makePreset('road_current_5034'),comparison:null};
-let teaching='Choose a front chainring or rear sprocket to see how each pedal turn moves the bike.';
+let teaching=null;
 let editorTarget='active',editorReturn=null,announceTimer=null,zoomReturn=null,zoom={scale:1,x:300,y:150};
 const current=()=>state.active.data;
-const DENSITY_FACTOR=.3048**3/LB_KG, AREA_FACTOR=1/.09290304, MAX_SPEED=60*.44704;
-const elevationPresets={sea:{rho:1.225,imperial:'Sea level',metric:'Sea level'},ft3000:{rho:1.121033254824899,imperial:'3,000 ft',metric:'914 m'},ft5000:{rho:1.0555847775465552,imperial:'5,000 ft',metric:'1,524 m'},ft10000:{rho:.9047733717124179,imperial:'10,000 ft',metric:'3,048 m'}};
 const displayedValues={};let transferredCadence=false,transferredSpeed=false;
-function boundedDisplay(value,low,high,decimals){const text=value.toFixed(decimals);return Number(text)<low||Number(text)>high?String(value):text;}
+function boundedDisplay(value,low,high,decimals){const text=value.toFixed(decimals);if(value<low||value>high)return text;return Number(text)<low||Number(text)>high?String(value):text;}
 function writeValue(id,value){$(id).value=String(value);displayedValues[id]=String(value);}
 function activeCalculation(){return calculate(current(),state.active.fi,state.active.ri,state.ride);}
 function syncDriveInputs(writeMaster=false){
@@ -85,7 +31,7 @@ function switchDrive(){
  if(invalid.length){$('status').textContent='Correct the marked input before changing how speed and cadence are set.';return;}
  const c=activeCalculation(),toCadence=state.ride.inputMode==='speed';
  state.ride.cadence=c.cadence;state.ride.speedMps=c.v;state.ride.inputMode=toCadence?'cadence':'speed';
- transferredCadence=toCadence&&(c.cadence<30||c.cadence>130);transferredSpeed=!toCadence&&c.v>MAX_SPEED;
+ transferredCadence=toCadence&&(c.cadence<30||c.cadence>130);transferredSpeed=!toCadence&&!withinBounds(c.v,0,MAX_SPEED);
  setError('cadence',transferredCadence?'Calculated cadence is outside the editable 30–130 rpm range. Enter a value in range, or choose Set speed instead.':'');
  setError('desiredSpeed',transferredSpeed?'Calculated speed is outside the editable range. Enter a speed in range, or choose Set cadence instead.':'');syncDriveInputs(true);refreshInputNotice();
  teaching=toCadence?'Cadence now stays fixed when you shift, so your speed changes.':'Speed now stays fixed when you shift, so your pedaling rate changes.';
@@ -134,7 +80,7 @@ function renderRows(container,p,selected,interactive){
  const name=el('span',`Gear ${g.n}`);if(chosen)name.append(el('small','Selected'));
  const teeth=el('span',`${g.f}×${g.r}`);const ratio=el('span',g.ratio.toFixed(2));ratio.prepend(el('small','Ratio'));const dist=el('span',distance(g.dev));dist.append(el('small',advisory?'Chain angle':overlap?'Near overlap':'per turn'));
  row.replaceChildren(name,teeth,ratio,dist);
- if(interactive){row.setAttribute('aria-pressed',String(!!chosen));row.setAttribute('aria-label',`Gear ${g.n}, front ${g.f} teeth, rear ${g.r} teeth, ratio ${g.ratio.toFixed(2)}, ${distance(g.dev)} per pedal turn${advisory?', cross-chain advisory':''}${overlap?', near-overlap ratio':''}`);}else container.append(row);
+ if(interactive){row.setAttribute('aria-pressed',String(!!chosen));row.removeAttribute('aria-label'); /* accessible name comes from the visible text (WCAG 2.5.3) */}else container.append(row);
  });container.scrollTop=scroll;
 }
 function renderMain(){
@@ -149,11 +95,11 @@ function renderMain(){
  const guidance=cadenceAdvice(c);$('cadenceGuidance').hidden=!guidance.text;$('cadenceGuidance').className='cadence-guidance '+guidance.level;
  $('cadenceGuidance').textContent=guidance.text?guidance.text:'';
  $('resultWeight').textContent=`Rider ${weight(state.ride.riderKg)} ${state.units==='imperial'?'lb':'kg'} · Bike ${weight(state.ride.bikeKg)} ${state.units==='imperial'?'lb':'kg'}`;
- $('setupDetails').textContent=describe(p);$('explainText').textContent=teaching;
+ $('setupDetails').textContent=describe(p);$('explainText').textContent=teaching||`${c.f} front teeth and ${c.r} rear teeth give ${c.ratio.toFixed(2)} wheel turns per pedal turn, so each pedal turn moves the bike ${distance(c.dev)}.`;
  const notices=[];if(c.v>0&&c.wheel<=0)notices.push('Gravity can sustain or increase this speed. No pedal power is needed; coasting or braking may be required.');
  if(crossChain(p,a.fi,a.ri))notices.push('Generic cross-chain advisory: this extreme chain angle may increase noise, friction, or wear. Manufacturer guidance varies.');
  $('advisory').textContent=notices.join(' ');
- [['front',p.front,a.fi],['rear',p.rear,a.ri]].forEach(([part,teeth,index])=>teeth.forEach((t,i)=>{const b=$(`${part}-${i}`);b.setAttribute('aria-pressed',String(index===i));b.setAttribute('aria-label',`${part==='front'?'Front chainring':'Rear sprocket'} ${t} teeth${index===i?', selected':''}`);}));
+ [['front',p.front,a.fi],['rear',p.rear,a.ri]].forEach(([part,teeth,index])=>teeth.forEach((t,i)=>{const b=$(`${part}-${i}`);b.setAttribute('aria-pressed',String(index===i));b.setAttribute('aria-label',`${t}T ${part==='front'?'front chainring':'rear sprocket'}, ${t} teeth${index===i?', selected':''}`);}));
  $('frontSmaller').hidden=$('frontLarger').hidden=p.front.length===1;
  $('frontSmaller').disabled=a.fi===0;$('frontLarger').disabled=a.fi===p.front.length-1;$('rearSmaller').disabled=a.ri===0;$('rearLarger').disabled=a.ri===p.rear.length-1;
  $('frontSmaller').textContent=a.fi>0?`Smaller front · ${p.front[a.fi-1]}T`:'Smaller front';$('frontLarger').textContent=a.fi<p.front.length-1?`Larger front · ${p.front[a.fi+1]}T`:'Larger front';$('rearSmaller').textContent=a.ri>0?`Smaller rear · ${p.rear[a.ri-1]}T`:'Smaller rear';$('rearLarger').textContent=a.ri<p.rear.length-1?`Larger rear · ${p.rear[a.ri+1]}T`:'Larger rear';
@@ -223,7 +169,7 @@ function updateRide(id){
  else if(id==='rho'||id==='cda'){
   const factor=physicsFactor(id),[low,high]=fieldRules[id];
   n=strictNumber($(id).value,low*factor,high*factor)/factor;
-  if(n<low-1e-12||n>high+1e-12)throw new Error('Value is outside the supported physical range.');
+  if(!withinBounds(n,low,high))throw new Error('Value is outside the supported physical range.');
   state.ride[id]=Math.min(high,Math.max(low,n));
   if(id==='rho'){state.elevation='custom';syncElevation();}
  }else if(id==='desiredSpeed'){const factor=state.units==='imperial'?1/.44704:3.6;n=strictNumber($(id).value,0,MAX_SPEED*factor)/factor;state.ride.speedMps=n;}
@@ -265,43 +211,9 @@ $('closeZoom').addEventListener('click',closeZoom);$('zoomModal').addEventListen
 for(const [id,fn] of [['zoomIn',()=>zoom.scale+=.5],['zoomOut',()=>zoom.scale-=.5],['panLeft',()=>zoom.x-=40],['panRight',()=>zoom.x+=40],['panUp',()=>zoom.y-=25],['panDown',()=>zoom.y+=25],['zoomFit',()=>zoom={scale:1,x:300,y:150}]])$(id).addEventListener('click',()=>{fn();renderZoom();});
 // v0.7 behavior additions. All numerical helpers are pure and operate on arguments.
 function presetLabel(p,compact=false){const cat=p.category||p.name.split(' ')[0]||'Custom';return `${cat} · ${p.front.length}×${p.rear.length}${compact?'':` · Front ${[...p.front].reverse().join('/')} · Rear ${p.rear[0]}–${p.rear.at(-1)}`}`;}
-function numberedGears(p){return p.front.flatMap((f,fi)=>p.rear.map((r,ri)=>({f,r,fi,ri,ratio:f/r,dev:circumference(p)*f/r}))).sort((a,b)=>a.ratio-b.ratio||a.f-b.f||a.r-b.r).map((g,i)=>({...g,n:i+1}));}
-function crossChain(p,fi,ri){return p.front.length===2&&((fi===1&&ri>=p.rear.length-2)||(fi===0&&ri<=1));}
-function closestGear(p,target){const rows=numberedGears(p),best=Math.min(...rows.map(g=>Math.abs(g.dev-target)));return rows.filter(g=>Math.abs(g.dev-target)<=best+1e-6).sort((a,b)=>Number(crossChain(p,a.fi,a.ri))-Number(crossChain(p,b.fi,b.ri))||a.n-b.n)[0];}
-function startingGear(p,speed){const v=speed>0?speed:15*.44704,rows=numberedGears(p),best=Math.min(...rows.map(g=>Math.abs(60*v/g.dev-85)));return rows.filter(g=>Math.abs(60*v/g.dev-85)<=best+1e-6).sort((a,b)=>Number(crossChain(p,a.fi,a.ri))-Number(crossChain(p,b.fi,b.ri))||a.n-b.n)[0];}
 function makePreset(key){const p=copy(presets[key]);p.sourceId=key;const g=startingGear(p,15*.44704);return {data:p,fi:g.fi,ri:g.ri};}
 function startSpeedInput(){state.ride.inputMode='speed';state.ride.speedMps=15*.44704;const g=startingGear(current(),state.ride.speedMps);state.active.fi=g.fi;state.active.ri=g.ri;}
 function describe(p){return `Front: ${[...p.front].reverse().join('/')} teeth · Rear: ${p.rear[0]}–${p.rear.at(-1)} teeth · ${p.rear.length} rear sprockets. ${tireLabel(p)}; ${p.measuredM?'measured':'estimated'} circumference ${(circumference(p)*1000).toFixed(0)} mm. ${p.sourceId?'Representative sequence; confirm your components.':'Custom sequence; component fit is not assessed.'}`;}
-function cadenceAdvice(c,setup,mode){
- if(c.v===0||c.wheel<=0)return {level:'none',text:''};
- const input=mode||state.ride.inputMode,st=setup||state.active,s=summarize(st.data),low=c.cadence<50,high=c.cadence>100;
- if(!low&&!high)return {level:'none',text:''};
- const heading=low?'Very slow pedaling.':c.cadence>120?'Very high cadence.':'Fast pedaling.';
- let text;
- if(input==='cadence')text=low?'Increase the entered cadence if you want to pedal faster.':'Lower the entered cadence if you want to pedal more slowly.';
- else if(low)text=c.dev<=s.minDev+1e-9?'This setup is already in its lowest gear. A higher target speed would increase cadence, but would also change estimated power.':'Choose a lower gear to pedal faster at your selected speed.';
- else text=c.dev>=s.maxDev-1e-9?'This setup is already in its highest gear. A lower target speed would reduce cadence.':'Choose a higher gear or reduce your target speed.';
- return {level:c.cadence>120?'strong':low?'slow':'fast',text:heading+' '+text};
-}
-function powerGuidance(c,ride,target,enabled){
- if(c.v<=0||c.wheel<=0)return {band:'',flag:'',id:''};
- let band='';const pct=enabled?c.pedal/target*100:0;
- if(enabled)band=pct<75?'Well below selected climbing target':pct<90?'Below selected climbing target':pct<=110?'Near selected climbing target':pct<=130?'Above selected climbing target':'Well above selected climbing target';
- if(enabled&&ride.grade===0&&pct>130)return {band:'',id:'FLAG-002',flag:ride.inputMode==='speed'?'Your selected speed requires substantially more estimated power than the selected climbing target. Reducing speed would lower the estimate.':'The speed produced by this gear at your entered cadence requires substantially more estimated power than the selected climbing target. A lower gear or lower cadence would reduce speed and the estimate.'};
- if(ride.grade>3&&c.pedal<40)return {band,id:'FLAG-003',flag:ride.inputMode==='speed'?'Your selected speed gives a low estimated climbing power. Check that the speed matches the climb you want to explore.':'This gear at your entered cadence gives a low estimated climbing speed and power. Check that the cadence matches the climb you want to explore.'};
- if(ride.inputMode==='cadence'&&ride.grade===0&&c.v<8*.44704)return {band,id:'FLAG-001',flag:'At your entered cadence, this gear produces a low road speed. Select a higher gear or increase cadence if you want to go faster.'};
- return {band,flag:'',id:''};
-}
-function solveClimb(ride,target,cadence,candidates){
- if(ride.grade<0||ride.grade>20||target<50||target>500||cadence<60||cadence>90)throw new Error('Choose a grade from 0% to 20% and valid climbing targets.');
- const theta=Math.atan(ride.grade/100),m=ride.riderKg+ride.bikeKg;
- const power=v=>(.5*ride.rho*ride.cda*v**3+ride.crr*m*G*Math.cos(theta)*v+m*G*Math.sin(theta)*v)/ride.eff;
- let lo=0,hi=5;while(power(hi)<target&&hi<30)hi=Math.min(30,hi*2);
- if(power(hi)<target)throw new Error('Unable to calculate with these settings.');
- for(let i=0;i<100&&hi-lo>.000001;i++){const mid=(lo+hi)/2;if(power(mid)<target)lo=mid;else hi=mid;}
- const speed=(lo+hi)/2,dev=speed*60/cadence;
- return {speed,dev,matches:candidates.map(p=>{const s=summarize(p);return {name:presetLabel(p,true),p,min:s.min,minDev:s.minDev,cadence:60*speed/s.minDev,satisfied:s.minDev<=dev};})};
-}
 function diagramSVG(p,fi,ri,prefix){
  const f=p.front[fi],r=p.rear[ri],fr=25+f*.5,rr=13+r*.42,upperX=417+ri/(p.rear.length-1)*24;
  const min=p.front[0]+p.rear[0],max=p.front.at(-1)+p.rear.at(-1),u=max===min?.5:(f+r-min)/(max-min),cage=u<1/3?'retracted':u<2/3?'neutral':'extended';
@@ -313,7 +225,7 @@ function matchComparison(){const B=state.comparison.B,g=closestGear(B.data,activ
 function setMode(mode){if(!['understanding','compare','climb'].includes(mode))return;state.mode=mode;for(const m of ['understanding','compare','climb'])$(m).hidden=mode!==m;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));$('status').textContent='';if(mode==='compare'){seedComparison();renderCompare();}if(mode==='climb')renderClimb();}
 function resetActive(){
  state.ride=defaultRide();state.elevation='sea';transferredCadence=false;transferredSpeed=false;state.active=makePreset('road_current_5034');state.baseline=copy(state.active);climbTarget=180;climbCadence=75;targetEnabled=false;$('targetContext').checked=false;
- startSpeedInput();teaching='This ratio sets the distance per pedal turn; your selected speed determines how fast you pedal.';
+ startSpeedInput();teaching=null;
  for(const input of document.querySelectorAll('input[aria-invalid="true"]')){input.setAttribute('aria-invalid','false');const e=$(input.id+'Error');if(e)e.textContent='';}
  for(const detail of document.querySelectorAll('details'))detail.open=false;
  $('climbError').textContent='';refreshInputNotice();syncRideInputs();installActive(state.active,false);renderClimb();$('status').textContent='Defaults restored. Units and Comparison Setup preserved.';
@@ -326,11 +238,11 @@ function applyCustom(event){
  validate('customRear',()=>parseTeeth($('customRear').value,5,13,9,60));validate('customWidth',()=>strictNumber($('customWidth').value,10,150));validate('customBSD',()=>strictNumber($('customBSD').value,100,800));validate('measured',()=>$('measured').value===''?null:strictNumber($('measured').value,500,4000)/1000);
  if(errors.length){$('customError').textContent='Correct the marked fields. No setup changes have been applied.';$(errors[0]).focus();return;}
  const wheelChanged=values.customWidth!==previous.data.tire[0]||values.customBSD!==previous.data.tire[1];
- if(wheelChanged&&values.measured===previous.data.measuredM&&values.measured&&!$('confirmMeasured').checked){setError('measured','Confirm the measurement still applies to the changed wheel, or clear it.');$('measured').focus();return;}
+ let measuredCleared=false;if(wheelChanged&&values.measured&&values.measured===previous.data.measuredM&&!$('confirmMeasured').checked){values.measured=null;measuredCleared=true;}
  const data={category:'Custom',name:'Custom',group:'Custom',sourceId:null,front:values.customFront,rear:values.customRear,tire:[values.customWidth,values.customBSD],measuredM:values.measured};data.name=presetLabel(data);
  const f=data.front.indexOf(old.f),r=data.rear.indexOf(old.r),g=f>=0&&r>=0?{fi:f,ri:r}:closestGear(data,editorTarget==='active'?old.dev:activeCalculation().dev);
  const setup={data,fi:g.fi,ri:g.ri,origin:f>=0&&r>=0?previous.origin:editorTarget==='active'?'edit':'match'};
- if(editorTarget==='active'){teaching='Your updated components determine the distance traveled per pedal turn.';installActive(setup);}else{state.comparison.B=setup;renderCompare();}closeEditor();renderClimb();$('status').textContent='Components updated; selected tooth pair preserved where available.';
+ if(editorTarget==='active'){teaching='Your updated components determine the distance traveled per pedal turn.';installActive(setup);}else{state.comparison.B=setup;renderCompare();}closeEditor();renderClimb();$('status').textContent='Components updated; selected tooth pair preserved where available.'+(measuredCleared?' The wheel or tire changed, so the measured circumference was cleared and the tire-size estimate is used.':'');
 }
 
 // Runtime additions, installed after the original controls are wired.
@@ -381,14 +293,13 @@ function renderChooser(selected){const select=$('chooserResults'),prior=selected
  if([...select.options].some(o=>o.value===prior))select.value=prior;renderChooserDetail();}
 function renderChooserDetail(){const p=presets[$('chooserResults').value];$('chooserDetails').textContent=p?describe(p)+' Full rear sequence: '+p.rear.join(', ')+'.':'No example matches these details. Use Enter components to provide your full sequence.';$('applyChooser').disabled=!p;$('confirmWheel').checked=false;}
 function closeChooser(){$('setupChooser').close();chooserReturn?.focus();}
-function nearOverlap(rows,i){return (i>0&&rows[i].ratio/rows[i-1].ratio-1<=.03)||(i<rows.length-1&&rows[i+1].ratio/rows[i].ratio-1<=.03);}
 
 // Validated URL sharing. State remains local and is never uploaded by this file.
 function serialSetup(s){return {...s,selectedTeeth:[s.data.front[s.fi],s.data.rear[s.ri]]};}
 function serializeState(){return {v:7,units:state.units,mode:state.ride.inputMode,value:state.ride.inputMode==='speed'?state.ride.speedMps:state.ride.cadence,ride:state.ride,elevation:state.elevation,active:serialSetup(state.active),comparison:state.comparison?serialSetup(state.comparison.B):null,target:climbTarget,climbCadence,context:targetEnabled};}
-function validatedSetup(s){if(!s||typeof s!=='object'||!s.data)throw Error('Invalid setup');const p=s.data;const front=parseTeeth((p.front||[]).join(','),1,2,20,60),rear=parseTeeth((p.rear||[]).join(','),5,13,9,60);if(!Array.isArray(p.tire)||p.tire.length!==2)throw Error('Invalid tire');const num=(v,lo,hi)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<lo||v>hi)throw Error('Invalid number');return v;};const tire=[num(p.tire[0],10,150),num(p.tire[1],100,800)],measuredM=p.measuredM==null?null:num(p.measuredM,.5,4);if(!Array.isArray(s.selectedTeeth)||s.selectedTeeth.length!==2)throw Error('Invalid selected tooth pair');const fi=front.indexOf(s.selectedTeeth[0]),ri=rear.indexOf(s.selectedTeeth[1]);if(fi<0||ri<0)throw Error('Selected tooth pair not in setup');if(!Number.isInteger(fi)||!Number.isInteger(ri))throw Error('Invalid selected gear');const sourceId=typeof p.sourceId==='string'&&presets[p.sourceId]&&JSON.stringify(presets[p.sourceId].front)===JSON.stringify(front)&&JSON.stringify(presets[p.sourceId].rear)===JSON.stringify(rear)&&JSON.stringify(presets[p.sourceId].tire)===JSON.stringify(tire)?p.sourceId:null;const data={front,rear,tire,measuredM,sourceId,category:sourceId?presets[sourceId].category:'Custom',group:'Custom',name:'Custom'};data.name=presetLabel(data);return {data,fi,ri,origin:['manual','match','preserved','copy'].includes(s.origin)?s.origin:'manual'};}
-function loadShared(){const raw=new URLSearchParams(location.search).get('state');if(!raw)return;try{if(new TextEncoder().encode(raw).length>8192)throw Error('Oversized');const q=JSON.parse(raw);if(q.v!==7||!['speed','cadence'].includes(q.mode)||!['imperial','metric'].includes(q.units))throw Error('Version or mode');const num=(v,lo,hi)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<lo||v>hi)throw Error('Invalid ride');return v;};const ride=defaultRide();for(const [k,lo,hi] of [['grade',-10,20],['riderKg',80*LB_KG,350*LB_KG],['bikeKg',10*LB_KG,80*LB_KG],['cda',.15,.8],['crr',.0015,.02],['eff',.85,1],['rho',.9,1.35]])ride[k]=num(q.ride?.[k],lo,hi);ride.inputMode=q.mode;if(q.mode==='speed')ride.speedMps=num(q.value,0,MAX_SPEED);else ride.cadence=num(q.value,30,130);const active=validatedSetup(q.active),comparison=q.comparison?validatedSetup(q.comparison):null,target=num(q.target,50,500),cad=num(q.climbCadence,60,90);state.ride=ride;state.units=q.units;state.active=active;state.comparison=comparison?{A:active,B:comparison}:null;climbTarget=target;climbCadence=cad;targetEnabled=q.context===true;$('targetContext').checked=targetEnabled;state.elevation=elevationPresets[q.elevation]&&Math.abs(elevationPresets[q.elevation].rho-ride.rho)<1e-9?q.elevation:'custom';teaching='Shared setup loaded; select a gear to explore.';syncRideInputs();installActive(active);$('status').textContent='Shared setup loaded.';}catch{ $('status').textContent='Shared settings were invalid or unsupported. Defaults are shown.';}}
-function showShare(){const validRange=state.ride.inputMode==='speed'?state.ride.speedMps>=0&&state.ride.speedMps<=MAX_SPEED:state.ride.cadence>=30&&state.ride.cadence<=130;if(pendingErrors().length||!validRange){$('status').textContent='Correct the active input before creating a share link.';return;}const raw=JSON.stringify(serializeState());if(new TextEncoder().encode(raw).length>8192){$('status').textContent='These settings are too large to share.';return;}const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('state',raw);$('shareValue').value=url.href;$('shareHelp').textContent=location.protocol==='file:'?'This local link works only where the same file is available. Send the downloaded HTML file for review; on a hosted copy the link can carry these settings.':'This link includes gearing and ride settings. No account or server storage is used.';$('shareDialog').showModal();$('shareValue').focus();$('shareValue').select();}
+function validatedSetup(s){if(!s||typeof s!=='object'||!s.data)throw Error('Invalid setup');const p=s.data;const front=parseTeeth((p.front||[]).join(','),1,2,20,60),rear=parseTeeth((p.rear||[]).join(','),5,13,9,60);if(!Array.isArray(p.tire)||p.tire.length!==2)throw Error('Invalid tire');const num=(v,lo,hi)=>{if(typeof v!=='number'||!withinBounds(v,lo,hi))throw Error('Invalid number');return v;};const tire=[num(p.tire[0],10,150),num(p.tire[1],100,800)],measuredM=p.measuredM==null?null:num(p.measuredM,.5,4);if(!Array.isArray(s.selectedTeeth)||s.selectedTeeth.length!==2)throw Error('Invalid selected tooth pair');const fi=front.indexOf(s.selectedTeeth[0]),ri=rear.indexOf(s.selectedTeeth[1]);if(fi<0||ri<0)throw Error('Selected tooth pair not in setup');if(!Number.isInteger(fi)||!Number.isInteger(ri))throw Error('Invalid selected gear');const sourceId=typeof p.sourceId==='string'&&presets[p.sourceId]&&JSON.stringify(presets[p.sourceId].front)===JSON.stringify(front)&&JSON.stringify(presets[p.sourceId].rear)===JSON.stringify(rear)&&JSON.stringify(presets[p.sourceId].tire)===JSON.stringify(tire)?p.sourceId:null;const data={front,rear,tire,measuredM,sourceId,category:sourceId?presets[sourceId].category:'Custom',group:'Custom',name:'Custom'};data.name=presetLabel(data);return {data,fi,ri,origin:['manual','match','preserved','copy'].includes(s.origin)?s.origin:'manual'};}
+function loadShared(){const raw=new URLSearchParams(location.search).get('state');if(!raw)return;try{if(new TextEncoder().encode(raw).length>8192)throw Error('Oversized');const q=JSON.parse(raw);if(q.v!==7||!['speed','cadence'].includes(q.mode)||!['imperial','metric'].includes(q.units))throw Error('Version or mode');const num=(v,lo,hi)=>{if(typeof v!=='number'||!withinBounds(v,lo,hi))throw Error('Invalid ride');return v;};const ride=defaultRide();for(const [k,lo,hi] of [['grade',-10,20],['riderKg',80*LB_KG,350*LB_KG],['bikeKg',10*LB_KG,80*LB_KG],['cda',.15,.8],['crr',.0015,.02],['eff',.85,1],['rho',.9,1.35]])ride[k]=num(q.ride?.[k],lo,hi);ride.inputMode=q.mode;if(q.mode==='speed')ride.speedMps=num(q.value,0,MAX_SPEED);else ride.cadence=num(q.value,30,130);const active=validatedSetup(q.active),comparison=q.comparison?validatedSetup(q.comparison):null,target=num(q.target,50,500),cad=num(q.climbCadence,60,90);state.ride=ride;state.units=q.units;state.active=active;state.comparison=comparison?{A:active,B:comparison}:null;climbTarget=target;climbCadence=cad;targetEnabled=q.context===true;$('targetContext').checked=targetEnabled;state.elevation=elevationPresets[q.elevation]&&Math.abs(elevationPresets[q.elevation].rho-ride.rho)<1e-9?q.elevation:'custom';teaching='Shared setup loaded; select a gear to explore.';syncRideInputs();installActive(active);$('status').textContent='Shared setup loaded.';}catch{ $('status').textContent='Shared settings were invalid or unsupported. Defaults are shown.';}}
+function showShare(){const validRange=state.ride.inputMode==='speed'?withinBounds(state.ride.speedMps,0,MAX_SPEED):state.ride.cadence>=30&&state.ride.cadence<=130;if(pendingErrors().length||!validRange){$('status').textContent='Correct the active input before creating a share link.';return;}const raw=JSON.stringify(serializeState());if(new TextEncoder().encode(raw).length>8192){$('status').textContent='These settings are too large to share.';return;}const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('state',raw);$('shareValue').value=url.href;$('shareHelp').textContent=location.protocol==='file:'?'This local link works only where the same file is available. Send the downloaded HTML file for review; on a hosted copy the link can carry these settings.':'This link includes gearing and ride settings. No account or server storage is used.';$('shareDialog').showModal();$('shareValue').focus();$('shareValue').select();}
 
 function installV07(){
  // Replace preset listeners rather than letting the prior arbitrary selection run.

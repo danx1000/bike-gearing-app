@@ -1,0 +1,1374 @@
+[
+ {
+  "group": "startup",
+  "id": "RIDE-007",
+  "title": "Fresh load: desired speed 15.0 mph, Imperial",
+  "status": "PASS",
+  "detail": "15.0"
+ },
+ {
+  "group": "startup",
+  "id": "FUNC-006/AT-027",
+  "title": "Deterministic initial gear (S3: Gear 12, 34x15, ~83 RPM)",
+  "status": "PASS",
+  "detail": "Selected: Gear 12 · 34 × 15; 83 RPM"
+ },
+ {
+  "group": "startup",
+  "id": "RIDE-002/003/004",
+  "title": "Default grade 0%, rider 175 lb, bike 22 lb",
+  "status": "PASS",
+  "detail": "('0', '175', '22')"
+ },
+ {
+  "group": "startup",
+  "id": "UX-002/INPUT-003",
+  "title": "View all gears and Advanced Settings collapsed initially",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "startup",
+  "id": "POWER-001",
+  "title": "Label \"Estimated power needed\" with the required hint",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "startup",
+  "id": "UX-002",
+  "title": "No \"What changed\" heading or box",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "startup",
+  "id": "EXPL-000",
+  "title": "Initial why-sentence explains current ratio and distance",
+  "status": "PASS",
+  "detail": "Observed: \"34 front teeth and 15 rear teeth give 2.27 wheel turns per pedal turn, so each pedal turn moves the bike 15.8 ft.\""
+ },
+ {
+  "group": "startup",
+  "id": "RELEASE",
+  "title": "Header still reads \"Prototype v0.7 · Review copy\" and a review footnote is shown",
+  "status": "INFO",
+  "detail": "Replace before launch"
+ },
+ {
+  "group": "startup",
+  "id": "RIDE-007",
+  "title": "Slider: range 0-60 mph reachable at both ends",
+  "status": "PASS",
+  "detail": "min 0.0, max 60.0"
+ },
+ {
+  "group": "startup",
+  "id": "RIDE-007",
+  "title": "Slider keyboard step is 0.5 in the active unit",
+  "status": "PASS",
+  "detail": "one ArrowRight moved 15.0 -> 15.5 (markup says step=any; pointer snapping is verified separately)"
+ },
+ {
+  "group": "startup",
+  "id": "ERR-003/AT-048",
+  "title": "Speed input \"0\" accepted",
+  "status": "PASS",
+  "detail": "error=\"\", aria-invalid=false, result speed=\"0.0 mph\""
+ },
+ {
+  "group": "startup",
+  "id": "ERR-003/AT-048",
+  "title": "Speed input \"60\" accepted",
+  "status": "PASS",
+  "detail": "error=\"\", aria-invalid=false, result speed=\"60.0 mph\""
+ },
+ {
+  "group": "startup",
+  "id": "ERR-003/AT-048",
+  "title": "Speed input \"60.1\" rejected",
+  "status": "PASS",
+  "detail": "error=\"Enter a number from 0 to 60.\", aria-invalid=true, result speed=\"60.0 mph\""
+ },
+ {
+  "group": "startup",
+  "id": "ERR-003",
+  "title": "  last valid result retained after rejected draft",
+  "status": "PASS",
+  "detail": "60.0 mph"
+ },
+ {
+  "group": "startup",
+  "id": "ERR-003/AT-048",
+  "title": "Speed input \"-1\" rejected",
+  "status": "PASS",
+  "detail": "error=\"Enter a number from 0 to 60.\", aria-invalid=true, result speed=\"60.0 mph\""
+ },
+ {
+  "group": "startup",
+  "id": "ERR-003",
+  "title": "  last valid result retained after rejected draft",
+  "status": "PASS",
+  "detail": "60.0 mph"
+ },
+ {
+  "group": "startup",
+  "id": "ERR-003/AT-048",
+  "title": "Speed input \"\" rejected",
+  "status": "PASS",
+  "detail": "error=\"Enter a number. Blank, exponent, and malformed values are not accepted.\", aria-invalid=true, result speed=\"60.0 mph\""
+ },
+ {
+  "group": "startup",
+  "id": "ERR-003/AT-048",
+  "title": "Speed input \"1e1\" rejected",
+  "status": "PASS",
+  "detail": "error=\"Enter a number. Blank, exponent, and malformed values are not accepted.\", aria-invalid=true, result speed=\"60.0 mph\""
+ },
+ {
+  "group": "startup",
+  "id": "ERR-003",
+  "title": "  last valid result retained after rejected draft",
+  "status": "PASS",
+  "detail": "60.0 mph"
+ },
+ {
+  "group": "startup",
+  "id": "ERR-003/AT-048",
+  "title": "Speed input \"0.05\" accepted",
+  "status": "PASS",
+  "detail": "error=\"\", aria-invalid=false, result speed=\"0.1 mph\""
+ },
+ {
+  "group": "startup",
+  "id": "GUIDE-004",
+  "title": "Zero speed: \"Stopped\", 0 RPM, 0 W",
+  "status": "PASS",
+  "detail": "0 RPM; 0 W; Stopped"
+ },
+ {
+  "group": "startup",
+  "id": "UNIT-001/RIDE-007",
+  "title": "Metric: speed shows 24.1 km/h for 15 mph; weights in kg",
+  "status": "PASS",
+  "detail": "24.1 / 79.4 / 10.0; label 'Desired speed (km/h)'"
+ },
+ {
+  "group": "startup",
+  "id": "RIDE-007",
+  "title": "Metric slider spans the same physical range (0-96.56064 km/h)",
+  "status": "PASS",
+  "detail": "{'min': '0', 'max': '96.56063999999999', 'step': 'any'}"
+ },
+ {
+  "group": "startup",
+  "id": "AT-048",
+  "title": "Metric speed 96.56064 km/h accepted",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "startup",
+  "id": "AT-048",
+  "title": "Metric speed 96.57 km/h rejected",
+  "status": "PASS",
+  "detail": "Enter a number from 0 to 96.56064."
+ },
+ {
+  "group": "startup",
+  "id": "AT-007",
+  "title": "Imperial -> Metric -> Imperial restores original displays",
+  "status": "PASS",
+  "detail": "('15.0', '175', '22')"
+ },
+ {
+  "group": "startup",
+  "id": "AT-020",
+  "title": "100 unit round trips: serialized state identical (no drift)",
+  "status": "PASS",
+  "detail": "ride block compared at full precision"
+ },
+ {
+  "group": "startup",
+  "id": "UNIT-001",
+  "title": "Unit switch blocked while an invalid draft exists, naming the field",
+  "status": "PASS",
+  "detail": "units=imperial; status='Correct the marked input before switching units, so your typed value keeps its meaning.'"
+ },
+ {
+  "group": "startup",
+  "id": "FUNC-011",
+  "title": "Share link is versioned, under 8 KiB, scalar fields only",
+  "status": "PASS",
+  "detail": "v=7, 565 bytes, keys=['active', 'climbCadence', 'comparison', 'context', 'elevation', 'mode', 'ride', 'target', 'units', 'v', 'value']"
+ },
+ {
+  "group": "startup",
+  "id": "FUNC-012",
+  "title": "No local persistence used (localStorage empty)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "startup",
+  "id": "FUNC-011",
+  "title": "Opening a share link restores the same state",
+  "status": "PASS",
+  "detail": "Selected: Gear 12 · 34 × 15"
+ },
+ {
+  "group": "startup",
+  "id": "ERR-005",
+  "title": "Corrupt shared state (wrong version) -> safe defaults + nonblocking notice",
+  "status": "PASS",
+  "detail": "status='Shared settings were invalid or unsupported. Defaults are shown.', gear='Selected: Gear 12 · 34 × 15'"
+ },
+ {
+  "group": "startup",
+  "id": "ERR-005",
+  "title": "Corrupt shared state (grade out of range) -> safe defaults + nonblocking notice",
+  "status": "PASS",
+  "detail": "status='Shared settings were invalid or unsupported. Defaults are shown.', gear='Selected: Gear 12 · 34 × 15'"
+ },
+ {
+  "group": "startup",
+  "id": "ERR-005",
+  "title": "Corrupt shared state (markup in units) -> safe defaults + nonblocking notice",
+  "status": "PASS",
+  "detail": "status='Shared settings were invalid or unsupported. Defaults are shown.', gear='Selected: Gear 12 · 34 × 15'"
+ },
+ {
+  "group": "startup",
+  "id": "ERR-005",
+  "title": "Corrupt shared state (duplicate rear teeth) -> safe defaults + nonblocking notice",
+  "status": "PASS",
+  "detail": "status='Shared settings were invalid or unsupported. Defaults are shown.', gear='Selected: Gear 12 · 34 × 15'"
+ },
+ {
+  "group": "startup",
+  "id": "ERR-005/FUNC-011",
+  "title": "Oversized (>8 KiB) shared state rejected with defaults",
+  "status": "PASS",
+  "detail": "Shared settings were invalid or unsupported. Defaults are shown."
+ },
+ {
+  "group": "startup",
+  "id": "ERR-005",
+  "title": "Non-JSON shared state rejected with defaults",
+  "status": "PASS",
+  "detail": "Shared settings were invalid or unsupported. Defaults are shown."
+ },
+ {
+  "group": "startup",
+  "id": "SEC-012",
+  "title": "No script executed from crafted share parameters",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "startup",
+  "id": "ERR-006",
+  "title": "Console/page errors during part 1",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "gears",
+  "id": "AT-001",
+  "title": "Select 34x34: Gear 1, ratio 1.00, both buttons pressed",
+  "status": "PASS",
+  "detail": "Selected: Gear 1 · 34 × 34; ratio 1.00"
+ },
+ {
+  "group": "gears",
+  "id": "ANIM-004",
+  "title": "Upper derailleur pulley aligns laterally with the selected sprocket (all 24 combos)",
+  "status": "PASS",
+  "detail": "24 combos checked; mismatches []"
+ },
+ {
+  "group": "gears",
+  "id": "ANIM-005",
+  "title": "Cage take-up follows the three-state u rule (all 24 combos)",
+  "status": "PASS",
+  "detail": "mismatches []"
+ },
+ {
+  "group": "gears",
+  "id": "ANIM-006",
+  "title": "Front derailleur drawn for 2x only",
+  "status": "PASS",
+  "detail": "2x:True 1x:False"
+ },
+ {
+  "group": "gears",
+  "id": "AT-005",
+  "title": "1x preset: front shift controls hidden; rear shifting works",
+  "status": "PASS",
+  "detail": "front group visible=False"
+ },
+ {
+  "group": "gears",
+  "id": "AT-005",
+  "title": "1x preset: rear shift changes results",
+  "status": "PASS",
+  "detail": "2.00 -> 1.78"
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-002",
+  "title": "Larger rear sprocket lowers the ratio",
+  "status": "PASS",
+  "detail": "2.27 -> 2.0"
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-002",
+  "title": "Larger front ring raises the ratio",
+  "status": "PASS",
+  "detail": "2.0 -> 2.94"
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-002",
+  "title": "Endpoints disabled without wrapping (largest front, smallest rear)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-002",
+  "title": "Endpoints disabled without wrapping (smallest front, largest rear)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "gears",
+  "id": "AT-006/GEAR-003",
+  "title": "Extreme chainline shows advisory, no modal, selection not blocked",
+  "status": "PASS",
+  "detail": "advisory=\"Generic cross-chain advisory: this extreme chain angle may increase noise, friction, or wear. Manufacturer guidance varies.\""
+ },
+ {
+  "group": "gears",
+  "id": "EXPL-001",
+  "title": "SPEED mode: lower-ratio shift explained (shorter distance, faster pedaling)",
+  "status": "PASS",
+  "detail": "A larger rear sprocket moves you less far per pedal turn, so you pedal faster to hold 15.0 mph."
+ },
+ {
+  "group": "gears",
+  "id": "EXPL-002",
+  "title": "SPEED mode: higher-ratio shift explained (longer distance, slower pedaling)",
+  "status": "PASS",
+  "detail": "A smaller rear sprocket moves you farther per pedal turn, so you pedal slower to hold 15.0 mph."
+ },
+ {
+  "group": "gears",
+  "id": "EXPL-001/002",
+  "title": "Explanation never claims lower gearing reduces total power at fixed speed",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "gears",
+  "id": "EXPL-010/AT-043",
+  "title": "Exact sentence after a valid desired-speed edit",
+  "status": "PASS",
+  "detail": "\"Cadence and Power changed to reflect the new speed.\""
+ },
+ {
+  "group": "gears",
+  "id": "EXPL-005",
+  "title": "Grade change explained: operating speed unchanged, estimate reflects slope",
+  "status": "PASS",
+  "detail": "Changing the slope changes required power while gearing, speed, and cadence stay the same."
+ },
+ {
+  "group": "gears",
+  "id": "AT-045",
+  "title": "34x28 -> 34x34 at 15 mph: speed and power unchanged, cadence x 34/28",
+  "status": "PASS",
+  "detail": "('156 RPM', '15.0 mph', '106 W') -> ('189 RPM', '15.0 mph', '106 W'); cadence ratio 1.212"
+ },
+ {
+  "group": "gears",
+  "id": "AT-045",
+  "title": "  why-sentence describes faster pedaling",
+  "status": "PASS",
+  "detail": "A larger rear sprocket moves you less far per pedal turn, so you pedal faster to hold 15.0 mph."
+ },
+ {
+  "group": "gears",
+  "id": "AT-046",
+  "title": "15 -> 18 mph: cadence +20%, power rises",
+  "status": "PASS",
+  "detail": "cadence 83->100; power 106->168"
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-015",
+  "title": "Switch to cadence: speed and power preserved, cadence carried at full precision",
+  "status": "PASS",
+  "detail": "mode=cadence value=83.33389274312962"
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-015/AT-028",
+  "title": "Round trip speed -> cadence -> speed: no rounding jump",
+  "status": "PASS",
+  "detail": "6.7056 -> 6.7056"
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-017/AT-049",
+  "title": "Zero RPM inherited: shown with inline notice, not clamped",
+  "status": "PASS",
+  "detail": "cadence input=\"0.0\", notice=\"Calculated cadence is outside the editable 30–130 rpm range. Enter a value in range, or choose Set speed instead.\", slider=['30', '130', '30']"
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-017",
+  "title": "  slider parked at nearest endpoint with explanatory text",
+  "status": "PASS",
+  "detail": "slider value 30, note='Inherited value is outside this slider’s range. Edit the number or switch input mode; the calculation is preserved.'"
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-017",
+  "title": "  a valid edit clears the notice",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-017/AT-049",
+  "title": "Cadence above 130 RPM inherited and retained (not clamped)",
+  "status": "PASS",
+  "detail": "input=188.9; Calculated cadence is outside the editable 30–130 rpm range. Enter a value in range, or ch"
+ },
+ {
+  "group": "gears",
+  "id": "FUNC-015",
+  "title": "Returning to the previous direction is allowed",
+  "status": "PASS",
+  "detail": "15.0"
+ },
+ {
+  "group": "gears",
+  "id": "AT-030/CAD-001..004",
+  "title": "CADENCE mode at 49 RPM: Very slow pedaling.",
+  "status": "PASS",
+  "detail": "Very slow pedaling. Increase the entered cadence if you want to pedal faster."
+ },
+ {
+  "group": "gears",
+  "id": "AT-030/CAD-001..004",
+  "title": "CADENCE mode at 50 RPM: no warning",
+  "status": "PASS",
+  "detail": "hidden"
+ },
+ {
+  "group": "gears",
+  "id": "AT-030/CAD-001..004",
+  "title": "CADENCE mode at 100 RPM: no warning",
+  "status": "PASS",
+  "detail": "hidden"
+ },
+ {
+  "group": "gears",
+  "id": "AT-030/CAD-001..004",
+  "title": "CADENCE mode at 101 RPM: Fast pedaling.",
+  "status": "PASS",
+  "detail": "Fast pedaling. Lower the entered cadence if you want to pedal more slowly."
+ },
+ {
+  "group": "gears",
+  "id": "AT-030/CAD-001..004",
+  "title": "CADENCE mode at 120 RPM: Fast pedaling.",
+  "status": "PASS",
+  "detail": "Fast pedaling. Lower the entered cadence if you want to pedal more slowly."
+ },
+ {
+  "group": "gears",
+  "id": "AT-030/CAD-001..004",
+  "title": "CADENCE mode at 121 RPM: Very high cadence.",
+  "status": "PASS",
+  "detail": "Very high cadence. Lower the entered cadence if you want to pedal more slowly."
+ },
+ {
+  "group": "gears",
+  "id": "GUIDE-003",
+  "title": "CADENCE-mode low advice changes the entered cadence",
+  "status": "PASS",
+  "detail": "Very slow pedaling. Increase the entered cadence if you want to pedal faster."
+ },
+ {
+  "group": "gears",
+  "id": "GUIDE-002/AT-041",
+  "title": "SPEED mode, lowest gear, low cadence: \"already in its lowest gear\"",
+  "status": "PASS",
+  "detail": "Very slow pedaling. This setup is already in its lowest gear. A higher target speed would increase cadence, but would also change estimated "
+ },
+ {
+  "group": "gears",
+  "id": "GUIDE-002/AT-041",
+  "title": "SPEED mode, highest gear, high cadence: \"already in its highest gear\"",
+  "status": "PASS",
+  "detail": "Very high cadence. This setup is already in its highest gear. A lower target speed would reduce cadence."
+ },
+ {
+  "group": "gears",
+  "id": "AT-047/S4",
+  "title": "S4 in SPEED mode: low-cadence warning, no FLAG-001 climbing claim",
+  "status": "PASS",
+  "detail": "18 RPM; flag=''"
+ },
+ {
+  "group": "gears",
+  "id": "ERR-006",
+  "title": "Console/page errors during part 2",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "power",
+  "id": "POWER-002/BAND-001",
+  "title": "Target enabled: 106 W vs 180 W target shows the \"Well below\" band, watts still shown",
+  "status": "PASS",
+  "detail": "Well below selected climbing target; 106 W"
+ },
+ {
+  "group": "power",
+  "id": "AT-013",
+  "title": "Target disabled: band hidden, numeric watts remain",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "power",
+  "id": "AT-014/FLAG-001",
+  "title": "V1: low-speed copy appears in CADENCE mode, exact wording",
+  "status": "PASS",
+  "detail": "At your entered cadence, this gear produces a low road speed. Select a higher gear or increase cadence if you want to go faster."
+ },
+ {
+  "group": "power",
+  "id": "AT-014/FLAG-001",
+  "title": "V1: FLAG-001 absent in SPEED mode",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "power",
+  "id": "AT-014/FLAG-002",
+  "title": "V4 SPEED: exact target-context copy; BAND-005 text omitted",
+  "status": "PASS",
+  "detail": "Your selected speed requires substantially more estimated power than the selected climbing | band=\"\""
+ },
+ {
+  "group": "power",
+  "id": "AT-014/FLAG-002",
+  "title": "V4 CADENCE: mode-specific copy",
+  "status": "PASS",
+  "detail": "The speed produced by this gear at your entered cadence requires substantially more estimated power "
+ },
+ {
+  "group": "power",
+  "id": "AT-014/FLAG-002",
+  "title": "V4 power shown numerically (839 W)",
+  "status": "PASS",
+  "detail": "839 W"
+ },
+ {
+  "group": "power",
+  "id": "AT-014/FLAG-003",
+  "title": "Uphill low power (SPEED): copy addresses the speed input",
+  "status": "PASS",
+  "detail": "Your selected speed gives a low estimated climbing power. Check that the speed matches the climb you"
+ },
+ {
+  "group": "power",
+  "id": "AT-009/V5",
+  "title": "V5 (50x11, 90 RPM, -10%): 0 W",
+  "status": "PASS",
+  "detail": "0 W"
+ },
+ {
+  "group": "power",
+  "id": "EXPL-006/GUIDE-004",
+  "title": "Moving descent shows the coast/brake explanation",
+  "status": "PASS",
+  "detail": "Coasting or braking Gravity can sustain or increase this speed, so coasting or braking may be needed. Cadence is pedal revolutions per minute; you may coast instead."
+ },
+ {
+  "group": "power",
+  "id": "GUIDE-004",
+  "title": "Coasting at 105 RPM: pedaling-cadence warning suppressed",
+  "status": "PASS",
+  "detail": "power 0 W; guidance hidden=True"
+ },
+ {
+  "group": "physics",
+  "id": "AT-019",
+  "title": "Expert defaults in Imperial: 0.0765 lb/ft³, 4.31 ft²",
+  "status": "PASS",
+  "detail": "rho=0.0765 cda=4.31; labels 'Air density (lb/ft³)' / 'Drag area (ft²)'"
+ },
+ {
+  "group": "physics",
+  "id": "AT-019",
+  "title": "Expert defaults in Metric: 1.225 kg/m³, 0.40 m²",
+  "status": "PASS",
+  "detail": "rho=1.225 cda=0.40"
+ },
+ {
+  "group": "physics",
+  "id": "AT-022",
+  "title": "3,000 ft preset sets density 0.0700 lb/ft³",
+  "status": "PASS",
+  "detail": "0.0700"
+ },
+ {
+  "group": "physics",
+  "id": "AT-023",
+  "title": "Density change alters power only (speed, cadence, ratio unchanged)",
+  "status": "PASS",
+  "detail": "('15.0 mph', '83 RPM', '2.27', '106 W') -> ('15.0 mph', '83 RPM', '2.27', '100 W')"
+ },
+ {
+  "group": "physics",
+  "id": "INPUT-004",
+  "title": "Metric elevation labels preserve physical elevation (914 m) and density 1.121",
+  "status": "PASS",
+  "detail": "['Sea level', '914 m', '1,524 m', '3,048 m', 'Custom density']; rho=1.121; preset=ft3000"
+ },
+ {
+  "group": "physics",
+  "id": "INPUT-004",
+  "title": "Direct density edit selects Custom density",
+  "status": "PASS",
+  "detail": "custom"
+ },
+ {
+  "group": "physics",
+  "id": "AT-024",
+  "title": "Custom density persists across screens and units",
+  "status": "PASS",
+  "detail": "preset=custom rho=1.121"
+ },
+ {
+  "group": "physics",
+  "id": "UNIT-002/AT-026",
+  "title": "cda: both bounds quoted in the error (1.614586563, 8.611128333 ft²) are themselves accepted",
+  "status": "PASS",
+  "detail": "error=\"Enter a number from 1.614586563 to 8.611128333.\"; typing lower -> \"\"; typing upper -> \"\""
+ },
+ {
+  "group": "physics",
+  "id": "UNIT-002/AT-026",
+  "title": "rho: both bounds quoted in the error (0.05618516452, 0.08427774678 lb/ft³) are themselves accepted",
+  "status": "PASS",
+  "detail": "error=\"Enter a number from 0.05618516452 to 0.08427774678.\"; typing lower -> \"\"; typing upper -> \"\""
+ },
+ {
+  "group": "physics",
+  "id": "FUNC-010",
+  "title": "Reset: sea level + default expert values, units retained (Metric)",
+  "status": "PASS",
+  "detail": "elev=sea rho=1.225 units=metric"
+ },
+ {
+  "group": "editor",
+  "id": "AT-010/ERR-002",
+  "title": "Duplicate rear teeth rejected, duplicate identified, dialog stays open",
+  "status": "PASS",
+  "detail": "Duplicate tooth count: 14. Each value must be unique."
+ },
+ {
+  "group": "editor",
+  "id": "AT-010/ERR-001",
+  "title": "Fractional teeth rejected",
+  "status": "PASS",
+  "detail": "Use comma-separated whole tooth counts only. Do not leave empty entries."
+ },
+ {
+  "group": "editor",
+  "id": "ERR-001",
+  "title": "Front tooth count out of range rejected (field identified)",
+  "status": "PASS",
+  "detail": "Each tooth count must be a whole number from 20 to 60."
+ },
+ {
+  "group": "editor",
+  "id": "FUNC-007",
+  "title": "Cancel/invalid apply leaves the setup unchanged",
+  "status": "PASS",
+  "detail": "Selected: Gear 12 · 34 × 15 -> Selected: Gear 12 · 34 × 15"
+ },
+ {
+  "group": "editor",
+  "id": "FUNC-007",
+  "title": "Valid edit keeps the selected tooth pair when it still exists (34x15)",
+  "status": "PASS",
+  "detail": "Selected: Gear 4 · 34 × 15"
+ },
+ {
+  "group": "editor",
+  "id": "SETUP-004/CFG-004",
+  "title": "Measured circumference accepted and labeled \"measured\"",
+  "status": "PASS",
+  "detail": "Front: 50/34 teeth · Rear: 11–21 teeth · 7 rear sprockets. 700×28c (ISO 28-622); measured circumference 2100 mm. Custom sequence; component fit is not assessed."
+ },
+ {
+  "group": "editor",
+  "id": "SETUP-004",
+  "title": "Tire change clears a measured override automatically, tells the user, and keeps it only when explicitly confirmed",
+  "status": "PASS",
+  "detail": "Apply not blocked=True; cleared=True; notice=\"wheel or tire changed, so the measured circumference was cleared and the tire-size estimate is used.\"; confirmed keeps=True"
+ },
+ {
+  "group": "editor",
+  "id": "ERR-004/ERR-001",
+  "title": "Missing wheel width rejected with a field-specific message",
+  "status": "PASS",
+  "detail": "['Enter a number. Blank, exponent, and malformed values are not accepted.', 'Correct the marked fields. No setup changes have been applied.']"
+ },
+ {
+  "group": "editor",
+  "id": "FUNC-017/AT-049",
+  "title": "Speed above 60 mph inherited from CADENCE: shown with notice, not clamped",
+  "status": "PASS",
+  "detail": "speed 68.8 mph; input '68.8'; Calculated speed is outside the editable range. Enter a speed in range, or choose Set cade"
+ },
+ {
+  "group": "editor",
+  "id": "DISPLAY-001",
+  "title": "Inherited out-of-range speed is displayed at 0.1 mph precision in the input",
+  "status": "PASS",
+  "detail": "input shows '68.8'"
+ },
+ {
+  "group": "console",
+  "id": "ERR-006",
+  "title": "Console/page errors during part 3a",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "compare",
+  "id": "FUNC-014/AT-034",
+  "title": "Cards labeled \"Current Setup\" and \"Comparison Setup\"; no Swap or Open A/B",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "compare",
+  "id": "FUNC-001/AT-037",
+  "title": "One \"Selected gear\" dropdown per card (two total), no separate duplicate selectors",
+  "status": "PASS",
+  "detail": "2 selects"
+ },
+ {
+  "group": "compare",
+  "id": "FUNC-014",
+  "title": "Edit buttons identify which setup is edited",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "compare",
+  "id": "CMP-S01",
+  "title": "Selected Gears Compared rows: ratio, distance, speed, cadence, estimated power",
+  "status": "PASS",
+  "detail": "['Gear ratio', 'Distance per pedal turn', 'Speed', 'Pedal cadence', 'Estimated power needed']"
+ },
+ {
+  "group": "compare",
+  "id": "CMP-D01..04",
+  "title": "Full Setups Compared has the four required rows",
+  "status": "PASS",
+  "detail": "['Lowest distance per pedal turn', 'Highest distance per pedal turn', 'Gear range', 'Lowest gear ratio']"
+ },
+ {
+  "group": "compare",
+  "id": "CMP-S02",
+  "title": "\"View all gears compared\" collapsed initially; table region keyboard-focusable",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "compare",
+  "id": "CMP-S02/AT-035",
+  "title": "2x12 vs 1x12: all combinations listed, dashes where counts differ",
+  "status": "PASS",
+  "detail": "24 rows, 36 dash cells"
+ },
+ {
+  "group": "compare",
+  "id": "CMP-S02/A11Y-004",
+  "title": "Selected combination marked with text, not color alone",
+  "status": "PASS",
+  "detail": "<td>Gear 9 · 34 × 19<small>Near overlap</small></td><td>1.79</td><td>12.5 ft</td><td class=\"chosen\">Gear 9 · 32 × 16<small>Selected</small></td><td class=\"chosen\">2.00</td><td class=\"chosen\">15.3 ft</td>"
+ },
+ {
+  "group": "compare",
+  "id": "MATCH-001/AT-038",
+  "title": "Default comparison gear is the closest development (independent brute force)",
+  "status": "PASS",
+  "detail": "current (34, 15) -> comparison (32, 16); |dev diff| 0.154000 vs best 0.154000"
+ },
+ {
+  "group": "compare",
+  "id": "MATCH-002",
+  "title": "Auto-match shows \"Closest match to your current gear\"",
+  "status": "PASS",
+  "detail": "Closest match to your current gear"
+ },
+ {
+  "group": "compare",
+  "id": "MATCH-002",
+  "title": "Manual comparison choice clears the automatic annotation, keeps the manual selection",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "compare",
+  "id": "AT-039/STATE-012",
+  "title": "Changing ride conditions preserves a manual comparison selection (no stale badge)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "compare",
+  "id": "MATCH-002",
+  "title": "\"Match current gear\" rematches explicitly and restores the badge",
+  "status": "PASS",
+  "detail": "(32, 16)"
+ },
+ {
+  "group": "compare",
+  "id": "AT-039/MATCH-002",
+  "title": "Changing the current gear never moves the comparison gear automatically",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "compare",
+  "id": "STATE-012/AT-033",
+  "title": "Changing Current Setup in Compare updates Understanding Gears",
+  "status": "PASS",
+  "detail": "Gravel · 2×10 · Front 46/30 · Rear 11–36"
+ },
+ {
+  "group": "compare",
+  "id": "STATE-012",
+  "title": "Comparison Setup stays independent when Current Setup changes",
+  "status": "PASS",
+  "detail": "Mountain · 1×12 · Front 32 · Rear 10–51"
+ },
+ {
+  "group": "compare",
+  "id": "MATCH-003",
+  "title": "\"Start from Current Setup\" copies once into an independent Comparison Setup",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "compare",
+  "id": "AT-050/FUNC-015",
+  "title": "SPEED mode: both setups share the same speed in the comparison table",
+  "status": "PASS",
+  "detail": "['Speed', '15.0 mph', '15.0 mph']"
+ },
+ {
+  "group": "compare",
+  "id": "AT-050",
+  "title": "CADENCE mode: both setups share the entered cadence; comparison gear not rematched",
+  "status": "PASS",
+  "detail": "['Pedal cadence', '83 RPM', '83 RPM']; gear 'Gear 13 · 46×21' -> 'Gear 13 · 46×21'"
+ },
+ {
+  "group": "reset",
+  "id": "FUNC-010",
+  "title": "Reset restores default setup, SPEED 15 mph, grade, weights; keeps units",
+  "status": "PASS",
+  "detail": "Road · 2×12 · Front 50/34 · Rear 11–34; speed 24.1; Selected: Gear 12 · 34 × 15; units metric"
+ },
+ {
+  "group": "reset",
+  "id": "FUNC-010",
+  "title": "Reset preserves the independent Comparison Setup and its selected tooth pair",
+  "status": "PASS",
+  "detail": "('Gravel · 2×10 · Front 46/30 · Rear 11–36', 'Gear 6 · 30×21') -> ('Gravel · 2×10 · Front 46/30 · Rear 11–36', 'Gear 6 · 30×21')"
+ },
+ {
+  "group": "climb",
+  "id": "RIDE-005/006",
+  "title": "Defaults: 180 W and 75 RPM",
+  "status": "PASS",
+  "detail": "('180', '75', '0')"
+ },
+ {
+  "group": "climb",
+  "id": "INPUT-002",
+  "title": "Power label wording and \"example, not an estimate of capability\" hint",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "climb",
+  "id": "I1/AT-015",
+  "title": "8%: 4.8 mph; Mountain 1x12 meets target",
+  "status": "PASS",
+  "detail": "4.8 mph; 5.7 ft; mountain row ['Mountain · 1×1229×2.4 in (ISO 61-622) · Front 32 · Rear 10–51', '0.63', '4.8 ft', '88 RPM', 'Meets target']"
+ },
+ {
+  "group": "climb",
+  "id": "I1",
+  "title": "8%: Road 2x12, Gravel 2x10 and Gravel 1x11 baselines do not match",
+  "status": "PASS",
+  "detail": "[('Gravel · 2×10700×40c (ISO 40-6', 'Lower cadence needed'), ('Gravel · 2×10700×38c (ISO 38-6', 'Lower cadence needed'), ('Gravel · 2×10700×38c (ISO 38-6', 'Lower cadence needed')]"
+ },
+ {
+  "group": "climb",
+  "id": "I2/AT-015",
+  "title": "10%: 3.9 mph; Mountain does not match; implied lowest-gear cadence about 72 RPM",
+  "status": "PASS",
+  "detail": "3.9 mph; 4.6 ft; ['Mountain · 1×1229×2.4 in (ISO 61-622) · Front 32 · Rear 10–51', '0.63', '4.8 ft', '72 RPM', 'Lower cadence needed']"
+ },
+ {
+  "group": "climb",
+  "id": "AT-018/SOLVER-002",
+  "title": "Nonmatch wording does not say the climb is impossible",
+  "status": "PASS",
+  "detail": "Lower cadence needed"
+ },
+ {
+  "group": "climb",
+  "id": "I3",
+  "title": "12%: solved speed 3.3 mph",
+  "status": "PASS",
+  "detail": "3.3 mph; 3.9 ft"
+ },
+ {
+  "group": "climb",
+  "id": "I4",
+  "title": "15%: solved speed 2.7 mph",
+  "status": "PASS",
+  "detail": "2.7 mph; 3.2 ft"
+ },
+ {
+  "group": "climb",
+  "id": "FUNC-013/RIDE-005/006",
+  "title": "climbGrade=21 rejected with a message",
+  "status": "PASS",
+  "detail": "Enter a number from 0 to 20. Results retain the last valid settings."
+ },
+ {
+  "group": "climb",
+  "id": "FUNC-013/RIDE-005/006",
+  "title": "climbPower=49 rejected with a message",
+  "status": "PASS",
+  "detail": "Enter a number from 50 to 500. Results retain the last valid settings."
+ },
+ {
+  "group": "climb",
+  "id": "FUNC-013/RIDE-005/006",
+  "title": "climbPower=501 rejected with a message",
+  "status": "PASS",
+  "detail": "Enter a number from 50 to 500. Results retain the last valid settings."
+ },
+ {
+  "group": "climb",
+  "id": "FUNC-013/RIDE-005/006",
+  "title": "climbCadence=59 rejected with a message",
+  "status": "PASS",
+  "detail": "Enter a number from 60 to 90. Results retain the last valid settings."
+ },
+ {
+  "group": "climb",
+  "id": "FUNC-013/RIDE-005/006",
+  "title": "climbCadence=91 rejected with a message",
+  "status": "PASS",
+  "detail": "Enter a number from 60 to 90. Results retain the last valid settings."
+ },
+ {
+  "group": "climb",
+  "id": "STATE-004",
+  "title": "Climb grade is the shared road grade (Understanding shows 8)",
+  "status": "PASS",
+  "detail": "8"
+ },
+ {
+  "group": "climb",
+  "id": "AT-031/FUNC-013",
+  "title": "Visiting Climb preserves ordinary speed state",
+  "status": "PASS",
+  "detail": "15.0"
+ },
+ {
+  "group": "climb",
+  "id": "AT-031/FUNC-013",
+  "title": "Negative shared grade: no inverse result, prompt for 0-20%",
+  "status": "PASS",
+  "detail": "result visible=False; \"Choose a grade from 0% to 20% for the climbing calculation.\""
+ },
+ {
+  "group": "climb",
+  "id": "FUNC-013",
+  "title": "Negative grade is not silently reset",
+  "status": "PASS",
+  "detail": "-3"
+ },
+ {
+  "group": "setup-id",
+  "id": "SETUP-002",
+  "title": "Chooser offers \"I know my gearing\" and \"I'm exploring options\"",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "setup-id",
+  "id": "SETUP-002/AT-042",
+  "title": "\"I know my gearing\" filters by front chainrings, rear count, cassette endpoints, with manufacturer-field help (Crank/Crankset/Chainrings; Cassette/Rear Cogs)",
+  "status": "PASS",
+  "detail": "Choose Current Setup Close I know my gearing I’m exploring options Front chainrings Rear sprocket count Rear cassette range Matching example setups Road · 2×12 · Front 50/34 · Rear 11–34 Road · 2×12 · Front 52/36 · Rear 11–34 Road · 2×11 · Front 50/34 · Rear 11–28 Road · 2×11 · Front 50/34 · Rear 11–32 Road · 2×11 · Front 52/36 · Rear 11–28 Road · "
+ },
+ {
+  "group": "setup-id",
+  "id": "SETUP-002",
+  "title": "Typing front chainrings 46,30 filters the example list",
+  "status": "PASS",
+  "detail": "['Gravel · 2×10 · Front 46/30 · Rear 11–36', 'Gravel · 2×10 · Front 46/30 · Rear 11–36']"
+ },
+ {
+  "group": "setup-id",
+  "id": "SETUP-001/003",
+  "title": "Details show Front/Rear teeth, tire (ISO), estimated circumference, and \"Representative sequence; confirm your components.\"",
+  "status": "PASS",
+  "detail": "Front: 50/34 teeth · Rear: 11–34 teeth · 12 rear sprockets. 700×28c (ISO 28-622); estimated circumference 2130 mm. Representative sequence; confirm your components."
+ },
+ {
+  "group": "setup-id",
+  "id": "SETUP-001",
+  "title": "Explains \"2×10\" and \"T\" notation",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "setup-id",
+  "id": "SETUP-001",
+  "title": "Every preset label follows \"Category · NxM · Front ... · Rear ...\"",
+  "status": "PASS",
+  "detail": "17 labels; sample ['Road · 2×12 · Front 50/34 · Rear 11–34', 'Road · 2×12 · Front 52/36 · Rear 11–34']"
+ },
+ {
+  "group": "console",
+  "id": "ERR-006",
+  "title": "Console/page errors during part 3b",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "responsive",
+  "id": "RESP-002/AT-011",
+  "title": "No page-level horizontal overflow at 320/375/414/768/1024/1280 px in all three views (details expanded)",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "responsive",
+  "id": "RESP-002/CMP-S02",
+  "title": "Detailed comparison table scrolls horizontally inside its own focusable region at 375 px",
+  "status": "PASS",
+  "detail": "{'ox': 'auto', 'sw': 650, 'cw': 323}"
+ },
+ {
+  "group": "responsive",
+  "id": "RESP-002",
+  "title": "Climb results table scrolls inside its own region at 375 px",
+  "status": "PASS",
+  "detail": "{'ox': 'auto', 'sw': 640, 'cw': 351}"
+ },
+ {
+  "group": "responsive",
+  "id": "A11Y/RESP-002",
+  "title": "Diagram labels remain legible on a 375 px phone (>= 11 px rendered)",
+  "status": "FAIL",
+  "detail": "rendered label sizes [8.9] px at scale 0.56"
+ },
+ {
+  "group": "touch",
+  "id": "A11Y-005",
+  "title": "Core touch targets are at least 44 x 44 CSS px at 375 px (three views and four dialogs)",
+  "status": "PASS",
+  "detail": "all controls measured >= 44 px; notes: #targetContext 22x44 (label row 351x50 is the target)"
+ },
+ {
+  "group": "axe",
+  "id": "A11Y-001..004",
+  "title": "axe-core: desktop understanding (details expanded): no violations",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "axe",
+  "id": "A11Y-001..004",
+  "title": "axe-core: desktop compare (details expanded): no violations",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "axe",
+  "id": "A11Y-001..004",
+  "title": "axe-core: desktop climb (details expanded): no violations",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "axe",
+  "id": "A11Y-001..004",
+  "title": "axe-core: phone understanding (details expanded): no violations",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "axe",
+  "id": "A11Y-001..004",
+  "title": "axe-core: phone compare (details expanded): no violations",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "axe",
+  "id": "A11Y-001..004",
+  "title": "axe-core: phone climb (details expanded): no violations",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "keyboard",
+  "id": "A11Y-001/AT-012",
+  "title": "Tab reaches all 39 visible controls without trapping (visited 39)",
+  "status": "PASS",
+  "detail": "['BUTTON:Understanding Gear', 'BUTTON:Compare Setups', 'BUTTON:Plan a Climb', 'units:ImperialMetric', 'reset:Reset']"
+ },
+ {
+  "group": "keyboard",
+  "id": "A11Y-001",
+  "title": "Skip link is the first Tab stop, becomes visible on focus, and jumps to the tool",
+  "status": "PASS",
+  "detail": "{'cls': 'skip', 'text': 'Skip to gearing tool', 'onscreen': True}; hash after Enter: #main"
+ },
+ {
+  "group": "keyboard",
+  "id": "A11Y-001",
+  "title": "Every focusable control shows a visible focus indicator (outline >= 2 px or shadow)",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "keyboard",
+  "id": "A11Y-001/AT-012",
+  "title": "Dialog customEditor: opens by keyboard, focus moves inside, Escape closes, focus returns to #editCustom",
+  "status": "PASS",
+  "detail": "opened=True focusInside=True closed=True focusReturned=True"
+ },
+ {
+  "group": "keyboard",
+  "id": "A11Y-001/AT-012",
+  "title": "Dialog setupChooser: opens by keyboard, focus moves inside, Escape closes, focus returns to #findSetup",
+  "status": "PASS",
+  "detail": "opened=True focusInside=True closed=True focusReturned=True"
+ },
+ {
+  "group": "keyboard",
+  "id": "A11Y-001/AT-012",
+  "title": "Dialog shareDialog: opens by keyboard, focus moves inside, Escape closes, focus returns to #shareButton",
+  "status": "PASS",
+  "detail": "opened=True focusInside=True closed=True focusReturned=True"
+ },
+ {
+  "group": "keyboard",
+  "id": "A11Y-001/AT-012",
+  "title": "Dialog zoomModal: opens by keyboard, focus moves inside, Escape closes, focus returns to #zoomDiagram",
+  "status": "PASS",
+  "detail": "opened=True focusInside=True closed=True focusReturned=True"
+ },
+ {
+  "group": "keyboard",
+  "id": "A11Y-001",
+  "title": "Gear buttons operate with Enter and Space",
+  "status": "PASS",
+  "detail": "Selected: Gear 15 · 34 × 13 / Selected: Gear 12 · 34 × 15"
+ },
+ {
+  "group": "keyboard",
+  "id": "A11Y-003/FUNC-001",
+  "title": "Focus stays on the activated gear control after the update",
+  "status": "PASS",
+  "detail": "15T rear sprocket, 15 teeth, selected"
+ },
+ {
+  "group": "live",
+  "id": "A11Y-003",
+  "title": "Live region is silent while the animation runs idle (not per frame)",
+  "status": "PASS",
+  "detail": "0 updates in 2 s"
+ },
+ {
+  "group": "live",
+  "id": "A11Y-003",
+  "title": "One gear change produces a single polite announcement with the key results",
+  "status": "PASS",
+  "detail": "1 mutation(s): Selected: Gear 10 · 34 × 17. Gear ratio 2.00. Distance per pedal turn 14.0 ft. Speed 15.0 mph. Required cadence 94.4 revolutions per minute. Power 106 watts."
+ },
+ {
+  "group": "live",
+  "id": "A11Y-003",
+  "title": "Live region is polite and atomic",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "motion",
+  "id": "ANIM-008/AT-008",
+  "title": "Reduced motion: no continuous animation; numbers remain; status note shown",
+  "status": "PASS",
+  "detail": "['.crank-spin=none', '.wheel-spin=none', '.chain-flow=none']; note: Reduced motion: static drivetrain with live numbers."
+ },
+ {
+  "group": "motion",
+  "id": "ANIM-001..003",
+  "title": "Default motion: crank, wheel and chain animate continuously",
+  "status": "PASS",
+  "detail": "['.crank-spin=rotation 0.719995s', '.wheel-spin=rotation 0.317645s', '.chain-flow=chainmotion 0.063529s']"
+ },
+ {
+  "group": "motion",
+  "id": "ANIM-001/AT-003",
+  "title": "Crank period is proportional to cadence (30 -> 60 RPM halves it)",
+  "status": "PASS",
+  "detail": "2.0s -> 1.0s"
+ },
+ {
+  "group": "motion",
+  "id": "ANIM-002",
+  "title": "Chain period is proportional to chain speed below its cap (30 -> 60 RPM halves it)",
+  "status": "PASS",
+  "detail": "0.176s -> 0.088s"
+ },
+ {
+  "group": "motion",
+  "id": "ANIM-003",
+  "title": "Wheel period follows wheel RPM (30 -> 60 RPM halves it, below the cap)",
+  "status": "PASS",
+  "detail": "0.882s -> 0.441s"
+ },
+ {
+  "group": "motion",
+  "id": "ANIM-002",
+  "title": "Chain animation proportionality holds at all cadences (no cap)",
+  "status": "PARTIAL",
+  "detail": "period floors at 0.05 s: cadence 110 -> 0.05s, 120 -> 0.05s. At 34T the cap starts near 106 RPM, at 50T near 72 RPM. Spec ANIM-003 allows a visual cap for the wheel only."
+ },
+ {
+  "group": "motion",
+  "id": "ANIM-001/GUIDE-004",
+  "title": "Stopped: crank, chain and wheel are static",
+  "status": "PASS",
+  "detail": "['none', 'none', 'none']"
+ },
+ {
+  "group": "motion",
+  "id": "ANIM-009",
+  "title": "Coasting: crank and chain static, wheel motion allowed",
+  "status": "PASS",
+  "detail": "['none', 'none', 'rotation']"
+ },
+ {
+  "group": "motion",
+  "id": "ANIM-007/A11Y-004",
+  "title": "Selected gear differs by border width and weight, not color alone",
+  "status": "PASS",
+  "detail": "{'sel': ['3px', '700'], 'unsel': ['1px', '400']}"
+ },
+ {
+  "group": "startup",
+  "id": "RIDE-007",
+  "title": "Slider pointer input snaps to 0.5 mph steps",
+  "status": "PASS",
+  "detail": "values after clicking at 5 positions: [7.0, 18.0, 32.0, 46.5, 56.0]"
+ },
+ {
+  "group": "security",
+  "id": "SEC-012",
+  "title": "Only two innerHTML writes, both of diagramSVG() output built from validated integers and constants (no user text)",
+  "status": "PASS",
+  "detail": "2 writes; interpolated expressions: ['130-fr', '142+fr', '142+rr', '142-fr', '142-rr', 'cage', 'f', 'fr', 'lowerX', 'lowerY', 'p.front.length===2?`<path d=\"M${110+fi*12', 'prefix', 'r', 'rr', 'upperX']"
+ },
+ {
+  "group": "responsive",
+  "id": "RESP-003",
+  "title": "Hover rules affect styling only (no content or recovery depends on hover)",
+  "status": "PASS",
+  "detail": "1 :hover rules"
+ },
+ {
+  "group": "security",
+  "id": "SEC-013/SEC-001",
+  "title": "No third-party scripts, no network access, no storage in the app page (meta CSP: connect-src none)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "security",
+  "id": "SEC-015",
+  "title": "Response carries CSP (frame-ancestors none), nosniff, X-Frame-Options, Referrer-Policy, HSTS, Permissions-Policy (local server applying public/_headers)",
+  "status": "PASS",
+  "detail": "missing: []. Confirm on the deployed site with curl -I."
+ },
+ {
+  "group": "security",
+  "id": "SEC-015",
+  "title": "App runs with no CSP violations or console errors under the real headers",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "security",
+  "id": "SEC-015",
+  "title": "/ loads under the real headers with no console errors (title: Bikes Explained - Gearing Calculator)",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "security",
+  "id": "SEC-015",
+  "title": "/privacy.html loads under the real headers with no console errors (title: Privacy - Bikes Explained)",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "security",
+  "id": "SEC-015",
+  "title": "/terms.html loads under the real headers with no console errors (title: Terms - Bikes Explained)",
+  "status": "PASS",
+  "detail": "[]"
+ },
+ {
+  "group": "startup",
+  "id": "UNIT-002/ERR-003",
+  "title": "Typing each quoted bound is accepted: speed, cadence, grade, weights, Crr, efficiency, CdA, density in both unit systems",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "group": "startup",
+  "id": "AT-048/UNIT-002",
+  "title": "Exact decimal Metric endpoints are accepted (60 mph = 96.56064 km/h, 80 lb = 36.2873896 kg, 10 lb = 4.5359237 kg, ...)",
+  "status": "PASS",
+  "detail": "0 of 5 rejected: . Cause: bounds are computed as floating-point products (e.g. 96.56063999999999) and compared strictly."
+ }
+]

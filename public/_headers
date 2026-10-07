@@ -1,0 +1,13 @@
+# Cloudflare Pages response headers (applies to every path).
+# Verify after each deploy:  curl -sI https://bikesexplained.com/ | findstr /i "content-security x-content referrer permissions strict x-frame cross-origin"
+# SEC-015: HTTPS only, restrictive CSP, MIME-sniffing protection, clickjacking protection, deliberate referrer policy.
+# SEC-013: no third-party scripts. If Cloudflare Web Analytics is enabled later, review it first, then add
+#   https://static.cloudflareinsights.com to script-src and https://cloudflareinsights.com to connect-src.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000

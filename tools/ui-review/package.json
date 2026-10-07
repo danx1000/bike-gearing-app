@@ -1,0 +1,1 @@
+{ "name": "ui-review", "private": true, "description": "Browser conformance suite for the Bike Gearing Lab (Python Playwright + axe-core)", "dependencies": { "axe-core": "^4.10.0" } }

@@ -4,7 +4,7 @@
   "description": "Bikes Explained: interactive bike gearing tool",
   "main": "public/app/gearing/app.js",
   "scripts": {
-    "test": "node src/tests/smoke.test.js",
+    "test": "node src/tests/engine.spec.test.js && node src/tests/smoke.test.js && node src/tests/headers.test.js",
     "dev": "npx --yes serve public",
     "build": "echo 'This is a static site - no build step needed'"
   },

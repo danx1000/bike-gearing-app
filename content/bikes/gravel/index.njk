@@ -1,0 +1,41 @@
+---
+layout: "layouts/base.njk"
+title: "Gravel bikes"
+description: "What gravel bikes are for, their strengths and trade-offs, and who they suit."
+section: "/bikes/"
+reviewed: 2026-10-23
+crumbs: [{"url": "/", "label": "Home"}, {"url": "/bikes/", "label": "Types of Bikes"}, {"label": "Gravel bikes"}]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Gravel bikes</h1>
+  <p class="lede">A <span class="term" data-term="drop-bar">drop-bar</span> bike with wider tires that’s at home on pavement, gravel, and dirt roads. If you want one bike for many kinds of riding, start here.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+{{ ui.photo("gravel bike on a dirt road, side view, bike facing right", "Draft alt text: a gravel bike with wide tires and drop handlebars on a dirt road.", "wide") }}
+<div class="grid with-aside">
+  <div class="prose">
+    <h2>What it’s for</h2>
+    <p>Gravel bikes handle the roads most riders actually have: a mix of pavement, gravel, and dirt. They take wider tires than road bikes, often <span class="term" data-term="tubeless">tubeless</span>, and usually have mounts for racks, fenders, and bottles.</p>
+    <h2>Strengths and trade-offs</h2>
+    <h3>Strengths</h3>
+    <ul><li>One bike for paved rides, dirt roads, and light trails.</li><li>Wider tires add comfort and grip.</li><li>Easy to set up for commuting or touring with bags.</li></ul>
+    <h3>Trade-offs</h3>
+    <ul><li>A little slower than a road bike on smooth pavement.</li><li>Not built for rough or technical mountain bike trails.</li></ul>
+    <h2>Who it suits</h2>
+    <p>Riders who want versatility, ride mixed surfaces, or aren’t sure yet what kind of riding they’ll enjoy most.</p>
+    <div class="callout"><p class="title">How is this different from cyclocross?</p><p>Cyclocross bikes look similar but are built for short, muddy race laps, with tighter tire clearance and quicker handling. <a href="/bikes/#cyclocross">More on cyclocross</a></p></div>
+  </div>
+  <aside aria-labelledby="related-title">
+    <h2 id="related-title" class="visually-hidden">Related</h2>
+    <div class="callout note">
+      <p class="title">Related</p>
+      <ul>
+        <li><a href="/choose/quiz/">Bike Finder quiz</a></li>
+        <li><a href="/choose/fit/">Sizing and fit</a></li>
+        <li><a href="/gears/">How gears work</a></li>
+        <li><a href="/bikes/">All bike types</a></li>
+      </ul>
+    </div>
+  </aside>
+</div>

@@ -4,8 +4,17 @@
 # SEC-013: no third-party scripts. If Cloudflare Web Analytics is enabled later, review it first, then add
 #   https://static.cloudflareinsights.com to script-src and https://cloudflareinsights.com to connect-src.
 /*
-   Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-49YYSx2wgAmpSDrzqUZll4yfdn3qacCGtdpcNUGzTg8=' 'sha256-HtpwiJByPVq0Kd7w8u8plFOT98vptnlx+9yhoWJ3Hw8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-49YYSx2wgAmpSDrzqUZll4yfdn3qacCGtdpcNUGzTg8=' 'sha256-HtpwiJByPVq0Kd7w8u8plFOT98vptnlx+9yhoWJ3Hw8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=31536000
+
+# Bike Finder result paths are rewrites of one page; keep them out of search results.
+/choose/result/*
+  X-Robots-Tag: noindex
+
+# The design system reference page is for you, not readers.
+/design/*
+  X-Robots-Tag: noindex

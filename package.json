@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node src/tests/engine.spec.test.js && node src/tests/smoke.test.js && node src/tests/headers.test.js",
     "dev": "npx --yes serve public",
-    "build": "echo 'This is a static site - no build step needed'"
+    "build": "eleventy",
+    "start": "eleventy --serve"
   },
   "keywords": [
     "bike",
@@ -22,6 +23,7 @@
     "npm": ">=8.0.0"
   },
   "devDependencies": {
+    "@11ty/eleventy": "3.1.7",
     "jsdom": "^25.0.1"
   }
 }

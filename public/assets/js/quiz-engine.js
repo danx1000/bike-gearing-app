@@ -1,0 +1,163 @@
+/* Bike Finder quiz engine. Pure logic: no DOM, no storage, no network.
+   Implements BikesExplained site spec v4, Sections 5.4 to 5.6.
+   Works in the browser (window.BEQuiz) and in Node tests (module.exports). */
+(function (global) {
+  'use strict';
+
+  var TYPES = {
+    road:       { name: 'Road bike', slug: 'road', link: '/bikes/road/', blurb: 'Built for speed on pavement, with drop handlebars and narrower tires.' },
+    endurance:  { name: 'Endurance road bike', slug: 'endurance', link: '/bikes/#endurance', blurb: 'A road bike tuned for comfort and stability, with room for wider tires.' },
+    gravel:     { name: 'Gravel bike', slug: 'gravel', link: '/bikes/gravel/', blurb: 'Drop handlebars and wider tires for pavement, gravel, and dirt roads.' },
+    hardtail:   { name: 'Hardtail mountain bike', slug: 'hardtail', link: '/bikes/mountain/#hardtail', blurb: 'Front suspension only: simpler, lighter, and less to maintain.' },
+    fullsus:    { name: 'Full-suspension mountain bike', slug: 'full-suspension', link: '/bikes/mountain/#full-suspension', blurb: 'Front and rear suspension for control on rough, technical trails.' },
+    hybrid:     { name: 'Hybrid bike', slug: 'hybrid', link: '/bikes/#hybrid', blurb: 'Flat handlebar, moderately upright position, and medium-width tires for fitness and mixed paths.' },
+    city:       { name: 'City or commuter bike', slug: 'city', link: '/bikes/#city', blurb: 'Fully upright and built for getting around, often with fenders, a rack, and a chain guard.' }
+  };
+  var ORDER = ['road', 'endurance', 'gravel', 'hardtail', 'fullsus', 'hybrid', 'city'];
+  /* Rule 4: ties break toward versatility. */
+  var TIE = ['hybrid', 'gravel', 'endurance', 'hardtail', 'city', 'road', 'fullsus'];
+  var SLUG_TO_TYPE = {}; ORDER.forEach(function (t) { SLUG_TO_TYPE[TYPES[t].slug] = t; });
+
+  /* Questions and reader-facing wording (5.4). value 'ns' = Not sure. */
+  var QUESTIONS = [
+    { id: 'Q1', multi: 2, text: 'What will you mostly use the bike for?', hint: 'Choose up to two.', options: [
+      ['a', 'Casual rides and recreation'], ['b', 'Fitness'], ['c', 'Errands and shopping'], ['d', 'Commuting to work or school'],
+      ['e', 'Long day rides on roads'], ['f', 'Multi-day touring with luggage'], ['g', 'Dirt trails of moderate difficulty'],
+      ['h', 'Rough or technical trails'], ['ns', 'Not sure']] },
+    { id: 'Q2', text: 'Where will you ride most often?', options: [
+      ['a', 'Paved roads and bike paths'], ['b', 'Mostly pavement, with some gravel or dirt paths'], ['c', 'Mostly gravel or dirt roads'],
+      ['d', 'Trails with rocks, roots, or drops'], ['ns', 'Not sure']] },
+    { id: 'Q3', text: 'How hilly is where you\u2019ll ride?', options: [
+      ['a', 'Mostly flat'], ['b', 'Rolling hills'], ['c', 'Frequent moderate climbs'], ['d', 'Long or steep climbs'], ['ns', 'Not sure']] },
+    { id: 'Q4', text: 'What matters most to you?', options: [
+      ['a', 'Comfort and ease'], ['b', 'Speed'], ['c', 'Versatility: one bike for many kinds of riding'],
+      ['d', 'Control and confidence on rough ground'], ['ns', 'Not sure']] },
+    { id: 'Q5', text: 'Which riding position appeals to you?', pictures: true, options: [
+      ['a', 'Sitting upright'], ['b', 'Leaning slightly forward'], ['c', 'Low and stretched out, like a racer'], ['ns', 'Not sure']] },
+    { id: 'Q6', text: 'What\u2019s your total budget for the bike plus essential gear?', hint: 'Essentials include a helmet, lights, a lock, and a pump.', options: [
+      ['b1', 'Under $500'], ['b2', '$500 to $999'], ['b3', '$1,000 to $1,999'], ['b4', '$2,000 to $2,999'],
+      ['b5', '$3,000 to $4,999'], ['b6', '$5,000 or more'], ['ns', 'Not sure']] },
+    { id: 'Q7', multi: 4, optional: true, text: 'Anything that makes riding harder for you?', hint: 'Optional. Your answers stay on this page and are not saved or sent anywhere.', options: [
+      ['a', 'Balance'], ['b', 'Joint or back discomfort'], ['c', 'Getting on and off the bike'], ['d', 'Hills or longer distances feel hard'],
+      ['none', 'None of these'], ['pnts', 'Prefer not to say']], exclusive: ['none', 'pnts'] }
+  ];
+
+  /* Scoring matrix (5.5). Keys are question+option. */
+  var M = {
+    Q1a: { hybrid: 3, city: 2, endurance: 1, gravel: 1 }, Q1b: { endurance: 3, road: 2, gravel: 2, hybrid: 2 },
+    Q1c: { city: 3, hybrid: 2 }, Q1d: { city: 3, hybrid: 2, gravel: 1, endurance: 1 },
+    Q1e: { road: 3, endurance: 3, gravel: 1 }, Q1f: { gravel: 3, endurance: 1 },
+    Q1g: { hardtail: 3, gravel: 2, fullsus: 1 }, Q1h: { fullsus: 3, hardtail: 2 },
+    Q2a: { road: 3, endurance: 3, hybrid: 2, city: 2 }, Q2b: { gravel: 3, endurance: 2, hybrid: 2, city: 1 },
+    Q2c: { gravel: 3, hardtail: 1 }, Q2d: { fullsus: 3, hardtail: 3 },
+    Q3a: { city: 1, hybrid: 1 }, Q3b: {}, Q3c: { endurance: 1, gravel: 1, hardtail: 1 }, Q3d: { endurance: 1, gravel: 1, hardtail: 1, fullsus: 1 },
+    Q4a: { hybrid: 2, city: 2, endurance: 2 }, Q4b: { road: 3, endurance: 1 }, Q4c: { gravel: 3, hybrid: 1 }, Q4d: { fullsus: 2, hardtail: 2, gravel: 1 },
+    Q5a: { city: 3, hybrid: 2 }, Q5b: { endurance: 2, gravel: 2, hardtail: 2, fullsus: 1, hybrid: 1 }, Q5c: { road: 3, endurance: 1 },
+    Q7b: { hybrid: 2, city: 2, endurance: 1 }
+  };
+
+  /* Reader-facing reasons, one per scoring answer (rule 6). */
+  var REASON = {
+    Q1a: 'You want a bike for casual rides.', Q1b: 'Fitness is one of your main goals.', Q1c: 'You\u2019ll use it for errands.',
+    Q1d: 'You\u2019ll commute on it.', Q1e: 'You want long day rides on roads.', Q1f: 'You want to tour with luggage.',
+    Q1g: 'You want to ride dirt trails of moderate difficulty.', Q1h: 'You want to ride rough or technical trails.',
+    Q2a: 'You\u2019ll mostly ride paved roads and bike paths.', Q2b: 'You\u2019ll ride mostly pavement, with some gravel or dirt.',
+    Q2c: 'You\u2019ll mostly ride gravel or dirt roads.', Q2d: 'You\u2019ll ride trails with rocks, roots, or drops.',
+    Q3a: 'Your rides are mostly flat.', Q3c: 'You\u2019ll face frequent moderate climbs.', Q3d: 'You\u2019ll face long or steep climbs.',
+    Q4a: 'Comfort and ease matter most to you.', Q4b: 'Speed matters most to you.', Q4c: 'You want one bike for many kinds of riding.',
+    Q4d: 'You want control and confidence on rough ground.', Q5a: 'You prefer sitting upright.', Q5b: 'You like leaning slightly forward.',
+    Q5c: 'You like a low, stretched-out position.', Q7b: 'A more upright, comfortable position can ease joint or back discomfort.'
+  };
+
+  var NOTE = {
+    used: { title: 'Consider a good used bike', text: 'Essentials such as a helmet, lights, a lock, and a pump come out of this budget, so a used bike often stretches it further.', link: '/choose/used/', linkText: 'How to buy a used bike' },
+    hardtailValue: { title: 'A hardtail may be better value', text: 'At this budget, a hardtail mountain bike usually delivers more for the money than full suspension.', link: '/bikes/mountain/', linkText: 'Compare mountain bikes' },
+    ebike: { title: 'An e-bike version may be worth a look', text: 'Electric assist makes hills and longer rides easier. Most bike types come in an e-bike version.', link: '/bikes/#ebikes', linkText: 'About e-bikes' },
+    stepTrike: { title: 'Step-through frames and three-wheel bikes', text: 'A step-through frame makes getting on and off easier, and a three-wheel bike can help with balance.', link: '/bikes/#specialty', linkText: 'About specialty bikes' },
+    stepThrough: { title: 'Look for a step-through frame', text: 'A low or open frame makes getting on and off the bike easier.', link: '/bikes/#specialty', linkText: 'About step-through frames' },
+    gearing: { title: 'Gearing matters for your hills', text: 'Lower gears make climbs easier. See how gear choices change the effort on a climb.', link: '/gears/', linkText: 'Plan a climb' },
+    touring: { title: 'Touring bikes also exist', text: 'Dedicated touring bikes are built for heavy loads; gravel bikes are the most common starting point.', link: '/bikes/gravel/', linkText: 'About gravel bikes' },
+    cyclocross: { title: 'How is this different from cyclocross?', text: 'Cyclocross bikes look similar but are built for short, muddy race laps.', link: '/bikes/#cyclocross', linkText: 'Gravel versus cyclocross' }
+  };
+
+  var CONFLICT = {
+    Q5a: 'You prefer sitting upright. Mountain bikes put you slightly forward, which gives you control on rough ground.',
+    Q5c: 'You like a low, stretched-out position. Mountain bikes put you more upright, which gives you control on rough ground.',
+    surface: 'You chose rough trails as a goal but said you\u2019ll mostly ride pavement, so the result matches the surface you ride most.'
+  };
+
+  function keys(answers) {
+    /* Flatten answers into scoring keys like 'Q1a', ignoring Not sure and Q6. */
+    var out = [];
+    QUESTIONS.forEach(function (q) {
+      var v = answers[q.id];
+      var list = Array.isArray(v) ? v : (v ? [v] : []);
+      list.forEach(function (o) { if (o !== 'ns' && q.id !== 'Q6') out.push(q.id + o); });
+    });
+    return out;
+  }
+
+  function score(answers) {
+    answers = answers || {};
+    var k = keys(answers), s = {}, contrib = {};
+    ORDER.forEach(function (t) { s[t] = 0; contrib[t] = []; });
+    k.forEach(function (key, i) {
+      var row = M[key]; if (!row) return;
+      Object.keys(row).forEach(function (t) { s[t] += row[t]; contrib[t].push({ key: key, pts: row[t], i: i }); });
+    });
+
+    /* Rule 1: terrain gates. */
+    var allowed = ORDER.slice(), gatedRough = false, gatedPaved = false;
+    if (answers.Q2 === 'd') { gatedRough = true; allowed = allowed.filter(function (t) { return ['road', 'endurance', 'hybrid', 'city'].indexOf(t) < 0; }); }
+    if (answers.Q2 === 'a') { gatedPaved = true; allowed = allowed.filter(function (t) { return t !== 'fullsus'; }); }
+
+    var ranked = allowed.map(function (t) { return { type: t, score: s[t] }; })
+      .sort(function (a, b) { return b.score - a.score || TIE.indexOf(a.type) - TIE.indexOf(b.type); });
+
+    var top = ranked[0];
+    var low = top.score < 5; /* Rule 5 */
+    var results = [];
+    if (!low) {
+      results.push(top);
+      var second = ranked[1];
+      if (second && second.score > 0 && second.score >= 0.8 * top.score) results.push(second); /* Rule 3 */
+      results.forEach(function (r) {
+        r.reasons = contrib[r.type].slice().sort(function (a, b) { return b.pts - a.pts || a.i - b.i; })
+          .slice(0, 2).map(function (c) { return REASON[c.key]; });
+      });
+    }
+
+    /* Rule 7: conflicts. */
+    var conflicts = [];
+    if (!low && gatedRough && (answers.Q5 === 'a' || answers.Q5 === 'c')) conflicts.push(CONFLICT['Q5' + answers.Q5]);
+    var q1 = Array.isArray(answers.Q1) ? answers.Q1 : [];
+    if (!low && gatedPaved && q1.indexOf('h') >= 0) conflicts.push(CONFLICT.surface);
+
+    /* Rule 8: up to three notes, in priority order. */
+    var q7 = Array.isArray(answers.Q7) ? answers.Q7 : [];
+    var shown = results.map(function (r) { return r.type; });
+    var notes = [];
+    if (answers.Q6 === 'b1') notes.push('used');
+    if (!low && top.type === 'fullsus' && (answers.Q6 === 'b1' || answers.Q6 === 'b2')) notes.push('hardtailValue');
+    if (q7.indexOf('d') >= 0 || (answers.Q3 === 'd' && answers.Q4 === 'a')) notes.push('ebike');
+    if (q7.indexOf('a') >= 0) notes.push('stepTrike');
+    else if (q7.indexOf('c') >= 0) notes.push('stepThrough');
+    if (answers.Q3 === 'c' || answers.Q3 === 'd') notes.push('gearing');
+    if (q1.indexOf('f') >= 0) notes.push('touring');
+    if (shown.indexOf('gravel') >= 0) notes.push('cyclocross');
+    notes = notes.slice(0, 3);
+
+    return {
+      low: low,
+      path: '/choose/result/' + (low ? 'start-here' : TYPES[top.type].slug) + '/',
+      results: results,
+      conflicts: conflicts,
+      notes: notes,
+      scores: s
+    };
+  }
+
+  var api = { TYPES: TYPES, ORDER: ORDER, QUESTIONS: QUESTIONS, M: M, NOTE: NOTE, SLUG_TO_TYPE: SLUG_TO_TYPE, score: score };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else global.BEQuiz = api;
+})(typeof window !== 'undefined' ? window : this);

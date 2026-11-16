@@ -6,3 +6,4 @@ Thumbs.db
 *.log
 .wrangler/
 _site/
+desktop.ini

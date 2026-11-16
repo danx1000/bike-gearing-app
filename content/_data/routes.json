@@ -1,0 +1,43 @@
+{
+  "about": "Site routes from the site map in Section 3 of the site spec (v5.0). status: required = must exist in the build (npm run test:site fails if missing); planned = not built yet (listed as a to-do). Promote a route to required when its page is built. Site-map pages without a stated path are not listed.",
+  "routes": [
+    { "path": "/", "label": "Home", "status": "required" },
+
+    { "path": "/bikes/", "label": "Types of Bikes", "status": "required" },
+    { "path": "/bikes/road/", "label": "Road bikes", "status": "planned" },
+    { "path": "/bikes/gravel/", "label": "Gravel bikes", "status": "required" },
+    { "path": "/bikes/mountain/", "label": "Mountain bikes", "status": "planned" },
+
+    { "path": "/choose/", "label": "Choose a Bike", "status": "planned" },
+    { "path": "/choose/quiz/", "label": "Bike Finder quiz", "status": "required" },
+    { "path": "/choose/result/road/", "label": "Quiz result: Road", "status": "required" },
+    { "path": "/choose/result/endurance/", "label": "Quiz result: Endurance", "status": "required" },
+    { "path": "/choose/result/gravel/", "label": "Quiz result: Gravel", "status": "required" },
+    { "path": "/choose/result/hardtail/", "label": "Quiz result: Hardtail", "status": "required" },
+    { "path": "/choose/result/full-suspension/", "label": "Quiz result: Full suspension", "status": "required" },
+    { "path": "/choose/result/hybrid/", "label": "Quiz result: Hybrid", "status": "required" },
+    { "path": "/choose/result/city/", "label": "Quiz result: City", "status": "required" },
+    { "path": "/choose/result/start-here/", "label": "Quiz result: Start here", "status": "required" },
+    { "path": "/choose/fit/", "label": "Bike fit", "status": "planned" },
+    { "path": "/choose/used/", "label": "Buying used", "status": "planned" },
+
+    { "path": "/gears/", "label": "Gears", "status": "planned" },
+    { "path": "/calculator/", "label": "Calculator: Gears Explained", "status": "planned" },
+    { "path": "/calculator/explore", "label": "Calculator: Explore a Gear", "status": "planned" },
+    { "path": "/calculator/compare", "label": "Calculator: Compare Bikes", "status": "planned" },
+    { "path": "/calculator/climb", "label": "Calculator: Plan a Climb", "status": "planned" },
+
+    { "path": "/accessories/", "label": "Accessories", "status": "required" },
+    { "path": "/upgrade/", "label": "Upgrade", "status": "planned" },
+    { "path": "/ride-prep/", "label": "Ride Prep", "status": "planned" },
+    { "path": "/safety/", "label": "Safety", "status": "planned" },
+    { "path": "/resources/", "label": "Resources", "status": "planned" },
+
+    { "path": "/about/", "label": "About", "status": "planned" },
+    { "path": "/privacy/", "label": "Privacy", "status": "planned" },
+    { "path": "/terms/", "label": "Terms", "status": "planned" },
+    { "path": "/accessibility/", "label": "Accessibility statement", "status": "planned" },
+
+    { "path": "/design/", "label": "Design reference (not in the site map; hidden from search)", "status": "required" }
+  ]
+}

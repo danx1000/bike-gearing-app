@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node src/tests/engine.spec.test.js && node src/tests/smoke.test.js && node src/tests/headers.test.js && node src/tests/quiz.test.js",
     "dev": "npx --yes serve public",
+    "test:site": "node src/tests/run-site-checks.js",
     "build": "eleventy",
     "start": "eleventy --serve"
   },

@@ -348,7 +348,7 @@ The following fields define committed state. Draft input strings are separate an
 
 **NAV-001 [ALL]** The BikesExplained site header sits above every calculator screen and carries the site logo and the site menu. Below it, the calculator's own row holds the screen tabs and the utilities (units, theme toggle, Reset, Share settings). Tabs appear in this order, with these exact names: Gears Explained, Explore a Gear, Compare Bikes, Plan a Climb. The selected tab uses THEME-004 styling and aria-current="page". There is no second logo in the calculator row, and the site logo links to the site home, not to a calculator screen.
 
-**NAV-002 [ALL]** Each screen has its own URL inside one app shell. The base path is /calculator/: /calculator/ for Gears Explained, /calculator/explore, /calculator/compare, and /calculator/climb. Gears Explained loads first on a fresh visit to the base path. Tab changes update the URL without a full page reload; browser Back and Forward move between screens; direct visits and refreshes open the requested screen with the shared state rules in STATE-012 and FUNC-011. Any earlier calculator address redirects to the matching new path so existing shared links keep working.
+**NAV-002 [ALL]** Each screen has its own URL inside one app shell. The base path is /calculator/: /calculator/ for Gears Explained, /calculator/explore/, /calculator/compare/, and /calculator/climb/. Each path ends in a slash (site spec ARCH-S01). A request without the slash redirects permanently (301) to the slash version, so each screen has one address. Gears Explained loads first on a fresh visit to the base path. Tab changes update the URL without a full page reload; browser Back and Forward move between screens; direct visits and refreshes open the requested screen with the shared state rules in STATE-012 and FUNC-011. Any earlier calculator address redirects to the matching new path so existing shared links keep working.
 
 **NAV-003 [ALL]** Each route has its own document title ("Gears Explained | BikesExplained", "Explore a Gear | BikesExplained", "Compare Bikes | BikesExplained", "Plan a Climb | BikesExplained") and meta description. Each screen's introductory sentence and headings are present in the delivered HTML, not only injected by script, so search engines and AI assistants can read them.
 
@@ -915,6 +915,8 @@ This appendix is non-normative. Earlier editions remain historical records. No r
 | v0.8, October 14 edition | BikesExplained branding; four-screen app shell with Gears Explained first; dark default theme; physically drawn drivetrain with corrected direction; chainring-based gear numbers; easier/harder labels; comparison bike weight; climbing gear recommendation; generic power messages; climbing-oriented defaults |
 | v0.8, October 15 edition | Cassette catalog with verification status; 28 added example presets and corrected baseline sequences; explicit support for 5 to 13 sprockets; 1× chainring stepper; added vectors V8–V9, GR5–GR8, ST1–ST4 |
 | v0.9 | Merge of both v0.8 editions; all thirteen open decisions resolved; all four baselines verified; site integration (Section 6.9); fixtures recomputed |
+
+November 16, 2026: calculator screen paths given trailing slashes to match site spec ARCH-S01 (NAV-002).
 
 ## A.2 Why two documents carried the number v0.8
 

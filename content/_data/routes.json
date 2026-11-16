@@ -23,9 +23,9 @@
 
     { "path": "/gears/", "label": "Gears", "status": "planned" },
     { "path": "/calculator/", "label": "Calculator: Gears Explained", "status": "planned" },
-    { "path": "/calculator/explore", "label": "Calculator: Explore a Gear", "status": "planned" },
-    { "path": "/calculator/compare", "label": "Calculator: Compare Bikes", "status": "planned" },
-    { "path": "/calculator/climb", "label": "Calculator: Plan a Climb", "status": "planned" },
+    { "path": "/calculator/explore/", "label": "Calculator: Explore a Gear", "status": "planned" },
+    { "path": "/calculator/compare/", "label": "Calculator: Compare Bikes", "status": "planned" },
+    { "path": "/calculator/climb/", "label": "Calculator: Plan a Climb", "status": "planned" },
 
     { "path": "/accessories/", "label": "Accessories", "status": "required" },
     { "path": "/upgrade/", "label": "Upgrade", "status": "planned" },

@@ -94,7 +94,7 @@ Section 10 defines the prototype milestone and the prioritized checklist. Items 
 ### Rules
 
 - **ARCH-S01. Clean, stable paths.** Lowercase, hyphenated, trailing slash. Each quiz result has its own path so Cloudflare Web Analytics can count it; that tool records no query strings or custom events.
-- **ARCH-S02. Calculator base path is /calculator/.** This settles the open item DEFER-004 in the calculator spec. Screens: /calculator/ (Gears Explained), /calculator/explore, /calculator/compare, /calculator/climb. Any earlier calculator address redirects there, and old share links keep working.
+- **ARCH-S02. Calculator base path is /calculator/.** This settles the open item DEFER-004 in the calculator spec. Screens: /calculator/ (Gears Explained), /calculator/explore/, /calculator/compare/, /calculator/climb/. Any earlier calculator address redirects there, and old share links keep working.
 - **ARCH-S03. One header.** The site header (logo, eight menu items, theme toggle) appears on every page, including the calculator. The calculator's four screen tabs sit below it as a second row, with units, Reset, and Share. This changes NAV-001 in the calculator spec, which assumed the calculator owned the header.
 - **ARCH-S04. No dead ends.** A menu item appears only when its landing page exists. A section landing page lists only pages that exist.
 - **ARCH-S05. Home page.** One-sentence promise, three entry points (Find your bike type, Understand your gears, Browse bike types), then the eight sections as cards. It is a hub, not a tour.
@@ -259,9 +259,9 @@ It teaches how gears work and lets a rider compare their bike with a possible ch
 | Screen | Path | Purpose | Key features |
 | --- | --- | --- | --- |
 | Gears Explained | /calculator/ | Guided lesson | Three linked drawings (side, rear, top-down chainline). Shifts animate as on a real bike: the derailleur moves, then the chain follows while pedaling. A "Things to notice" list tracks five learning goals. No power shown \[GX-001 to GX-006\]. |
-| Explore a Gear | /calculator/explore | Try your own numbers | Large drawing with Side and Behind views, Easier and Harder shift buttons, ratio and distance per pedal turn up front, then speed, cadence, and estimated power. One lesson line updates after each shift \[UX-001, EXP-003, EXPL-000\]. |
-| Compare Bikes | /calculator/compare | Current bike versus a change | Two setups with their own gearing, wheel, and bike weight. Selected gears compared, full gear ranges compared, and one sentence explaining any power difference \[FUNC-014, CMP-S01 to S03\]. |
-| Plan a Climb | /calculator/climb | Find a gear for a hill | Enter grade, a power target, and a target cadence. A table recommends a gear per setup, shows cadence in it, and counts easier gears left \[CLIMB-001 to 003\]. |
+| Explore a Gear | /calculator/explore/ | Try your own numbers | Large drawing with Side and Behind views, Easier and Harder shift buttons, ratio and distance per pedal turn up front, then speed, cadence, and estimated power. One lesson line updates after each shift \[UX-001, EXP-003, EXPL-000\]. |
+| Compare Bikes | /calculator/compare/ | Current bike versus a change | Two setups with their own gearing, wheel, and bike weight. Selected gears compared, full gear ranges compared, and one sentence explaining any power difference \[FUNC-014, CMP-S01 to S03\]. |
+| Plan a Climb | /calculator/climb/ | Find a gear for a hill | Enter grade, a power target, and a target cadence. A table recommends a gear per setup, shows cadence in it, and counts easier gears left \[CLIMB-001 to 003\]. |
 
 ### Rules that hold on every screen
 

@@ -1,7 +1,7 @@
 /* Bike Finder acceptance tests: site spec v4, Section 5.8 personas plus rule checks.
    Run: node tests/quiz.test.js   (no dependencies) */
 const assert = require('assert');
-const Q = require('../public/assets/js/quiz-engine.js');
+const Q = require('../../public/assets/js/quiz-engine.js');
 let pass = 0, fail = 0;
 function t(name, fn) { try { fn(); pass++; console.log('  ok  ' + name); } catch (e) { fail++; console.log('  FAIL ' + name + '\n       ' + e.message); } }
 const types = r => r.results.map(x => x.type + ':' + x.score).join(' + ');

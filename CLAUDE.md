@@ -1,18 +1,49 @@
 # BikesExplained project rules
 
+## Working rules
+- Propose a plan and wait for Daniel's approval before editing files.
+- One task at a time. Report what changed and why.
+- When a task needs a decision not covered here or in the specs, stop and ask.
+- Run `npm test` and `npm run build` before declaring any task done.
+
 ## Structure
 - Eleventy 3.1.7 builds the site. Input folder: content/. Output: _site/ (not committed).
 - public/ is copied unchanged: calculator, assets, _headers, _redirects.
 - src/ holds calculator code and tests. Never put Eleventy templates in src/.
 - Shared menu and footer: content/_data/site.json.
 
-## Rules
+## Dependencies and security
 - Pin exact dependency versions (npm install --save-exact). No unpinned npx packages.
-- Dark theme is the calculator's default only. Content pages follow the device setting.
+- No third-party scripts, fonts, trackers, or embeds. No CDN links.
+- Analytics: Cloudflare Web Analytics only, and only when turned on.
+- Do not loosen the Content Security Policy in public/_headers.
+- No accounts, no backend, no database. The browser stores only the theme choice.
+
+## Design and copy
 - Brand name is always "BikesExplained" (capital B and E).
+- Dark theme is the calculator's default only. Content pages follow the device setting.
 - Site copy: no em dashes, plain language for beginners.
-- Run `npm test` and `npm run build` before declaring any task done.
+
+## Content pages
+- Paths: lowercase, hyphenated, trailing slash (ARCH-S01).
+- WCAG 2.2 AA. Alt text on every image. Keyboard access with visible focus.
+  Nothing depends on hover. Honor reduced-motion settings.
+- Every content page carries a "Last reviewed" date.
+- Safety claims carry an evidence label. Use only the four labels in the site spec.
+- No product picks, no affiliate links, no prices. Monetization is deferred.
+- Quotes live in quotes.json. Adding one needs no code change.
 
 ## Git
 - Work on the preview branch only. Never commit to or push main.
 - Do not push. Daniel reviews and pushes in GitHub Desktop.
+
+## Specs
+- docs/ holds specifications. Not built, not served.
+- docs/BikesExplained_Full_Site_Specification_v5.0.md is the site authority:
+  architecture, page content, and ARCH requirement IDs.
+- docs/Bike_Gearing_Phase_1_Calculation_and_Functional_Specification_v0.9.md
+  is the calculator authority.
+  Its Section 10 fixtures are the reference for engine tests.
+- Where the two specs conflict, the site spec decides, except for calculator
+  formulas, test vectors, and acceptance tests, where the calculator spec decides.
+- Never edit a spec from a code task. Report disagreements instead.

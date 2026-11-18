@@ -39,6 +39,8 @@
     { "path": "/terms/", "label": "Terms", "status": "planned" },
     { "path": "/accessibility/", "label": "Accessibility statement", "status": "planned" },
 
+    { "path": "/404.html", "label": "Not found page (Cloudflare Pages serves it with a 404 status for unknown addresses)", "status": "required" },
+
     { "path": "/design/", "label": "Design reference (not in the site map; hidden from search)", "status": "required" }
   ]
 }

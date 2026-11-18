@@ -30,6 +30,12 @@
 <figure class="ph {{ shape }}" role="img" aria-label="Photo placeholder: {{ subject }}"><div><strong>Photo: {{ subject }}</strong>{{ detail }}</div></figure>
 {%- endmacro %}
 
+{#- Real photo: responsive WebP at 3:2 (1536x1024 and 768x512 in /assets/img/photos/).
+    name is the file stem; alt comes from content/_data/photos.json. hero = above the fold. -#}
+{% macro img(name, alt, sizes="100vw", hero=false) -%}
+<img class="photo{% if hero %} hero{% endif %}" src="/assets/img/photos/{{ name }}-768.webp" srcset="/assets/img/photos/{{ name }}-768.webp 768w, /assets/img/photos/{{ name }}-1536.webp 1536w" sizes="{{ sizes }}" width="1536" height="1024" alt="{{ alt }}"{% if hero %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+{%- endmacro %}
+
 {#- "Last reviewed" line under each page title. -#}
 {% macro meta(reviewed, note="") -%}
 <div class="meta"><span>Last reviewed {{ reviewed | longDate }}{% if note %}. {{ note }}{% endif %}</span>{% if "/about/#sources" | linkExists %}<span><a href="/about/#sources">How we source</a></span>{% endif %}</div>

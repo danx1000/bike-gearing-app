@@ -123,9 +123,28 @@
     ]);
   }
 
+  /* Photos for result cards (QUIZ-02). Same files and alt text as content/_data/photos.json.
+     Full-suspension has its own photo and never shows the hardtail one. */
+  var PHOTOS = {
+    road: ['road', 'White road bike with drop handlebars leaning against a mossy stone wall beside a country road.'],
+    endurance: ['endurance', 'Red endurance road bike with drop handlebars leaning against a stone wall beside a country road.'],
+    gravel: ['gravel', 'Slate blue gravel bike with drop handlebars and tan-wall knobby tires leaning against a fence post beside a dirt road.'],
+    hardtail: ['hardtail', 'Olive green hardtail mountain bike with knobby tires leaning against a boulder beside a forest trail.'],
+    fullsus: ['full-suspension', 'Dark gray full-suspension mountain bike with front and rear shocks leaning against a boulder beside a forest trail.'],
+    hybrid: ['hybrid', 'Teal hybrid bike with a flat handlebar leaning against a park bench beside a paved path.'],
+    city: ['city', 'Cream step-through city bike with fenders, a rear rack and a front light leaning against an ivy-covered brick wall.']
+  };
+  function photo(type) {
+    var p = PHOTOS[type]; if (!p) return null;
+    var base = '/assets/img/photos/' + p[0];
+    return el('img', { class: 'photo', src: base + '-768.webp', srcset: base + '-768.webp 768w, ' + base + '-1536.webp 1536w',
+      sizes: '(min-width: 36rem) 32rem, 100vw', width: '1536', height: '1024', alt: p[1], decoding: 'async' });
+  }
+
   function resultCard(type, rank, reasons, conflicts) {
     var t = Q.TYPES[type];
     var kids = [
+      photo(type),
       el('p', { class: 'rank', text: rank }),
       el('h2', { text: t.name }),
       el('p', { text: t.blurb })
@@ -190,6 +209,7 @@
     if (type) {
       var t = Q.TYPES[type];
       parts.push(el('article', { class: 'result primary' }, [
+        photo(type),
         el('p', { class: 'rank', text: 'A shared Bike Finder result' }),
         el('h2', { id: 'result-title', text: t.name }),
         el('p', { text: t.blurb }),

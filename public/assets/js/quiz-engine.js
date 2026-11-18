@@ -1,5 +1,7 @@
 /* Bike Finder quiz engine. Pure logic: no DOM, no storage, no network.
-   Implements BikesExplained site spec v4, Sections 5.4 to 5.6.
+   Implements BikesExplained site spec v4, Sections 5.4 to 5.6, changed November 2026:
+   Q5 (riding position) and Q6 (budget) removed, so the quiz has five questions.
+   Internal ids stay Q1 to Q4 and Q7 (QUIZ-01 refers to Q7 by name).
    Works in the browser (window.BEQuiz) and in Node tests (module.exports). */
 (function (global) {
   'use strict';
@@ -32,11 +34,6 @@
     { id: 'Q4', text: 'What matters most to you?', options: [
       ['a', 'Comfort and ease'], ['b', 'Speed'], ['c', 'Versatility: one bike for many kinds of riding'],
       ['d', 'Control and confidence on rough ground'], ['ns', 'Not sure']] },
-    { id: 'Q5', text: 'Which riding position appeals to you?', pictures: true, options: [
-      ['a', 'Sitting upright'], ['b', 'Leaning slightly forward'], ['c', 'Low and stretched out, like a racer'], ['ns', 'Not sure']] },
-    { id: 'Q6', text: 'What\u2019s your total budget for the bike plus essential gear?', hint: 'Essentials include a helmet, lights, a lock, and a pump.', options: [
-      ['b1', 'Under $500'], ['b2', '$500 to $999'], ['b3', '$1,000 to $1,999'], ['b4', '$2,000 to $2,999'],
-      ['b5', '$3,000 to $4,999'], ['b6', '$5,000 or more'], ['ns', 'Not sure']] },
     { id: 'Q7', multi: 4, optional: true, text: 'Anything that makes riding harder for you?', hint: 'Optional. Your answers stay on this page and are not saved or sent anywhere.', options: [
       ['a', 'Balance'], ['b', 'Joint or back discomfort'], ['c', 'Getting on and off the bike'], ['d', 'Hills or longer distances feel hard'],
       ['none', 'None of these'], ['pnts', 'Prefer not to say']], exclusive: ['none', 'pnts'] }
@@ -52,7 +49,6 @@
     Q2c: { gravel: 3, hardtail: 1 }, Q2d: { fullsus: 3, hardtail: 3 },
     Q3a: { city: 1, hybrid: 1 }, Q3b: {}, Q3c: { endurance: 1, gravel: 1, hardtail: 1 }, Q3d: { endurance: 1, gravel: 1, hardtail: 1, fullsus: 1 },
     Q4a: { hybrid: 2, city: 2, endurance: 2 }, Q4b: { road: 3, endurance: 1 }, Q4c: { gravel: 3, hybrid: 1 }, Q4d: { fullsus: 2, hardtail: 2, gravel: 1 },
-    Q5a: { city: 3, hybrid: 2 }, Q5b: { endurance: 2, gravel: 2, hardtail: 2, fullsus: 1, hybrid: 1 }, Q5c: { road: 3, endurance: 1 },
     Q7b: { hybrid: 2, city: 2, endurance: 1 }
   };
 
@@ -65,13 +61,11 @@
     Q2c: 'You\u2019ll mostly ride gravel or dirt roads.', Q2d: 'You\u2019ll ride trails with rocks, roots, or drops.',
     Q3a: 'Your rides are mostly flat.', Q3c: 'You\u2019ll face frequent moderate climbs.', Q3d: 'You\u2019ll face long or steep climbs.',
     Q4a: 'Comfort and ease matter most to you.', Q4b: 'Speed matters most to you.', Q4c: 'You want one bike for many kinds of riding.',
-    Q4d: 'You want control and confidence on rough ground.', Q5a: 'You prefer sitting upright.', Q5b: 'You like leaning slightly forward.',
-    Q5c: 'You like a low, stretched-out position.', Q7b: 'A more upright, comfortable position can ease joint or back discomfort.'
+    Q4d: 'You want control and confidence on rough ground.', Q7b: 'A more upright, comfortable position can ease joint or back discomfort.'
   };
 
   var NOTE = {
-    used: { title: 'Consider a good used bike', text: 'Essentials such as a helmet, lights, a lock, and a pump come out of this budget, so a used bike often stretches it further.', link: '/choose/used/', linkText: 'How to buy a used bike' },
-    hardtailValue: { title: 'A hardtail may be better value', text: 'At this budget, a hardtail mountain bike usually delivers more for the money than full suspension.', link: '/bikes/mountain/', linkText: 'Compare mountain bikes' },
+    hardtailValue: { title: 'A hardtail may be better value', text: 'A hardtail mountain bike usually costs less than a full-suspension bike with similar parts. If your trails aren’t very rough, it may be all you need.', link: '/bikes/mountain/', linkText: 'Compare mountain bikes' },
     ebike: { title: 'An e-bike version may be worth a look', text: 'Electric assist makes hills and longer rides easier. Most bike types come in an e-bike version.', link: '/bikes/#ebike', linkText: 'About e-bikes' },
     stepTrike: { title: 'Step-through frames and three-wheel bikes', text: 'A step-through frame makes getting on and off easier, and a three-wheel bike can help with balance.', link: '/bikes/#specialty', linkText: 'About specialty bikes' },
     stepThrough: { title: 'Look for a step-through frame', text: 'A low or open frame makes getting on and off the bike easier.', link: '/bikes/#specialty', linkText: 'About step-through frames' },
@@ -81,18 +75,16 @@
   };
 
   var CONFLICT = {
-    Q5a: 'You prefer sitting upright. Mountain bikes put you slightly forward, which gives you control on rough ground.',
-    Q5c: 'You like a low, stretched-out position. Mountain bikes put you more upright, which gives you control on rough ground.',
     surface: 'You chose rough trails as a goal but said you\u2019ll mostly ride pavement, so the result matches the surface you ride most.'
   };
 
   function keys(answers) {
-    /* Flatten answers into scoring keys like 'Q1a', ignoring Not sure and Q6. */
+    /* Flatten answers into scoring keys like 'Q1a', ignoring Not sure. */
     var out = [];
     QUESTIONS.forEach(function (q) {
       var v = answers[q.id];
       var list = Array.isArray(v) ? v : (v ? [v] : []);
-      list.forEach(function (o) { if (o !== 'ns' && q.id !== 'Q6') out.push(q.id + o); });
+      list.forEach(function (o) { if (o !== 'ns') out.push(q.id + o); });
     });
     return out;
   }
@@ -129,7 +121,6 @@
 
     /* Rule 7: conflicts. */
     var conflicts = [];
-    if (!low && gatedRough && (answers.Q5 === 'a' || answers.Q5 === 'c')) conflicts.push(CONFLICT['Q5' + answers.Q5]);
     var q1 = Array.isArray(answers.Q1) ? answers.Q1 : [];
     if (!low && gatedPaved && q1.indexOf('h') >= 0) conflicts.push(CONFLICT.surface);
 
@@ -137,8 +128,7 @@
     var q7 = Array.isArray(answers.Q7) ? answers.Q7 : [];
     var shown = results.map(function (r) { return r.type; });
     var notes = [];
-    if (answers.Q6 === 'b1') notes.push('used');
-    if (!low && top.type === 'fullsus' && (answers.Q6 === 'b1' || answers.Q6 === 'b2')) notes.push('hardtailValue');
+    if (!low && top.type === 'fullsus') notes.push('hardtailValue');
     if (q7.indexOf('d') >= 0 || (answers.Q3 === 'd' && answers.Q4 === 'a')) notes.push('ebike');
     if (q7.indexOf('a') >= 0) notes.push('stepTrike');
     else if (q7.indexOf('c') >= 0) notes.push('stepThrough');

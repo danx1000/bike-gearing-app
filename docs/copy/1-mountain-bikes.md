@@ -56,7 +56,7 @@ On a tight budget, a hardtail usually gets you more bike for the money.
 
 Get a mountain bike if you'll be on real trails, with rocks, roots, or steep sections, most of the time. Get something else if most of your miles will be on pavement.
 
-Not sure? The Bike Finder asks seven questions and suggests one or two types. Take the Bike Finder **[Link: /choose/quiz/]**.
+Not sure? The Bike Finder asks five questions and suggests one or two types. Take the Bike Finder **[Link: /choose/quiz/]**.
 
 ### Related
 

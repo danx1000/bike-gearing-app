@@ -290,7 +290,7 @@ details.entry .tag { font: 600 .85rem var(--font-body); color: var(--muted); mar
 .choice:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .choice .ph { grid-column: 1 / -1; aspect-ratio: 4 / 3; font-weight: 400; }
 .choices { display: grid; gap: .6rem; margin: 0; padding: 0; border: 0; }
-@media (min-width: 40rem) { .choices.two-col { grid-template-columns: 1fr 1fr; } .choices.three-col { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 40rem) { .choices.two-col { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- Quiz ---------- */
 .quiz { max-width: 44rem; }
@@ -339,6 +339,4 @@ details.entry .tag { font: 600 .85rem var(--font-body); color: var(--muted); mar
 /* Quiz refinements */
 .quiz legend h2 { margin: 0; }
 .quiz .counter { margin: 0 0 1.25rem; }
-.choices.three-col .choice { grid-template-rows: auto 1fr; }
-.choices.three-col .choice .ph { align-self: stretch; aspect-ratio: auto; min-height: 8rem; min-width: 0; }
 .quiz legend { margin-bottom: .9rem; }

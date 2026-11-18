@@ -23,7 +23,7 @@ Guides and a gearing calculator for new and returning riders. Free to use, with 
 
 ### Three ways to start
 
-**Not sure what kind of bike you want** Answer seven questions and we'll point at one or two types. Nothing is saved. Button: Take the Bike Finder **[Link: /choose/quiz/]**
+**Not sure what kind of bike you want** Answer five questions and we'll point at one or two types. Nothing is saved. Button: Take the Bike Finder **[Link: /choose/quiz/]**
 
 **Wondering if your gears are right for your hills** See what each gear actually does, and what would change if you swapped one part. Button: Open the gearing calculator **[Link: /calculator/]**
 
@@ -51,7 +51,7 @@ BikesExplained is independent. No brand pays to appear here. About BikesExplaine
 ## Notes for review
 
 - **The three entry points lead with the reader's question** instead of a product name. "Not sure what kind of bike you want" beats "Find your bike type" because it's the thing they'd actually say.
-- **"Seven questions"** matches the Bike Finder. No time estimate, because nobody has measured one.
+- **"Five questions"** matches the Bike Finder. No time estimate, because nobody has measured one.
 - **The calculator button** points at /calculator/, which opens on Quick Answers. That suits the line above it.
 - **The independence line** is the short form of the launch wording in the monetization addendum (MON-01). Its link needs the About page, which isn't built. Hide the link until it is.
 - **"How we see it" isn't in the spec,** which lists the promise, entry points, and cards only. Cut it if Home should stay strictly a hub.

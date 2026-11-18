@@ -43,7 +43,7 @@ An endurance bike is a road bike with a more upright position and room for wider
 
 Get a road bike if you'll ride mostly on pavement, you care about speed or distance, and leaning forward sounds fine. Get something else if your plans include gravel roads, trails, or carrying a load.
 
-Not sure? The Bike Finder asks seven questions and suggests one or two types. Take the Bike Finder **[Link: /choose/quiz/]**.
+Not sure? The Bike Finder asks five questions and suggests one or two types. Take the Bike Finder **[Link: /choose/quiz/]**.
 
 ### Related
 

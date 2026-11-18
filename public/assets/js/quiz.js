@@ -50,7 +50,7 @@
     var hint = q.hint ? el('p', { class: 'hint', id: 'q-hint', text: q.hint }) : null;
     var status = el('p', { class: 'status', id: 'q-status', role: 'status', 'aria-live': 'polite' });
 
-    var cols = q.pictures ? 'choices three-col' : (q.options.length > 6 ? 'choices two-col' : 'choices');
+    var cols = q.options.length > 6 ? 'choices two-col' : 'choices';
     var list = el('div', { class: cols });
     var inputs = [];
     q.options.forEach(function (opt) {
@@ -58,9 +58,6 @@
       var input = el('input', { type: multi ? 'checkbox' : 'radio', name: q.id, id: id, value: opt[0] });
       if (multi ? selected.indexOf(opt[0]) >= 0 : selected === opt[0]) input.checked = true;
       var kids = [input, el('span', { text: opt[1] })];
-      if (q.pictures && opt[0] !== 'ns') {
-        kids.push(el('span', { class: 'ph', 'aria-hidden': 'true' }, [el('strong', { text: 'Illustration' }), 'Rider: ' + opt[1].toLowerCase()]));
-      }
       var label = el('label', { class: 'choice', for: id }, kids);
       list.appendChild(label);
       inputs.push(input);

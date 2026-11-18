@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-labelledby="t d" font-family="Arial, Helvetica, sans-serif">
+  <title id="t">Saddle height check</title>
+  <desc id="d">Rider on a bike with one pedal at its lowest point. The knee is slightly bent.</desc>
+  <rect width="1000" height="700" rx="16" fill="#F5F7FA"/>
+  <g transform="translate(0,130)">
+    <!-- wheels -->
+    <g fill="none" stroke="#C3CAD3" stroke-width="10">
+      <circle cx="310" cy="345" r="155"/>
+      <circle cx="810" cy="345" r="155"/>
+    </g>
+    <!-- frame -->
+    <g fill="none" stroke="#9AA5B1" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M310,345 L520,380 L452,158 L310,345"/>
+      <path d="M452,158 L714,112"/>
+      <path d="M730,165 L520,380"/>
+      <path d="M710,100 L733,171"/>
+      <path d="M733,171 L800,328 L810,345"/>
+      <path d="M444,131 L452,158"/>
+    </g>
+    <g fill="none" stroke="#9AA5B1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M444,131 L436,100"/>
+      <path d="M708,94 L704,82 L762,76"/>
+      <path d="M762,76 C800,72 806,104 790,120 C780,132 770,128 768,118"/>
+    </g>
+    <path d="M398,96 L478,92 C484,92 486,100 480,102 L404,106 C396,106 394,98 398,96 Z" fill="#9AA5B1"/>
+    <!-- far crank and leg, faded -->
+    <g stroke="#B8C2CE" stroke-width="22" stroke-linecap="round" fill="none">
+      <path d="M440,80 L590,205 L528,300"/>
+    </g>
+    <line x1="520" y1="380" x2="520" y2="295" stroke="#9AA5B1" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="520" cy="380" r="22" fill="#F5F7FA" stroke="#9AA5B1" stroke-width="6"/>
+    <!-- near crank -->
+    <line x1="520" y1="380" x2="520" y2="465" stroke="#3E4C59" stroke-width="9" stroke-linecap="round"/>
+    <!-- rider -->
+    <g stroke="#041E35" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M440,80 L640,-10" stroke-width="34"/>
+      <path d="M640,-10 L705,42 L764,80" stroke-width="16"/>
+      <path d="M440,80 L537,261 L516,452" stroke-width="26"/>
+      <path d="M500,462 L560,470" stroke-width="14"/>
+    </g>
+    <circle cx="666" cy="-44" r="30" fill="#041E35"/>
+    <path d="M632,-52 C634,-90 698,-94 702,-50 Z" fill="#FC650A"/>
+    <!-- knee marker -->
+    <circle cx="537" cy="261" r="10" fill="#FC650A" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="520" cy="465" r="10" fill="#FC650A" stroke="#FFFFFF" stroke-width="3"/>
+    <!-- callouts -->
+    <path d="M550,258 L640,240" stroke="#3E4C59" stroke-width="2"/>
+    <path d="M534,470 L640,500" stroke="#3E4C59" stroke-width="2"/>
+  </g>
+  <rect x="640" y="340" width="320" height="64" rx="8" fill="#F5F7FA" opacity="0.92"/>
+  <rect x="640" y="608" width="300" height="36" rx="8" fill="#F5F7FA" opacity="0.92"/>
+  <g fill="#041E35" font-size="24" font-weight="700">
+    <text x="648" y="368">Slight bend at the knee</text>
+    <text x="648" y="634">Pedal at its lowest point</text>
+  </g>
+  <g fill="#3E4C59" font-size="19">
+    <text x="648" y="394">Not locked straight, not deeply bent</text>
+  </g>
+</svg>

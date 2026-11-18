@@ -206,6 +206,7 @@ small, .muted { color: var(--muted); }
 .photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: var(--radius-m); margin: 1.5rem 0; background: var(--panel); }
 .photo.hero { max-width: 52rem; }
 .type-card .photo { border-radius: 0; margin: 0; }
+.diagram { display: block; width: 100%; max-width: 40rem; height: auto; border-radius: var(--radius-m); margin: 1.5rem 0; }
 .entry-body .photo, .result .photo { max-width: 32rem; margin: 0 0 1rem; }
 figure { margin: 1.5rem 0; }
 figcaption { color: var(--muted); font-size: var(--step--1); margin-top: .5rem; }

@@ -18,8 +18,13 @@
 {%- endmacro %}
 
 {#- "Varies by location" callout. Put the US baseline in the page text first. -#}
-{% macro varies(text) -%}
-<div class="callout"><p class="title">{{ icon("pin") | safe }}Varies by location</p><p>{{ text | safe }}</p></div>
+{% macro varies(text="") -%}
+<div class="callout"><p class="title">{{ icon("pin") | safe }}Varies by location</p>{% if text %}<p>{{ text | safe }}</p>{% endif %}</div>
+{%- endmacro %}
+
+{#- Internal link that shows as plain text until its page exists (ARCH-S04, linkExists). -#}
+{% macro link(url, text) -%}
+{%- if url | linkExists %}<a href="{{ url }}">{{ text | safe }}</a>{% else %}{{ text | safe }}{% endif -%}
 {%- endmacro %}
 
 {#- Photo placeholder until open-licensed photos are sourced. shape: "" (3:2), "wide" (16:9), or "square". -#}

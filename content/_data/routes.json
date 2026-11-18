@@ -4,9 +4,9 @@
     { "path": "/", "label": "Home", "status": "required" },
 
     { "path": "/bikes/", "label": "Types of Bikes", "status": "required" },
-    { "path": "/bikes/road/", "label": "Road bikes", "status": "planned" },
+    { "path": "/bikes/road/", "label": "Road bikes", "status": "required" },
     { "path": "/bikes/gravel/", "label": "Gravel bikes", "status": "required" },
-    { "path": "/bikes/mountain/", "label": "Mountain bikes", "status": "planned" },
+    { "path": "/bikes/mountain/", "label": "Mountain bikes", "status": "required" },
 
     { "path": "/choose/", "label": "Choose a Bike", "status": "planned" },
     { "path": "/choose/quiz/", "label": "Bike Finder quiz", "status": "required" },
@@ -18,8 +18,8 @@
     { "path": "/choose/result/hybrid/", "label": "Quiz result: Hybrid", "status": "required" },
     { "path": "/choose/result/city/", "label": "Quiz result: City", "status": "required" },
     { "path": "/choose/result/start-here/", "label": "Quiz result: Start here", "status": "required" },
-    { "path": "/choose/fit/", "label": "Bike fit", "status": "planned" },
-    { "path": "/choose/used/", "label": "Buying used", "status": "planned" },
+    { "path": "/choose/fit/", "label": "Bike fit", "status": "required" },
+    { "path": "/choose/used/", "label": "Buying used", "status": "required" },
 
     { "path": "/gears/", "label": "Gears", "status": "planned" },
     { "path": "/calculator/", "label": "Calculator: Gears Explained", "status": "planned" },

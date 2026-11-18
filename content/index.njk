@@ -2,9 +2,9 @@
 layout: "layouts/base.njk"
 title: "BikesExplained: choose, understand, and enjoy your bike"
 description: "Plain-language help choosing a bike, understanding gears, and getting more out of your rides. Independent, and free to use."
-# DRAFT. Not built until the calculator moves off "/" to /calculator/ (separate task).
-# Then replace "false" with "/" and promote nothing: "/" is already a required route.
-permalink: false
+permalink: "/"
+# Old calculator links (/#/... and /?state=...) forward to /calculator/ before Home draws (NAV-002).
+headJs: ["/assets/js/forward-calculator.js"]
 cards:
   - { title: "Types of Bikes", line: "What each kind of bike is for, and what it gives up.", url: "/bikes/" }
   - { title: "Choose a Bike", line: "The Bike Finder, sizing and fit, and how to buy used without getting burned.", url: "/choose/" }

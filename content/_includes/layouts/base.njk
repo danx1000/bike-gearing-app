@@ -9,6 +9,9 @@
 {%- if noindex %}
 <meta name="robots" content="noindex">
 {%- endif %}
+{%- for js in headJs %}
+<script src="{{ js }}"></script>
+{%- endfor %}
 <script src="/assets/js/theme.js"></script>
 <link rel="preload" href="/assets/fonts/nunito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css">

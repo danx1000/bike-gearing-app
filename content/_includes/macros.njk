@@ -16,6 +16,10 @@
 <span class="evidence">{{ icon(kind) | safe }}{{ labels[kind] }}</span>
 {%- endmacro %}
 
+{#- Calculator link that should open a preset. Plain text until the calculator accepts a preset
+    in the URL (SITE-001). Then switch these calls to ui.link with the preset URL. -#}
+{% macro presetLink(url, text) -%}{{ text | safe }}{%- endmacro %}
+
 {#- Internal link that shows as plain text until its page exists (ARCH-S04, linkExists). -#}
 {% macro link(url, text) -%}
 {%- if url | linkExists %}<a href="{{ url }}">{{ text | safe }}</a>{% else %}{{ text | safe }}{% endif -%}

@@ -3,7 +3,7 @@
   "nav": [
     { "url": "/bikes/", "label": "Types of Bikes" },
     { "url": "/choose/", "label": "Choose a Bike" },
-    { "url": "/gears/", "label": "Gears" },
+    { "url": "/calculator/", "label": "Gears", "note": "Temporary: points at the calculator until the /gears/ primer exists. Then change url back to /gears/." },
     { "url": "/accessories/", "label": "Accessories" },
     { "url": "/upgrade/", "label": "Upgrade" },
     { "url": "/ride-prep/", "label": "Ride Prep" },

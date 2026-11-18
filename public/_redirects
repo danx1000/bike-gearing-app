@@ -1,2 +1,5 @@
+# The v0.7 calculator moved to /calculator/ (NAV-002). The browser keeps any #/ screen part.
+/app/gearing/*  /calculator/  301
+
 # Bike Finder results are served by the quiz page
 /choose/result/*  /choose/quiz/  200

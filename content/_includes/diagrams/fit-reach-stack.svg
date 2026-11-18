@@ -1,0 +1,65 @@
+{#- fit-reach-stack.svg: inline so its colors follow the site theme (classes in site.css, "Inline SVG diagrams"). -#}
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1000 580" width="1000" height="580" role="img" aria-label="Side view of a bike frame. Reach is the horizontal distance and stack is the vertical distance from the bottom bracket to the top of the head tube." aria-describedby="rs-desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="rs-title">Reach and stack</title>
+  <desc id="rs-desc">Side view of a bike frame. Reach is the horizontal distance and stack is the vertical distance from the bottom bracket to the top of the head tube.</desc>
+  <rect width="1000" height="580" rx="16" class="d-card"/>
+  <!-- wheels -->
+  <g fill="none" stroke-width="10" class="d-control-line">
+    <circle cx="310" cy="345" r="155"/>
+    <circle cx="810" cy="345" r="155"/>
+  </g>
+  <g class="d-control"><circle cx="310" cy="345" r="9"/><circle cx="810" cy="345" r="9"/></g>
+  <!-- frame -->
+  <g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" class="d-ink-line">
+    <path d="M310,345 L520,380 L452,158 L310,345"/>
+    <path d="M452,158 L714,112"/>
+    <path d="M730,165 L520,380"/>
+    <path d="M710,100 L733,171"/>
+    <path d="M733,171 L800,328 L810,345"/>
+    <path d="M444,131 L452,158"/>
+  </g>
+  <!-- seatpost, saddle, stem, bar, crank -->
+  <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" class="d-muted-line">
+    <path d="M444,131 L436,100"/>
+    <path d="M708,94 L704,82 L762,76"/>
+    <path d="M762,76 C800,72 806,104 790,120 C780,132 770,128 768,118"/>
+    <path d="M520,380 L556,452"/>
+  </g>
+  <path d="M398,96 L478,92 C484,92 486,100 480,102 L404,106 C396,106 394,98 398,96 Z" class="d-muted"/>
+  <circle cx="520" cy="380" r="22" fill="none" stroke-width="6" class="d-muted-line"/>
+  <!-- guide lines -->
+  <g stroke-width="3" stroke-dasharray="8 8" fill="none" class="d-orange-line">
+    <path d="M520,380 L520,100"/>
+    <path d="M520,380 L710,380"/>
+  </g>
+  <!-- reach arrow -->
+  <g stroke-width="5" class="d-orange-line d-orange">
+    <line x1="534" y1="100" x2="696" y2="100"/>
+    <path d="M524,100 L540,91 L540,109 Z" stroke="none"/>
+    <path d="M706,100 L690,91 L690,109 Z" stroke="none"/>
+  </g>
+  <!-- stack arrow, with a pale halo where it crosses the wheel -->
+  <line x1="710" y1="114" x2="710" y2="366" stroke-width="13" class="d-card-line"/>
+  <g stroke-width="5" class="d-orange-line d-orange">
+    <line x1="710" y1="114" x2="710" y2="366"/>
+    <path d="M710,104 L701,120 L719,120 Z" stroke="none"/>
+    <path d="M710,376 L701,360 L719,360 Z" stroke="none"/>
+  </g>
+  <!-- points -->
+  <g stroke-width="3" class="d-orange d-card-line">
+    <circle cx="520" cy="380" r="9"/>
+    <circle cx="710" cy="100" r="9"/>
+  </g>
+  <!-- labels -->
+  <g font-size="26" font-weight="700" class="d-ink">
+    <text x="615" y="82" text-anchor="middle">Reach</text>
+    <rect x="720" y="224" width="86" height="38" rx="8" class="d-card"/>
+    <text x="728" y="252">Stack</text>
+  </g>
+  <g font-size="20" class="d-muted">
+    <text x="500" y="440" text-anchor="end">Bottom bracket</text>
+    <text x="700" y="40" text-anchor="middle">Top of the head tube</text>
+  </g>
+  <path d="M700,48 L708,88" stroke-width="2" fill="none" class="d-muted-line"/>
+  <text x="500" y="555" text-anchor="middle" font-size="19" class="d-muted">Reach is how far forward the bars sit. Stack is how high they sit.</text>
+</svg>

@@ -69,7 +69,7 @@ The motor helps in one of two ways. With pedal assist, it adds power only while 
 - Trails have their own rules. Check with whoever manages the land before you ride an e-bike on one.
 - To legally fall into any of the three classes, an e-bike must have fully operable pedals and a motor rated under 750 watts.
 
-**[Callout: Varies by location]** Not every state uses the three classes, and e-bike laws are changing quickly. Check your state and your city before you buy. Where to look **[Link: /safety/#rules]**.
+Not every state uses the three classes, and e-bike laws are changing quickly. Check your state and your city before you buy. Where to look **[Link: /safety/#rules]**.
 
 **Charge the battery safely.** E-bike batteries can catch fire. It's rare, and it's serious when it happens. Three habits lower the risk:
 

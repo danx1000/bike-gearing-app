@@ -56,7 +56,7 @@ A cracked frame or fork can fail while you're riding it. Don't buy it, whatever 
 
 Those limits are [Park Tool's](https://www.parktool.com/en-us/blog/repair-help/when-to-replace-a-chain-on-a-bicycle). A chain well past its limit usually means the bike needs a cassette too, so count both.
 
-**Check for recalls.** Search the brand and model at [CPSC.gov](https://www.cpsc.gov/Recalls), the United States Consumer Product Safety Commission. If the bike was recalled, ask for proof the fix was done. **[Callout: Varies by location]** Outside the United States, check your national product safety agency.
+**Check for recalls.** Search the brand and model at [CPSC.gov](https://www.cpsc.gov/Recalls), the United States Consumer Product Safety Commission. If the bike was recalled, ask for proof the fix was done. Outside the United States, check your national product safety agency.
 
 ### 3. Ride it before you pay
 
@@ -95,7 +95,7 @@ Want to see how an older bike's gears compare with a newer one? Compare two bike
 
 ### Meeting a seller from a listing
 
-- Meet at a police "safe exchange zone" if your city has one. Search your city's name and "safe exchange zone." **[Callout: Varies by location]**
+- Meet at a police "safe exchange zone" if your city has one. Search your city's name and "safe exchange zone."
 - Otherwise, somewhere busy and well lit, in daylight. Not a house, not a parking lot behind a building.
 - Bring someone. Tell someone else where you're going and when.
 - Agree on the test ride in advance. A seller may want to hold your ID while you ride. That's reasonable.

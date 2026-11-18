@@ -32,7 +32,6 @@ This brief sets the rules for all page copy on BikesExplained. The other tabs ho
 
 - *[glossary: term]* is a glossary hover term.
 - **[Link: /path/]** is the target of the link text before it.
-- **[Callout: Varies by location]** is the callout component.
 - **[Image: ...]** is an image slot, with suggested alt text.
 - **[Anchor: id]** after a heading is the id that jump links point to.
 

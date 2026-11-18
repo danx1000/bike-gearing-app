@@ -73,7 +73,7 @@ Scrapes are the usual damage. A small kit lets you clean one up and ride home.
 
 For long or remote rides, add an elastic bandage and an emergency blanket.
 
-The kit is for small stuff. A head injury, heavy bleeding, or a bone that might be broken means calling for help, not patching it yourself. In the United States, call 911. **[Callout: Varies by location]**
+The kit is for small stuff. A head injury, heavy bleeding, or a bone that might be broken means calling for help, not patching it yourself. In the United States, call 911.
 
 #### 5. Tell someone where you're going
 
@@ -159,7 +159,7 @@ On trails, ride within your skill, walk anything you're unsure of, and slow down
 1. If you can move safely, get out of the road or off the trail before someone runs into you. If your neck or back hurts, stay still and get someone to warn traffic.
 2. Check yourself before you check the bike. If you hit your head, stop riding and get it looked at.
 3. Ask for help. Fellow riders and even drivers will usually be glad to assist.
-4. Call for help if you need it. In the United States, call 911. **[Callout: Varies by location]**
+4. Call for help if you need it. In the United States, call 911.
 5. Many phones can contact emergency services by satellite - even when outside cellular and Wi-Fi coverage. Just dial your local emergency number (such as 911) and follow the prompts.
 6. Replace your helmet if your head hit the ground. See Helmets **[Link: /accessories/helmets/]**.
 
@@ -172,7 +172,7 @@ Good manners on a bike come down to not surprising anyone. This is also how shar
 - Slow down on shared paths. Give walkers, runners, and dogs time to notice you.
 - Yield to people on foot.
 - Warn before you pass, with a bell or your voice, early enough that it isn't a shock and so that dog walkers have time to control their animal.
-- Pass on the left and say so. "On your left" is the usual call. **[Callout: Varies by location]** Where traffic keeps left, pass on the right.
+- Pass on the left and say so. "On your left" is the usual call. Where traffic keeps left, pass on the right.
 
 #### Animals
 
@@ -190,13 +190,13 @@ Good manners on a bike come down to not surprising anyone. This is also how shar
 
 - Only ride trails that are open to bikes.
 - Stay off muddy trails. Tires cut ruts in soft ground and the damage outlasts your ride. If you're leaving a deep track, turn around.
-- On most shared trails, bikes yield to walkers and horses, and the rider climbing has the right of way. Check the signs at the trailhead. **[Callout: Varies by location]**
+- On most shared trails, bikes yield to walkers and horses, and the rider climbing has the right of way. Check the signs at the trailhead.
 
 ### Rules of the road **[Anchor: rules]**
 
 On the road, the law treats your bike as a vehicle and you as its driver. You get the same basic rights as a car, and the same duties. The details change from state to state, and often from city to city, and knowing the rules where you ride is your responsibility.
 
-**[Callout: Varies by location]** Everything below describes the United States. Elsewhere, check with your national or local road authority.
+Everything below describes the United States. Elsewhere, check with your national or local road authority.
 
 #### True almost everywhere
 

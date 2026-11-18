@@ -26,7 +26,7 @@ In the United States, every bicycle helmet made since March 10, 1999 must meet t
 
 This means a low-priced new helmet has passed the same required impact tests as a costly one. Extra money mostly buys lower weight, more airflow, and a better fit.
 
-**[Callout: Varies by location]** Other countries use their own standards. Buy a helmet certified for where you live.
+Other countries use their own standards. Buy a helmet certified for where you live.
 
 ### Independent ratings go beyond the standard
 

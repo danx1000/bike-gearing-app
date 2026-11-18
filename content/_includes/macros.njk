@@ -29,5 +29,5 @@
 
 {#- "Last reviewed" line under each page title. -#}
 {% macro meta(reviewed) -%}
-<div class="meta"><span>Last reviewed {{ reviewed | longDate }}</span><span><a href="/about/#sources">How we source</a></span></div>
+<div class="meta"><span>Last reviewed {{ reviewed | longDate }}</span>{% if "/about/#sources" | linkExists %}<span><a href="/about/#sources">How we source</a></span>{% endif %}</div>
 {%- endmacro %}

@@ -10,14 +10,13 @@ noindex: true
 {% import "macros.njk" as ui %}
 <header>
   <h1>Page not found</h1>
-  <p class="lede">We couldn't find that page. It may have moved, or the address may have a typo.</p>
 </header>
 <div class="prose">
-  <h2>Try one of these</h2>
+  <p>We couldn't find that page. It may have moved, or the address may have a typo. Try one of these instead:</p>
   <ul>
     <li>{{ ui.link("/", "Home") }}</li>
     <li>{{ ui.link("/bikes/", "Types of bikes") }}</li>
-    <li>{{ ui.link("/choose/quiz/", "Take the Bike Finder") }}</li>
+    <li>{{ ui.link("/choose/quiz/", "Bike Finder") }}</li>
     <li>{{ ui.link("/calculator/", "Gearing calculator") }}</li>
   </ul>
 </div>

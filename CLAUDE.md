@@ -28,7 +28,7 @@
 - Paths: lowercase, hyphenated, trailing slash (ARCH-S01).
 - WCAG 2.2 AA. Alt text on every image. Keyboard access with visible focus.
   Nothing depends on hover. Honor reduced-motion settings.
-- Every content page carries a "Last reviewed" date, except Home.
+- Every content page carries a "Last reviewed" date, except Home and the 404 page.
 - Where evidence is weak, the copy says so in plain words. No evidence labels.
 - No product picks, no affiliate links, no prices. Monetization is deferred.
 - Quotes live in quotes.json. Adding one needs no code change.

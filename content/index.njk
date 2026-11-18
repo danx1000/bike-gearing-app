@@ -3,12 +3,15 @@ layout: "layouts/base.njk"
 title: "BikesExplained: choose, understand, and enjoy your bike"
 description: "Plain-language help choosing a bike, understanding gears, and getting more out of your rides. Independent, and free to use."
 permalink: "/"
+# The title already starts with the site name, so the layout doesn't add " | BikesExplained".
+noTitleSuffix: true
 # Old calculator links (/#/... and /?state=...) forward to /calculator/ before Home draws (NAV-002).
 headJs: ["/assets/js/forward-calculator.js"]
 cards:
   - { title: "Types of Bikes", line: "What each kind of bike is for, and what it gives up.", url: "/bikes/" }
   - { title: "Choose a Bike", line: "The Bike Finder, sizing and fit, and how to buy used without getting burned.", url: "/choose/" }
-  - { title: "Gears", line: "How gears work, with a calculator for your own bike.", url: "/gears/" }
+  # Gears: temporary url /calculator/ until the /gears/ primer exists, like the menu. Then change back to /gears/.
+  - { title: "Gears", line: "How gears work, with a calculator for your own bike.", url: "/calculator/" }
   - { title: "Accessories", line: "What you need before your first ride, and what can wait.", url: "/accessories/" }
   - { title: "Upgrade", line: "Changes that are worth it, sorted by what you want to improve.", url: "/upgrade/" }
   - { title: "Ride Prep", line: "Routes, tire pressure, and a checklist for the door.", url: "/ride-prep/" }

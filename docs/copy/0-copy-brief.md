@@ -43,7 +43,7 @@ This brief sets the rules for all page copy on BikesExplained. The other tabs ho
 - **Skip study numbers** unless the number itself is the point. Nobody reading about helmets needs two meta-analyses.
 - **Link a source only where a reader would click it:** a rating site, a registry, a government page, a how-to.
 - **No sources table on the page tabs.** Anything that still needs verifying goes in that tab's Notes for review as a short list.
-- **Rules that differ by place:** state the United States baseline, then carry the "Varies by location" callout.
+- **Rules that differ by place:** state the United States baseline, then say in a plain sentence that it differs elsewhere.
 - **Check every outbound link before launch.** Links in these batches were found by search in November 2026.
 
 ## Batch plan: five batches, starting with the pages that remove dead ends

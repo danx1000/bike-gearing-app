@@ -28,9 +28,10 @@
     { "path": "/calculator/climb/", "label": "Calculator: Plan a Climb", "status": "planned" },
 
     { "path": "/accessories/", "label": "Accessories", "status": "required" },
+    { "path": "/accessories/helmets/", "label": "Helmets", "status": "required" },
     { "path": "/upgrade/", "label": "Upgrade", "status": "planned" },
     { "path": "/ride-prep/", "label": "Ride Prep", "status": "planned" },
-    { "path": "/safety/", "label": "Safety", "status": "planned" },
+    { "path": "/safety/", "label": "Safety", "status": "required" },
     { "path": "/resources/", "label": "Resources", "status": "planned" },
 
     { "path": "/about/", "label": "About", "status": "planned" },

@@ -72,7 +72,7 @@
   var NOTE = {
     used: { title: 'Consider a good used bike', text: 'Essentials such as a helmet, lights, a lock, and a pump come out of this budget, so a used bike often stretches it further.', link: '/choose/used/', linkText: 'How to buy a used bike' },
     hardtailValue: { title: 'A hardtail may be better value', text: 'At this budget, a hardtail mountain bike usually delivers more for the money than full suspension.', link: '/bikes/mountain/', linkText: 'Compare mountain bikes' },
-    ebike: { title: 'An e-bike version may be worth a look', text: 'Electric assist makes hills and longer rides easier. Most bike types come in an e-bike version.', link: '/bikes/#ebikes', linkText: 'About e-bikes' },
+    ebike: { title: 'An e-bike version may be worth a look', text: 'Electric assist makes hills and longer rides easier. Most bike types come in an e-bike version.', link: '/bikes/#ebike', linkText: 'About e-bikes' },
     stepTrike: { title: 'Step-through frames and three-wheel bikes', text: 'A step-through frame makes getting on and off easier, and a three-wheel bike can help with balance.', link: '/bikes/#specialty', linkText: 'About specialty bikes' },
     stepThrough: { title: 'Look for a step-through frame', text: 'A low or open frame makes getting on and off the bike easier.', link: '/bikes/#specialty', linkText: 'About step-through frames' },
     gearing: { title: 'Gearing matters for your hills', text: 'Lower gears make climbs easier. See how gear choices change the effort on a climb.', link: '/gears/', linkText: 'Plan a climb' },

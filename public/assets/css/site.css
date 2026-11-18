@@ -228,6 +228,14 @@ tbody th { font-weight: 700; }
 
 /* ---------- Expandable entries (secondary bike types) ---------- */
 .entries { border-top: 1px solid var(--divider); max-width: var(--measure); }
+/* Jump list: "On this page" links at the top of a long page. */
+.jump-list { margin: 1.5rem 0 2rem; padding: 1rem 1.25rem; border: 1px solid var(--divider); border-radius: var(--radius-s); max-width: var(--measure); }
+.jump-list .title { font-weight: 700; margin: 0 0 .4rem; }
+.jump-list ul { margin: 0; padding-left: 1.25rem; }
+.jump-list li { margin: .3rem 0; }
+.jump-list a { display: inline-block; padding: .15rem 0; min-height: 24px; }
+@media print { .jump-list { display: none; } }
+
 details.entry { border-bottom: 1px solid var(--divider); }
 details.entry > summary {
   list-style: none; cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 1rem;

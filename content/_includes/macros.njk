@@ -33,6 +33,6 @@
 {%- endmacro %}
 
 {#- "Last reviewed" line under each page title. -#}
-{% macro meta(reviewed) -%}
-<div class="meta"><span>Last reviewed {{ reviewed | longDate }}</span>{% if "/about/#sources" | linkExists %}<span><a href="/about/#sources">How we source</a></span>{% endif %}</div>
+{% macro meta(reviewed, note="") -%}
+<div class="meta"><span>Last reviewed {{ reviewed | longDate }}{% if note %}. {{ note }}{% endif %}</span>{% if "/about/#sources" | linkExists %}<span><a href="/about/#sources">How we source</a></span>{% endif %}</div>
 {%- endmacro %}

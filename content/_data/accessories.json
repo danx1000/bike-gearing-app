@@ -39,6 +39,11 @@
         "why": "Photochromic lenses adjust to light. Polarized lenses can hide wet patches and make screens hard to read."
       },
       {
+        "name": "Small first-aid kit",
+        "who": "Everyone",
+        "why": ""
+      },
+      {
         "name": "Floor pump with a gauge",
         "who": "Everyone",
         "why": "You’ll check tire pressure before every ride."
@@ -106,11 +111,6 @@
     "title": "Depends on how you ride",
     "priority": "Priority 4",
     "items": [
-      {
-        "name": "Small first-aid kit",
-        "who": "Longer or remote rides",
-        "why": ""
-      },
       {
         "name": "Fenders",
         "who": "Wet conditions",

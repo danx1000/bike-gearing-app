@@ -1,4 +1,4 @@
-/* Site-wide behavior: theme toggle, mobile menu, glossary terms. No dependencies. */
+/* Site-wide behavior: theme toggle, mobile menu, expandable entries opened by the address, glossary terms. No dependencies. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -41,6 +41,28 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-print]'), function (b) {
     b.addEventListener('click', function () { window.print(); });
   });
+
+  /* ---- Expandable entries opened by the address ----
+     A link such as /bikes/#ebike opens that entry instead of scrolling to a closed one.
+     Runs on page load and on hashchange. The entry stays a native <details>, so its
+     summary remains a keyboard control; focus moves to the summary so keyboard and
+     screen reader users land on the entry they asked for. */
+  function openFromHash() {
+    var id;
+    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { return; }
+    if (!id) return;
+    var target = document.getElementById(id);
+    var entry = target && target.closest ? target.closest('details') : null;
+    if (!entry) return;
+    entry.open = true;
+    var summary = entry.querySelector('summary');
+    if (summary) {
+      try { summary.focus({ preventScroll: true }); } catch (e) { summary.focus(); }
+    }
+    entry.scrollIntoView();
+  }
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
 
   /* ---- Glossary terms ----
      Markup: <span class="term" data-term="cadence">cadence</span>

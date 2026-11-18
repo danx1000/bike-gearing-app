@@ -3,7 +3,7 @@ layout: "layouts/base.njk"
 title: "Types of bikes"
 description: "Road, gravel, mountain, hybrid, city, and more: what each bike is for, compared side by side."
 section: "/bikes/"
-reviewed: 2026-10-23
+reviewed: 2026-11-17
 crumbs: [{"url": "/", "label": "Home"}, {"label": "Types of Bikes"}]
 ---
 {% import "macros.njk" as ui %}
@@ -47,12 +47,67 @@ crumbs: [{"url": "/", "label": "Home"}, {"label": "Types of Bikes"}]
 
 <h2>Other types</h2>
 <div class="entries">
-  <details class="entry" id="endurance"><summary>Endurance bikes<span class="tag">A type of road bike</span></summary><div class="entry-body"><p>Endurance bikes are road bikes that put comfort, mounting points, tire width, and stability ahead of aerodynamics, responsiveness, and speed. They suit long rides and riders who want a road bike without a racer’s position.</p></div></details>
-  <details class="entry" id="cyclocross"><summary>Cyclocross bikes</summary><div class="entry-body"><p>Cyclocross bikes look like gravel bikes but are built for short, muddy race laps. They usually have tighter tire clearance and quicker handling. For everyday mixed-surface riding, a gravel bike is the better fit.</p></div></details>
-  <details class="entry" id="hybrid"><summary>Hybrid bikes</summary><div class="entry-body"><p>A flat handlebar, a moderately upright position, and medium-width tires. Hybrids suit fitness rides and mixed paved paths.</p></div></details>
-  <details class="entry" id="city"><summary>City and commuter bikes</summary><div class="entry-body"><p>Built for getting around rather than for sport. Expect a fully upright position and practical parts: fenders, a rack, a chain guard, and often a step-through frame.</p></div></details>
-  <details class="entry" id="ebike"><summary>E-bikes</summary><div class="entry-body"><p>Most bike types now come in an electric version, where a motor adds to your pedaling. In the US, many states group e-bikes into three classes: Class 1 assists while you pedal up to 20 mph, Class 2 adds a throttle up to 20 mph, and Class 3 assists while you pedal up to 28 mph.</p>{{ ui.varies("E-bike classes, where you can ride each class, and age rules differ by state and country. Check your state’s rules before you buy.") }}</div></details>
-  <details class="entry" id="specialty"><summary>Specialty bikes</summary><div class="entry-body"><p>Three-wheel bikes (trikes) help riders who find balance difficult. Folding bikes pack down for trains and small apartments. Cargo bikes carry children or heavy loads. Step-through frames, with a low or open frame, appear across several types and make getting on and off easier.</p></div></details>
+  <details class="entry" id="endurance"><summary>Endurance bikes</summary><div class="entry-body">
+    <p>An endurance bike is a road bike built for comfort. The front end is taller, so you sit more upright. There's room for wider tires, and the gearing is usually a little easier.</p>
+    <p>You give up a bit of speed and some of the sharp handling of a race-style road bike. Most riders never miss either.</p>
+    <p><strong>Good for:</strong> long days on pavement, rough roads, and anyone who wants a road bike but has no plans to race. If you're choosing between this and a standard road bike and you aren't sure, choose this one. {{ ui.link("/bikes/road/", "More on road bikes") }}.</p>
+  </div></details>
+  <details class="entry" id="cyclocross"><summary>Cyclocross bikes</summary><div class="entry-body">
+    <p>A cyclocross bike is built for cyclocross racing: short, muddy laps where riders hop off and carry the bike over barriers. It looks a lot like a gravel bike, and the two get confused all the time.</p>
+    <p>The difference is what each is built to do. A cyclocross bike is made for an hour of hard racing, so it handles quickly and skips the extras. A gravel bike is made for long days, so it's steadier, fits wider tires, has lower gears, and has mounts for bottles and bags.</p>
+    <p><strong>Good for:</strong> racing cyclocross. For everything else on dirt and gravel roads, a gravel bike is the more useful choice. {{ ui.link("/bikes/gravel/", "More on gravel bikes") }}.</p>
+  </div></details>
+  <details class="entry" id="hybrid"><summary>Hybrid bikes</summary><div class="entry-body">
+    <p>A hybrid sits between a road bike and a mountain bike. It has a flat handlebar, a fairly upright position, and medium-width tires that are happy on pavement and packed paths.</p>
+    <p>It isn't the best at anything. It's slower than a road bike, it won't handle real trails, and the flat bar gives you one hand position. What you get in return is a bike that's comfortable and simple from the first ride.</p>
+    <p><strong>Good for:</strong> fitness rides, bike paths, short commutes, and anyone who wants one easygoing bike and doesn't want to think hard about it.</p>
+  </div></details>
+  <details class="entry" id="city"><summary>City and commuter bikes</summary><div class="entry-body">
+    <p>A city bike is built for getting places in ordinary clothes. You sit fully upright, with a clear view of traffic. Many come with fenders, a rack, a chain guard, and sometimes built-in lights. A step-through frame makes getting on and off easy.</p>
+    <p>All that practicality has weight. A city bike is slow up hills and tiring on long rides.</p>
+    <p><strong>Good for:</strong> errands, commuting, and short trips where arriving clean and dry matters more than arriving fast.</p>
+  </div></details>
+  <details class="entry" id="ebike"><summary>E-bikes</summary><div class="entry-body">
+    <p>An e-bike is a bike with a motor that helps you along. There are motorized versions of virtually every type of bike, including road, gravel, commuter, and even mountain bikes.</p>
+    <p>The motor helps in one of two ways. With pedal assist, it adds power only while you pedal. With a throttle, it can move the bike without any pedaling.</p>
+    <p><strong>What it's good at.</strong> Hills, headwinds, longer distances, heavy loads, and keeping up with faster friends. An e-bike can also replace car trips a regular bike wouldn't. You still pedal, so you still get exercise. It's just gentler.</p>
+    <p><strong>What you give up.</strong> An e-bike is heavy, which you'll notice the first time you carry it up stairs. It costs more than the same bike without a motor. The battery needs charging, and one day it'll need replacing. Finally, they're too heavy and bulky for many car bike racks, and usually need a sturdier, more expensive hitch-mounted rack or a trailer.</p>
+    <p><strong>The three classes.</strong> Most states sort e-bikes into three classes. The class is printed on a label on the bike, and it decides where you're allowed to ride.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="E-bike classes">
+    <table>
+      <thead><tr><th scope="col">Class</th><th scope="col">How the motor helps</th><th scope="col">Motor stops helping at</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Class 1</th><td>Only while you pedal</td><td>20 mph</td></tr>
+        <tr><th scope="row">Class 2</th><td>With a throttle, pedaling or not</td><td>20 mph</td></tr>
+        <tr><th scope="row">Class 3</th><td>Only while you pedal</td><td>28 mph</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul>
+      <li>Class 1 is welcome in the most places, including many bike paths and some trails.</li>
+      <li>Class 3 is often kept off bike paths, and many states set a minimum age and require a helmet.</li>
+      <li>Trails have their own rules. Check with whoever manages the land before you ride an e-bike on one.</li>
+      <li>To legally fall into any of the three classes, an e-bike must have fully operable pedals and a motor rated under 750 watts.</li>
+    </ul>
+    {%- set ebikeRules %}Not every state uses the three classes, and e-bike laws are changing quickly. Check your state and your city before you buy. {{ ui.link("/safety/#rules", "Where to look") }}.{% endset %}
+    {{ ui.varies(ebikeRules) }}
+    <p><strong>Charge the battery safely.</strong> E-bike batteries can catch fire. It's rare, and it's serious when it happens. Three habits lower the risk:</p>
+    <ul>
+      <li>Use the charger that came with the bike. Don't use a "universal" one.</li>
+      <li>Don't charge it overnight or when nobody's home.</li>
+      <li>Buy a bike whose electrical system is certified to UL 2849, the safety standard for e-bikes. It should say so on the bike or in the specs.</li>
+    </ul>
+  </div></details>
+  <details class="entry" id="specialty"><summary>Specialty bikes</summary><div class="entry-body">
+    <p>Some bikes solve one problem very well.</p>
+    <ul>
+      <li><strong>Three-wheelers.</strong> A trike stays upright on its own, so balance isn't a worry at a stop or at low speed. Some put you in a laid-back seat close to the ground. Riders with balance, joint, or mobility limitations often prefer them.</li>
+      <li><strong>Folding bikes.</strong> They fold small enough for a train, a car trunk, or a closet. The small wheels that make that possible also make for a slower and bumpier ride.</li>
+      <li><strong>Cargo bikes.</strong> Built to carry kids, groceries, or a week's worth of both. They're long and heavy, and many now come with a motor.</li>
+      <li><strong>Adaptive bikes.</strong> Handcycles and other designs make riding possible for people who can't use a standard bike. A local adaptive sports group is the best place to try one.</li>
+    </ul>
+    <p>Not sure any of these is for you? The Bike Finder asks about anything that makes riding harder and points you the right way. {{ ui.link("/choose/quiz/", "Take the Bike Finder") }}.</p>
+  </div></details>
 </div>
 
 <hr class="ribbon-rule">

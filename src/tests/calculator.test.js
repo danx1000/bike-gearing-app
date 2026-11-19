@@ -51,12 +51,21 @@ async function load(address) {
   check(d.querySelector("a.brand") && d.querySelector("a.brand").getAttribute("href") === "/", "logo links to the site home (/)");
   check(!d.querySelector("a.brand[data-nav]"), "logo is not captured by the calculator's screen navigation");
   check(d.documentElement.dataset.theme === "dark", "starts in the dark theme with no saved choice");
-  // Make a share link with the calculator's own Share button, on the Compare screen
+  // Interim header: Home, Units, Theme, Reset; no Share button (FUNC-011 deferred to the redesign)
+  const util = [...d.querySelectorAll(".utilities > *")].map((x) => x.id || x.className);
+  check(JSON.stringify(util) === JSON.stringify(["home-link", "units", "themeToggle", "reset"]), "header controls in order Home, Units, Theme, Reset (" + util.join(", ") + ")");
+  const home = d.querySelector(".utilities a.home-link");
+  check(home && home.getAttribute("href") === "/" && home.textContent.trim() === "Home" && home.querySelector("svg[aria-hidden='true']"),
+    "Home link goes to / with a house icon and visible text");
+  check(!d.getElementById("shareButton") && !d.getElementById("shareDialog"), "no Share button or share dialog");
+  // Footer: only pages that exist; /gears/ is not built, so Gears is hidden
+  const foot = [...d.querySelectorAll("footer.calc-footer a")].map((x) => x.getAttribute("href"));
+  check(JSON.stringify(foot) === JSON.stringify(["/", "/bikes/", "/accessories/", "/safety/"]), "footer links Home, Types of Bikes, Accessories, Safety (" + foot.join(" ") + ")");
+  // A share link the way the old Share button made it, on the Compare screen
   d.querySelector('a[data-mode="compare"]').click();
-  d.getElementById("shareButton").click();
-  const shared = new URL(d.getElementById("shareValue").value);
-  check(shared.pathname === "/calculator/" && shared.searchParams.has("state") && shared.hash === "#/compare",
-    "Share button makes a /calculator/?state=...#/compare link");
+  const shared = new URL("https://site.test/calculator/");
+  shared.searchParams.set("state", a.dom.window.eval("JSON.stringify(serializeState())"));
+  shared.hash = "#/compare";
   a.dom.window.close();
 
   // That link opens with the saved setup

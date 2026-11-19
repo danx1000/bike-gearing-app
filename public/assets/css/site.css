@@ -207,7 +207,6 @@ small, .muted { color: var(--muted); }
 .ph.square { aspect-ratio: 1; }
 .type-card .ph { border-radius: 0; border-width: 0 0 2px; }
 .ph strong { display: block; color: var(--ink); }
-.prose > .ph { max-width: 32rem; margin-block: 1.5rem; }
 /* ---------- Photos: responsive WebP at 3:2, never cropped ---------- */
 .photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: var(--radius-m); margin: 1.5rem 0; background: var(--panel); }
 .photo.hero { max-width: 52rem; }

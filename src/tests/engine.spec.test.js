@@ -7,7 +7,8 @@
  * Scope: calculation, validation and guidance logic only. UI, layout, animation,
  * accessibility and security scenarios are not covered by this file.
  */
-const E = require("../../public/app/gearing/engine.js");
+// The v0.7 engine, kept in src/legacy/ for these tests only; it is not served.
+const E = require("../legacy/engine-v07.js");
 
 let pass = 0, fail = 0;
 const failures = [];

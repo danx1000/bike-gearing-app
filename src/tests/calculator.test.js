@@ -61,6 +61,20 @@ async function load(address) {
   check(b.errors.length === 0 && /Shared setup loaded/.test(status), "?state= share link loads at /calculator/ (status: " + status.trim() + ")");
   b.dom.window.close();
 
+  // QUIZ-05: the quiz's Plan a Climb links open on Plan a Climb with the right setup
+  const Quiz = require("../../public/assets/js/quiz-engine.js");
+  const expected = { road: "Road · 2×12", gravel: "Gravel · 2×10", hardtail: "Mountain · 1×12", city: "Gravel · 2×10" };
+  for (const [type, label] of Object.entries(expected)) {
+    const u = new URL(Quiz.climbLink(type), "https://site.test");
+    const c = await load(u.pathname + u.search + u.hash);
+    const cd = c.dom.window.document;
+    const st = cd.getElementById("status").textContent;
+    const opt = cd.getElementById("preset").selectedOptions[0];
+    check(c.errors.length === 0 && /Shared setup loaded/.test(st) && !cd.getElementById("climb").hidden && opt && opt.textContent.startsWith(label),
+      `quiz climb link for ${type} opens Plan a Climb with ${label} (status: ${st.trim()}; setup: ${opt ? opt.textContent : "none"})`);
+    c.dom.window.close();
+  }
+
   // Home forwarding script
   const code = fs.readFileSync(path.join(PUBLIC, "assets/js/forward-calculator.js"), "utf8");
   const forward = (search, hash) => {

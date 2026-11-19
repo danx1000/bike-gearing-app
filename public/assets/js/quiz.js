@@ -112,11 +112,11 @@
   }
 
   /* ---------- Result view ---------- */
-  function noteBlock(key) {
-    var n = Q.NOTE[key];
+  function noteBlock(key, links) {
+    var n = Q.NOTE[key], href = (links && links[key]) || n.link;
     return el('div', { class: 'callout note' }, [
       el('p', { class: 'title', text: n.title }),
-      el('p', null, [n.text + ' ', el('a', { href: n.link, text: n.linkText })])
+      el('p', null, [n.text + ' ', el('a', { href: href, text: n.linkText })])
     ]);
   }
 
@@ -191,7 +191,7 @@
     }
     if (r.notes.length) {
       parts.push(el('section', { class: 'notes', 'aria-labelledby': 'notes-title' },
-        [el('h2', { id: 'notes-title', text: 'Worth knowing' })].concat(r.notes.map(noteBlock))));
+        [el('h2', { id: 'notes-title', text: 'Worth knowing' })].concat(r.notes.map(function (k) { return noteBlock(k, r.noteLinks); }))));
     }
     parts.push(nextSteps(false));
     app.replaceChildren(el('div', { class: 'results' }, parts));

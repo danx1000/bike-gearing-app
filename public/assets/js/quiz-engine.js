@@ -69,10 +69,33 @@
     ebike: { title: 'An e-bike version may be worth a look', text: 'Electric assist makes hills and longer rides easier. Most bike types come in an e-bike version.', link: '/bikes/#ebike', linkText: 'About e-bikes' },
     stepTrike: { title: 'Step-through frames and three-wheel bikes', text: 'A step-through frame makes getting on and off easier, and a three-wheel bike can help with balance.', link: '/bikes/#specialty', linkText: 'About specialty bikes' },
     stepThrough: { title: 'Look for a step-through frame', text: 'A low or open frame makes getting on and off the bike easier.', link: '/bikes/#specialty', linkText: 'About step-through frames' },
-    gearing: { title: 'Gearing matters for your hills', text: 'Lower gears make climbs easier. See how gear choices change the effort on a climb.', link: '/gears/', linkText: 'Plan a climb' },
+    gearing: { title: 'Gearing matters for your hills', text: 'Lower gears make climbs easier. See how gear choices change the effort on a climb.', link: '/calculator/#/climb', linkText: 'Plan a climb' },
     touring: { title: 'Touring bikes also exist', text: 'Dedicated touring bikes are built for heavy loads; gravel bikes are the most common starting point.', link: '/bikes/gravel/', linkText: 'About gravel bikes' },
     cyclocross: { title: 'How is this different from cyclocross?', text: 'Cyclocross bikes look similar but are built for short, muddy race laps.', link: '/bikes/#cyclocross', linkText: 'Gravel versus cyclocross' }
   };
+
+  /* QUIZ-05 and SITE-001: the gearing note opens Plan a Climb with a setup for the top result,
+     as an ordinary calculator share link (?state=, version 8). Gearing matches the calculator's
+     presets as loaded (sourceId gives the preset name); selected gear is the calculator's own
+     starting gear (closest to 75 rpm at 7 mph). The calculator takes one or two chainrings only and
+     has no hybrid preset, so Hybrid and City use the gravel setup (wide tires, low gears). Ride values
+     are its defaults. */
+  var CLIMB_SETUP = {
+    road: { sourceId: 'road_current_5034', front: [34, 50], rear: [11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 32, 34], tire: [28, 622], sel: [34, 28] },
+    gravel: { sourceId: 'gravel_2x', front: [30, 46], rear: [11, 13, 15, 17, 19, 21, 24, 28, 32, 36], tire: [40, 622], sel: [30, 28] },
+    mountain: { sourceId: 'mtb_51', front: [32], rear: [10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 51], tire: [61, 622], sel: [32, 28] }
+  };
+  var CLIMB_FOR = { road: 'road', endurance: 'road', gravel: 'gravel', hardtail: 'mountain', fullsus: 'mountain', hybrid: 'gravel', city: 'gravel' };
+  function climbLink(type) {
+    var c = CLIMB_SETUP[CLIMB_FOR[type] || 'road'], LB = 0.45359237;
+    var state = {
+      v: 8, screen: 'climb', compBikeKg: null, units: 'imperial', mode: 'speed', value: 7 * 0.44704,
+      ride: { grade: 5, riderKg: 175 * LB, bikeKg: 22 * LB, cda: 0.4, crr: 0.005, eff: 0.97, rho: 1.225 },
+      elevation: 'sea', comparison: null, target: 180, climbCadence: 75, context: false,
+      active: { data: { front: c.front, rear: c.rear, tire: c.tire, measuredM: null, sourceId: c.sourceId }, selectedTeeth: c.sel, origin: 'manual' }
+    };
+    return '/calculator/?state=' + encodeURIComponent(JSON.stringify(state)) + '#/climb';
+  }
 
   var CONFLICT = {
     surface: 'You chose rough trails as a goal but said you\u2019ll mostly ride pavement, so the result matches the surface you ride most.'
@@ -143,11 +166,12 @@
       results: results,
       conflicts: conflicts,
       notes: notes,
+      noteLinks: notes.indexOf('gearing') >= 0 ? { gearing: climbLink(low ? null : top.type) } : {},
       scores: s
     };
   }
 
-  var api = { TYPES: TYPES, ORDER: ORDER, QUESTIONS: QUESTIONS, M: M, NOTE: NOTE, SLUG_TO_TYPE: SLUG_TO_TYPE, score: score };
+  var api = { TYPES: TYPES, ORDER: ORDER, QUESTIONS: QUESTIONS, M: M, NOTE: NOTE, SLUG_TO_TYPE: SLUG_TO_TYPE, score: score, climbLink: climbLink };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.BEQuiz = api;
 })(typeof window !== 'undefined' ? window : this);

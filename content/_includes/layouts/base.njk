@@ -51,6 +51,7 @@
 {{ content | safe }}
 </div>
 </main>
+{%- if not quoteBandOff %}{% include "quote-band.njk" %}{% endif %}
 <footer class="site-footer">
   <div class="wrap">
     <ul>

@@ -40,6 +40,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("linkExists", linkExists);
   eleventyConfig.addWatchTarget("content/_data/routes.json");
 
+  // Quote band: the quotes that carry any of the page's tags, in file order (QUOTE-03).
+  eleventyConfig.addFilter("quotesFor", (list, tags) => (list || []).filter((q) => q.tags.some((t) => tags.includes(t))));
+
   return {
     dir: { input: "content", includes: "_includes", data: "_data", output: "_site" },
     templateFormats: ["njk", "md", "html"],

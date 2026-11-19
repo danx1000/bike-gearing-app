@@ -12,6 +12,9 @@
   var answers = {};
   var step = 0;
   var lastResult = null;
+  /* Quote band: results only, never on question screens (QUOTE-04). */
+  var quoteBand = document.getElementById('quote-band');
+  function showQuote(on) { if (quoteBand) quoteBand.hidden = !on; }
 
   function el(tag, attrs, children) {
     var n = document.createElement(tag);
@@ -107,6 +110,7 @@
     });
 
     app.replaceChildren(road(step, total), counter, form);
+    showQuote(false);
     document.title = 'Bike Finder: question ' + (step + 1) + ' of ' + total + ' | BikesExplained';
     if (focus) focusHeading(h2);
   }
@@ -195,6 +199,7 @@
     }
     parts.push(nextSteps(false));
     app.replaceChildren(el('div', { class: 'results' }, parts));
+    showQuote(true);
     var name = r.low ? 'Hybrid or gravel' : Q.TYPES[r.results[0].type].name;
     document.title = 'Your result: ' + name + ' | BikesExplained';
     focusHeading(title);
@@ -221,6 +226,7 @@
     }
     parts.push(nextSteps(true));
     app.replaceChildren(el('div', { class: 'results' }, parts));
+    showQuote(true);
   }
 
   function finish() {

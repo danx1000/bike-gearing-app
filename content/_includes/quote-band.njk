@@ -1,0 +1,16 @@
+{#- Quote band (QUOTE-01 to QUOTE-06). The first matching quote is in the HTML, so it shows without
+    JavaScript; quotes.js swaps in a random one from the pool once, on load. No storage, so a quote
+    can repeat within a visit (QUOTE-05 relaxed). quoteBandOff: true leaves it out (QUOTE-04);
+    quoteHidden: true renders it hidden (the quiz shows it on results only). -#}
+{%- set qtags = quoteTags or quoteBand.bySection[section] or quoteBand.allTags -%}
+{%- set pool = quotes.quotes | quotesFor(qtags) -%}
+{%- if pool.length %}
+<aside class="quote-band" id="quote-band" aria-label="{{ quoteBand.label }}"{% if quoteHidden %} hidden{% endif %}>
+  <div class="wrap">
+    <p class="quote-label">{{ quoteBand.label }}</p>
+    <p class="quote-text" id="quote-text">{{ pool[0].text }}</p>
+    <template id="quote-pool">{% for q in pool %}<p>{{ q.text }}</p>{% endfor %}</template>
+  </div>
+</aside>
+<script src="/assets/js/quotes.js" defer></script>
+{%- endif %}

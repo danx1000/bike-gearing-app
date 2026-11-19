@@ -1,0 +1,16 @@
+{
+  "_about": "Which quote tags each section draws from (site spec QUOTE-03). A page can override with quoteTags in its front matter, or turn the band off with quoteBandOff: true (QUOTE-04). Pages without a section listed here (Home, 404) draw from all tags. The quotes themselves live in quotes.json.",
+  "label": "Words of wisdom",
+  "allTags": ["buying", "gears", "riding", "safety", "maintenance", "mindset"],
+  "bySection": {
+    "/bikes/": ["buying", "mindset"],
+    "/choose/": ["buying", "mindset"],
+    "/upgrade/": ["buying", "mindset"],
+    "/gears/": ["gears", "mindset"],
+    "/calculator/": ["gears", "mindset"],
+    "/ride-prep/": ["riding", "maintenance", "safety"],
+    "/safety/": ["safety"],
+    "/accessories/": ["maintenance", "safety", "mindset"],
+    "/resources/": ["buying", "gears", "riding", "safety", "maintenance", "mindset"]
+  }
+}

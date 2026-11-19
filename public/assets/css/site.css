@@ -152,6 +152,11 @@ small, .muted { color: var(--muted); }
   .site-header { position: relative; }
 }
 
+/* ---------- Quote band (QUOTE-01, QUOTE-06): quiet, above the footer, hidden in print ---------- */
+.quote-band { background: var(--panel); padding-block: 1.75rem; }
+.quote-band .quote-label { margin: 0 0 .35rem; font-size: var(--step--1); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.quote-band .quote-text { margin: 0; max-width: 46ch; font: 800 var(--step-1)/1.35 var(--font-head); color: var(--ink); }
+
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--divider); padding-block: 2.5rem 3rem; color: var(--muted); font-size: var(--step--1); }
 .site-footer ul { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
@@ -332,7 +337,7 @@ details.entry .tag { font: 600 .85rem var(--font-body); color: var(--muted); mar
 /* ---------- Print: checklists print clean ---------- */
 @media print {
   :root { --bg: #FFFFFF; --ink: #000000; --muted: #333333; --panel: #FFFFFF; --divider: #999999; }
-  .site-header, .site-footer, .no-print, .skip, .button-row { display: none !important; }
+  .site-header, .site-footer, .quote-band, .no-print, .skip, .button-row { display: none !important; }
   body { font-size: 11pt; }
   .page { padding: 0; }
   .checklist label { padding: .35rem 0; }

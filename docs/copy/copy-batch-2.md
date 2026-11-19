@@ -113,7 +113,7 @@ Cards (title, one-liner, link):
 - Sizing and Fit: A bike that fits beats a fancier bike that doesn't. [/choose/fit/]
 - Test ride: What to try, what to notice, and the one question that settles it. [/choose/test-ride/]
 - Buying used: Great value if you know what to check. Here's how. [/choose/used/]
-- After you buy: Two five-minute jobs that could get your bike back if it's stolen. [/choose/after/]
+- After you buy: A few quick jobs that protect your new bike, and could get it back if it's stolen. [/choose/after/]
 
 Closing line: Still deciding between types? Browse Types of Bikes [/bikes/].
 
@@ -204,7 +204,7 @@ Next: After you buy [/choose/after/] · Sizing and Fit [/choose/fit/]
 # After you buy
 
 URL: /choose/after/
-Meta description: Got a new bike? Do these two quick jobs today. They're the best chance of getting it back if it's ever stolen.
+Meta description: Got a new bike? Register it, check your insurance, book a checkup and get the basics. It takes about ten minutes.
 
 Congrats on the new bike. Before your first long ride, take ten minutes for these.
 

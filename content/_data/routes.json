@@ -8,7 +8,10 @@
     { "path": "/bikes/gravel/", "label": "Gravel bikes", "status": "required" },
     { "path": "/bikes/mountain/", "label": "Mountain bikes", "status": "required" },
 
-    { "path": "/choose/", "label": "Choose a Bike", "status": "planned" },
+    { "path": "/choose/", "label": "Choose a Bike", "status": "required" },
+    { "path": "/choose/consider/", "label": "What to consider", "status": "required" },
+    { "path": "/choose/test-ride/", "label": "Test ride", "status": "required" },
+    { "path": "/choose/after/", "label": "After you buy", "status": "required" },
     { "path": "/choose/quiz/", "label": "Bike Finder quiz", "status": "required" },
     { "path": "/choose/result/road/", "label": "Quiz result: Road", "status": "required" },
     { "path": "/choose/result/endurance/", "label": "Quiz result: Endurance", "status": "required" },

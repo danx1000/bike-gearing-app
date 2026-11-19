@@ -18,7 +18,7 @@ This page says why to wear a helmet, what the legal standard guarantees, how to 
 
 ### Helmets
 
-We suggest you wear a helmet on every ride. In many places it's the law - and it's always good advice. Paying more won't necessarily get you a better helmet. What will help is checking the safety ratings at Virginia Tech's Helmet Ratings site or at Consumer Reports.
+We suggest you wear a helmet on every ride. In many places it's the law, and it's always good advice. Paying more won't necessarily get you a better helmet. What will help is checking the safety ratings at Virginia Tech's Helmet Ratings site or at Consumer Reports.
 
 ### Every new helmet meets a legal standard
 

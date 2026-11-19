@@ -50,6 +50,7 @@ try {
     ["choose/fit/index.html", band.bySection["/choose/"], "Sizing and Fit"],
     ["safety/index.html", band.bySection["/safety/"], "Safety"],
     ["accessories/helmets/index.html", band.bySection["/accessories/"], "Helmets"],
+    ["ride-prep/index.html", band.bySection["/ride-prep/"], "Ride Prep"],
     ["calculator/index.html", band.bySection["/calculator/"], "Calculator"],
   ];
   for (const [p, tags, name] of pages) {
@@ -76,6 +77,7 @@ try {
     ["choose/fit/index.html", "Sizing and Fit", (x) => x.next.startsWith("<h2>Signs a bike doesn't fit</h2>")],
     ["choose/used/index.html", "Buying used", (x) => x.next.startsWith("<h2>3. Ride it before you pay</h2>")],
     ["safety/index.html", "Safety", (x) => x.next.startsWith('<h2 id="etiquette">')],
+    ["ride-prep/index.html", "Ride Prep (checklist section)", (x) => /^<section class="prose print-target" id="checklist"[^>]*>\s*<h2/.test(x.next)],
   ];
   for (const [p, name, ok] of placed) {
     const x = after(read(p));

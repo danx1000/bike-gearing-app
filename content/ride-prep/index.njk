@@ -1,0 +1,73 @@
+---
+layout: "layouts/base.njk"
+title: "Ride Prep"
+description: "Find a good route, set your tire pressure, and run through a quick checklist before you roll. Printable."
+section: "/ride-prep/"
+reviewed: 2026-11-19
+crumbs: [{"url": "/", "label": "Home"}, {"label": "Ride Prep"}]
+checklist:
+  - { group: "Safety", check: "Helmet; lights, charged; phone, charged; rear radar, if you use one" }
+  - { group: "Protection", check: "Bike glasses; sunscreen; insect repellent; clothes for the weather" }
+  - { group: "Repair", check: "Tool kit; pump or CO2 inflator; spare tube; patch kit" }
+  - { group: "Navigation", check: "Bike computer or phone. Download the route - don't expect connectivity." }
+  - { group: "Food and water", check: "Water or electrolytes; food for longer rides" }
+  - { group: "Bike", check: "Check tire pressure; squeeze both brakes; make sure both wheels are secure (quick-release levers closed or thru-axles tight)" }
+  - { group: "Weather", check: "Heat, humidity, and storms can all ruin your day. Know before you go." }
+---
+{% import "macros.njk" as ui %}
+{#- Copy: docs/copy/copy-batch-3.md, word for word. Hyphens used as dashes are intentional. -#}
+<header>
+  <h1>Ride Prep</h1>
+  <p class="lede">Five minutes of prep saves you a long walk home.</p>
+  <p>Good rides start before you clip in. Pick a route you'll enjoy, get your tires right, and check that you've got what you need. Here's how.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+<div class="prose">
+  <h2 id="routes">Finding routes</h2>
+  <p>You don't have to figure out every road yourself. Plenty of people have already found the good ones.</p>
+  <ul>
+    <li><strong>Route apps.</strong> Ride with GPS, Strava and Komoot all let you plan a route or follow one someone else made. Popular routes tend to be popular for a reason: quieter roads, better views, fewer surprises.</li>
+    <li><strong>Local bike clubs.</strong> Group rides are the fastest way to learn your area's best roads. Most clubs have a no-drop ride for newer riders, where nobody gets left behind.</li>
+    <li><strong>Local bike shops.</strong> Ask. Shop staff ride, and most love talking about it.</li>
+    <li><strong>Online groups.</strong> Your area's cycling subreddit or Facebook group will have route tips, road closure news and ride invites.</li>
+  </ul>
+  <p>Trying a new route? Look at it on a map first. Check for busy roads, big climbs and gravel you didn't plan on.</p>
+
+  <h2 id="tire-pressure">Tire pressure</h2>
+  <p>Tire pressure changes how your bike rides more than almost anything else. Too low and you'll feel sluggish and risk a flat. Too high and the ride gets harsh and slippery.</p>
+  <ul>
+    <li><strong>Don't just pump to the number on the tire.</strong> That's the maximum, not the target.</li>
+    <li><strong>Use a calculator.</strong> The <a href="https://silca.cc/pages/pro-tire-pressure-calculator">SILCA tire pressure calculator</a> gives you a starting point based on your weight, your tire's measured width, the tire type and the surface you ride. The email box is optional; skip it.</li>
+    <li><strong>Check it before every ride.</strong> Tires lose air over a few days, even without a leak. A floor pump with a gauge makes this a 30-second job.</li>
+    <li><strong>Then adjust to taste.</strong> Bouncy or harsh? Let a little out. Squirmy in corners? Add a little.</li>
+  </ul>
+</div>
+
+<section class="prose print-target" id="checklist" aria-labelledby="checklist-title">
+  <h2 id="checklist-title">Pre-ride checklist</h2>
+  <div class="button-row no-print"><button class="button secondary" type="button" data-print="checklist">Print the checklist</button></div>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Pre-ride checklist">
+    <table class="ride-checklist">
+      <thead><tr><th scope="col">Group</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+      {%- for row in checklist %}
+        <tr><th scope="row">{{ row.group }}</th><td>{{ row.check }}</td></tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p>Heading out alone? Tell someone where you're going. More in {{ ui.link("/safety/", "Safety") }}.</p>
+</section>
+
+<div class="prose">
+  <h2 id="flats">Fixing a flat</h2>
+  <p>Sooner or later, you'll get one. Fixing a flat is much easier to learn by watching than by reading, so here are three good videos instead of a manual.</p>
+  <ul>
+    <li><a href="https://youtu.be/58STtUM-Wow">How to fix a flat</a></li>
+    <li><a href="https://youtu.be/NFPStpumQhk">How to fix a tubeless flat</a></li>
+    <li><a href="https://youtu.be/emEa4SMClx4">Tips for difficult tires</a></li>
+  </ul>
+  <p>Tip: practice once at home. Changing your first tube on the side of the road is no fun.</p>
+
+  <p>Next: {{ ui.link("/safety/", "Safety tips") }} · {{ ui.link("/accessories/", "Accessories checklist") }}</p>
+</div>

@@ -60,7 +60,7 @@ try {
       `${name}: band shows the first ${tags.join("/")} quote and a pool of all ${want.length}`);
     check(/<\/main>\s*<aside class="quote-band"/.test(html), `${name}: band sits right after <main>, above the footer`);
   }
-  check(!/class="quote-band"/.test(read("design/index.html")), "/design/ has no quote band (QUOTE-04)");
+  for (const p of ["design", "privacy", "terms"]) check(!/class="quote-band"/.test(read(p + "/index.html")), `/${p}/ has no quote band (QUOTE-04)`);
   check(/<aside class="quote-band"[^>]*\shidden>/.test(read("choose/quiz/index.html")), "quiz page renders the band hidden; it shows on results only (QUOTE-04)");
   const calc = read("calculator/index.html");
   check(calc.indexOf('class="quote-band"') > calc.indexOf('id="climb"') && calc.indexOf('class="quote-band"') > calc.lastIndexOf("</main>"),

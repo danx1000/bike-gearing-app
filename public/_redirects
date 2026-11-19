@@ -1,5 +1,9 @@
 # The v0.7 calculator moved to /calculator/ (NAV-002). The browser keeps any #/ screen part.
 /app/gearing/*  /calculator/  301
 
+# Privacy and Terms moved from .html files into the site templates
+/privacy.html  /privacy/  301
+/terms.html  /terms/  301
+
 # Bike Finder results are served by the quiz page
 /choose/result/*  /choose/quiz/  200

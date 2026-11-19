@@ -13,8 +13,8 @@
   "footer": [
     { "url": "/about/", "label": "About" },
     { "url": "/about/#independence", "label": "Independence" },
-    { "url": "/privacy.html", "label": "Privacy" },
-    { "url": "/terms.html", "label": "Terms" },
+    { "url": "/privacy/", "label": "Privacy" },
+    { "url": "/terms/", "label": "Terms" },
     { "url": "/accessibility/", "label": "Accessibility" }
   ],
   "calculatorFooter": [

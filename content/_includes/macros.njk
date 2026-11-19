@@ -38,6 +38,11 @@
 {%- endmacro %}
 
 {#- "Last reviewed" line under each page title. -#}
+{#- Privacy and Terms: "Last updated" with the build date, in place of "Last reviewed". -#}
+{% macro updated(date) -%}
+<div class="meta"><span>Last updated {{ date | longDate }}</span></div>
+{%- endmacro %}
+
 {% macro meta(reviewed, note="") -%}
 <div class="meta"><span>Last reviewed {{ reviewed | longDate }}{% if note %}. {{ note }}{% endif %}</span>{% if "/about/#sources" | linkExists %}<span><a href="/about/#sources">How we source</a></span>{% endif %}</div>
 {%- endmacro %}

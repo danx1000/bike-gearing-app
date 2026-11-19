@@ -58,8 +58,33 @@ try {
     const want = expectFor(tags);
     check(pool && JSON.stringify(pool.map(decode)) === JSON.stringify(want) && decode(first || "") === want[0],
       `${name}: band shows the first ${tags.join("/")} quote and a pool of all ${want.length}`);
-    check(/<\/main>\s*<aside class="quote-band"/.test(html), `${name}: band sits right after <main>, above the footer`);
   }
+  // Placement: inside <main>, after the second section (before the third h2 or its wrapper),
+  // or after the intro on pages with fewer than three sections. Home: below the entry boxes.
+  const after = (html) => {
+    const i = html.indexOf('<aside class="quote-band"'), end = html.indexOf("</script>", i) + 9;
+    return { inMain: i > html.indexOf("<main") && i < html.indexOf("</main>"), before: html.slice(0, i).trimEnd(), next: html.slice(end).trimStart() };
+  };
+  const placed = [
+    ["index.html", "Home (below the three entry boxes)", (x) => /href="\/bikes\/">Compare bike types<\/a>\s*<\/div><\/article>\s*<\/div>$/.test(x.before) && x.next.startsWith("<h2>Explore the site</h2>")],
+    ["404.html", "404 (no sections)", (x) => x.before.endsWith("</header>")],
+    ["choose/index.html", "Choose a Bike (one section)", (x) => x.before.endsWith("</header>")],
+    ["bikes/index.html", "Types of Bikes", (x) => x.next.startsWith("<h2>Other types</h2>")],
+    ["bikes/mountain/index.html", "Mountain (third h2 opens a section)", (x) => /^<section id="full-suspension"[^>]*>\s*<h2/.test(x.next)],
+    ["accessories/index.html", "Accessories (tier sections)", (x) => /^<section class="tier" aria-labelledby="tier-3">\s*<h2/.test(x.next)],
+    ["accessories/helmets/index.html", "Helmets", (x) => x.next.startsWith("<h2>How to fit a helmet</h2>")],
+    ["choose/fit/index.html", "Sizing and Fit", (x) => x.next.startsWith("<h2>Signs a bike doesn't fit</h2>")],
+    ["choose/used/index.html", "Buying used", (x) => x.next.startsWith("<h2>3. Ride it before you pay</h2>")],
+    ["safety/index.html", "Safety", (x) => x.next.startsWith('<h2 id="etiquette">')],
+  ];
+  for (const [p, name, ok] of placed) {
+    const x = after(read(p));
+    check(x.inMain && ok(x), `${name}: band placed after the second section or the intro (next: ${x.next.slice(0, 45).replace(/\s+/g, " ")})`);
+  }
+  check(!/<!--\/?quote-(band|here)-->/.test(read("index.html") + read("safety/index.html")), "placement markers are removed from the output");
+  const card = (read("index.html").match(/<aside class="quote-band"[\s\S]*?<\/aside>/) || [""])[0];
+  check(/<svg class="quote-mark"[^>]*aria-hidden="true"/.test(card) && /id="quote-text">[^"“”<]+</.test(card),
+    "decorative quotation mark is hidden from screen readers; the quote text has no quotation marks");
   for (const p of ["design", "privacy", "terms"]) check(!/class="quote-band"/.test(read(p + "/index.html")), `/${p}/ has no quote band (QUOTE-04)`);
   check(/<aside class="quote-band"[^>]*\shidden>/.test(read("choose/quiz/index.html")), "quiz page renders the band hidden; it shows on results only (QUOTE-04)");
   const calc = read("calculator/index.html");

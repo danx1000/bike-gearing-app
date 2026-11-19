@@ -224,7 +224,7 @@ textarea{overflow-wrap:anywhere}
 .calc-footer{border-top:1px solid var(--line);padding:20px 0 32px}.calc-privacy{max-width:1180px;margin:0 auto 4px;padding:0 20px;color:var(--muted);font-size:.92rem}.calc-footer ul{list-style:none;max-width:1180px;margin:auto;padding:0 20px;display:flex;flex-wrap:wrap;gap:4px 24px}.calc-footer a{color:var(--muted);display:inline-block;padding:10px 0}
 @media print{.calc-footer{display:none}}
 /* Quote band (SITE-004): below the tool, never between controls and results; hidden in print */
-.quote-band{background:var(--panel);border-top:1px solid var(--line);padding:24px 0}.quote-band .wrap{max-width:1180px;margin:auto;padding:0 20px}.quote-label{margin:0 0 6px;font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.quote-text{margin:0;max-width:46ch;font:800 1.25rem/1.35 "Nunito",system-ui,sans-serif;color:var(--ink)}@media print{.quote-band{display:none}}
+.quote-band{max-width:min(32rem,calc(100% - 32px));margin:44px auto;padding:24px 28px 28px;background:var(--panel);border-radius:12px}.quote-mark{display:block;width:2.6rem;height:auto;margin-bottom:10px;color:var(--orange)}.quote-label{margin:0 0 6px;font-size:1.05rem;font-weight:700;font-variant-caps:all-small-caps;letter-spacing:.06em;color:#C9D6E3}:root[data-theme="light"] .quote-label{color:var(--navy)}.quote-text{margin:0;font:800 1.35rem/1.35 "Nunito",system-ui,sans-serif;color:var(--ink)}@media (min-width:48rem){.quote-text{font-size:1.6rem}}@media print{.quote-band{display:none}}
 </style>
 </head>
 <body>

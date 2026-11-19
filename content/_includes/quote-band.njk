@@ -1,16 +1,17 @@
 {#- Quote band (QUOTE-01 to QUOTE-06). The first matching quote is in the HTML, so it shows without
     JavaScript; quotes.js swaps in a random one from the pool once, on load. No storage, so a quote
     can repeat within a visit (QUOTE-05 relaxed). quoteBandOff: true leaves it out (QUOTE-04);
-    quoteHidden: true renders it hidden (the quiz shows it on results only). -#}
+    quoteHidden: true renders it hidden (the quiz shows it on results only).
+    Placement: base.njk wraps it in <!--quote-band--> markers and the placeQuoteBand transform
+    (eleventy.config.mjs) moves it into the page. The calculator includes it directly, below the tool. -#}
 {%- set qtags = quoteTags or quoteBand.bySection[section] or quoteBand.allTags -%}
 {%- set pool = quotes.quotes | quotesFor(qtags) -%}
 {%- if pool.length %}
 <aside class="quote-band" id="quote-band" aria-label="{{ quoteBand.label }}"{% if quoteHidden %} hidden{% endif %}>
-  <div class="wrap">
-    <p class="quote-label">{{ quoteBand.label }}</p>
-    <p class="quote-text" id="quote-text">{{ pool[0].text }}</p>
-    <template id="quote-pool">{% for q in pool %}<p>{{ q.text }}</p>{% endfor %}</template>
-  </div>
+  <svg class="quote-mark" viewBox="0 0 40 30" aria-hidden="true" focusable="false"><path d="M0 30V18C0 8.5 5 2.3 14.6 0l2.2 4.2C11.6 6 9.2 9 9 13.5h7.4V30zm22.6 0V18c0-9.5 5-15.7 14.6-18l2.2 4.2c-5.2 1.8-7.6 4.8-7.8 9.3H39V30z" fill="currentColor"/></svg>
+  <p class="quote-label">{{ quoteBand.label }}</p>
+  <p class="quote-text" id="quote-text">{{ pool[0].text }}</p>
+  <template id="quote-pool">{% for q in pool %}<p>{{ q.text }}</p>{% endfor %}</template>
 </aside>
 <script src="/assets/js/quotes.js" defer></script>
 {%- endif %}

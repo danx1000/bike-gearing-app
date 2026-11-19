@@ -152,10 +152,16 @@ small, .muted { color: var(--muted); }
   .site-header { position: relative; }
 }
 
-/* ---------- Quote band (QUOTE-01, QUOTE-06): quiet, above the footer, hidden in print ---------- */
-.quote-band { background: var(--panel); padding-block: 1.75rem; }
-.quote-band .quote-label { margin: 0 0 .35rem; font-size: var(--step--1); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.quote-band .quote-text { margin: 0; max-width: 46ch; font: 800 var(--step-1)/1.35 var(--font-head); color: var(--ink); }
+/* ---------- Quote band (QUOTE-01, QUOTE-06): a centered card, hidden in print ----------
+   Placed in the page by the placeQuoteBand transform. Contrast on --panel, light / dark:
+   quote text 13.5 / 13.3, label 13.5 / 10.6, orange mark 3.2 / 4.6 (graphics need 3:1).
+   The label is never orange: orange fails 4.5:1 for small text in light. */
+.quote-band { max-width: 32rem; margin: 2.75rem auto; padding: 1.5rem 1.75rem 1.75rem; background: var(--panel); border-radius: var(--radius-m); }
+.quote-band .quote-mark { display: block; width: 2.6rem; height: auto; margin-bottom: .6rem; color: var(--brand-orange); }
+.quote-band .quote-label { margin: 0 0 .4rem; font-size: 1.05rem; font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: .06em; color: var(--navy); }
+:root[data-theme="dark"] .quote-band .quote-label { color: #C9D6E3; }
+.quote-band .quote-text { margin: 0; font: 800 1.35rem/1.35 var(--font-head); color: var(--ink); }
+@media (min-width: 48rem) { .quote-band .quote-text { font-size: 1.6rem; } }
 
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--divider); padding-block: 2.5rem 3rem; color: var(--muted); font-size: var(--step--1); }

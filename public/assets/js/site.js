@@ -37,9 +37,18 @@
     });
   }
 
-  /* ---- Print buttons ---- */
+  /* ---- Print buttons ----
+     data-print="" prints the page. data-print="<id>" prints only that part of the page (its
+     .print-target): the attribute on <html> lasts until printing ends, so Ctrl+P still prints
+     the whole page. */
+  var root = document.documentElement;
+  window.addEventListener('afterprint', function () { root.removeAttribute('data-print-only'); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-print]'), function (b) {
-    b.addEventListener('click', function () { window.print(); });
+    b.addEventListener('click', function () {
+      var only = b.getAttribute('data-print');
+      if (only) root.setAttribute('data-print-only', only);
+      window.print();
+    });
   });
 
   /* ---- Expandable entries opened by the address ----

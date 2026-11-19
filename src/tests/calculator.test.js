@@ -59,8 +59,13 @@ async function load(address) {
     "Home link goes to / with a house icon and visible text");
   check(!d.getElementById("shareButton") && !d.getElementById("shareDialog"), "no Share button or share dialog");
   // Footer: only pages that exist; /gears/ is not built, so Gears is hidden
-  const foot = [...d.querySelectorAll("footer.calc-footer a")].map((x) => x.getAttribute("href"));
+  const foot = [...d.querySelectorAll("footer.calc-footer ul a")].map((x) => x.getAttribute("href"));
   check(JSON.stringify(foot) === JSON.stringify(["/", "/bikes/", "/accessories/", "/safety/"]), "footer links Home, Types of Bikes, Accessories, Safety (" + foot.join(" ") + ")");
+  // CALC-S07: privacy note, exact text from docs/copy/copy-batch-2.md, linking to /privacy/
+  const note = d.querySelector("footer.calc-footer .calc-privacy");
+  check(note && note.textContent.trim() === "Your numbers stay in your browser. Nothing you enter is sent to us. Privacy" && note.querySelector("a[href='/privacy/']"),
+    "privacy note in the footer, word for word, with a Privacy link");
+  check(!/Privacy: this site remembers/.test(d.body.innerHTML), "old privacy wording is gone");
   // A share link the way the old Share button made it, on the Compare screen
   d.querySelector('a[data-mode="compare"]').click();
   const shared = new URL("https://site.test/calculator/");

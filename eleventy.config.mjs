@@ -1,6 +1,7 @@
 // Eleventy (v3) configuration for BikesExplained.
 // content/ templates for content pages (shared header and footer)
-// public/  static files copied as-is: the calculator, assets, _headers, _redirects, favicon, legal pages
+// public/  static files copied as-is: assets (calculator scripts included), _headers, _redirects, favicon, legal pages
+//          (the calculator page itself is content/calculator/index.njk)
 // _site/   build output that Cloudflare Pages deploys (not committed)
 import fs from "node:fs";
 import path from "node:path";

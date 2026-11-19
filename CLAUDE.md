@@ -8,7 +8,9 @@
 
 ## Structure
 - Eleventy 3.1.7 builds the site. Input folder: content/. Output: _site/ (not committed).
-- public/ is copied unchanged: calculator, assets, _headers, _redirects.
+- public/ is copied unchanged: assets (including the calculator scripts), _headers, _redirects.
+- The calculator page is an Eleventy template (content/calculator/index.njk) with its own
+  header, so it can share site data such as the footer links and quotes.
 - src/ holds calculator code and tests. Never put Eleventy templates in src/.
 - Shared menu and footer: content/_data/site.json.
 

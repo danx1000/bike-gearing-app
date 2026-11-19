@@ -1,5 +1,5 @@
 /**
- * v0.9 calculator at /calculator/ (public/calculator/index.html), plus the Home
+ * v0.9 calculator at /calculator/ (built from content/calculator/index.njk), plus the Home
  * forwarding script for old calculator links (NAV-002).
  * Loads the page in jsdom with its real scripts. Not a spec conformance suite:
  * the engine tests in engine.spec.test.js still cover the v0.7 engine.
@@ -10,18 +10,22 @@ const vm = require("vm");
 const { JSDOM, ResourceLoader, VirtualConsole } = require("jsdom");
 
 const PUBLIC = path.join(__dirname, "../../public");
+// The page is an Eleventy template, so build the site once into a temporary folder and load from it.
+const { buildSite } = require("./site-lib");
+const site = buildSite();
+process.on("exit", () => site.cleanup());
 let pass = 0, fail = 0;
 const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ") + m); };
 
 class Loader extends ResourceLoader {
-  fetch(url) { return Promise.resolve(fs.readFileSync(path.join(PUBLIC, decodeURIComponent(new URL(url).pathname)))); }
+  fetch(url) { return Promise.resolve(fs.readFileSync(path.join(site.dir, decodeURIComponent(new URL(url).pathname)))); }
 }
 
 async function load(address) {
   const errors = [];
   const vc = new VirtualConsole();
   vc.on("jsdomError", (e) => errors.push(e.message));
-  const dom = new JSDOM(fs.readFileSync(path.join(PUBLIC, "calculator/index.html"), "utf8"), {
+  const dom = new JSDOM(fs.readFileSync(path.join(site.dir, "calculator/index.html"), "utf8"), {
     url: "https://site.test" + address, runScripts: "dangerously", resources: new Loader(),
     pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {

@@ -342,7 +342,7 @@ details.entry .tag { font: 600 .85rem var(--font-body); color: var(--muted); mar
 
 /* ---------- Print: checklists print clean ---------- */
 @media print {
-  :root { --bg: #FFFFFF; --ink: #000000; --muted: #333333; --panel: #FFFFFF; --divider: #999999; }
+  :root, :root[data-theme] { color-scheme: light; --bg: #FFFFFF; --ink: #000000; --muted: #333333; --panel: #FFFFFF; --divider: #999999; }
   .site-header, .site-footer, .quote-band, .no-print, .skip, .button-row { display: none !important; }
   body { font-size: 11pt; }
   .page { padding: 0; }
@@ -350,6 +350,23 @@ details.entry .tag { font: 600 .85rem var(--font-body); color: var(--muted); mar
   .checklist .why { display: none; }
   .tier { break-inside: avoid; margin-top: 1rem; }
   a { color: inherit; text-decoration: none; }
+  .breadcrumb, button:not(.term), .button { display: none !important; }
+}
+
+/* Accessories checklist: one US Letter page, two columns. Nothing smaller than 10pt. */
+@page { size: letter; margin: .5in; }
+@media print {
+  .page .wrap:has(> .tier) { columns: 2; column-gap: .35in; padding: 0; max-width: none; font-size: 10pt; line-height: 1.25; }
+  .page .wrap:has(> .tier) > header { column-span: all; margin-bottom: .1in; }
+  .page .wrap:has(> .tier) h1 { font-size: 16pt; margin: 0 0 .04in; }
+  .page .wrap:has(> .tier) .lede, .page .wrap:has(> .tier) .meta { font-size: 10pt; margin: 0 0 .03in; max-width: none; }
+  .page .wrap:has(> .tier) .tier { margin: 0 0 .1in; break-inside: auto; }
+  .page .wrap:has(> .tier) .tier h2 { font-size: 12pt; margin: 0 0 .03in; break-after: avoid; }
+  .page .wrap:has(> .tier) .tier h2 small { font-size: 10pt; }
+  .page .wrap:has(> .tier) .checklist li { break-inside: avoid; }
+  .page .wrap:has(> .tier) .checklist label { grid-template-columns: 12pt 1fr; gap: 0 5pt; padding: 2.5pt 0; }
+  .page .wrap:has(> .tier) .checklist input { width: 10pt; height: 10pt; margin: 1pt 0 0; }
+  .page .wrap:has(> .tier) .checklist .who { font-size: 10pt; }
 }
 
 @media (prefers-reduced-motion: reduce) {

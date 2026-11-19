@@ -17,9 +17,11 @@
 <span class="evidence">{{ icon(kind) | safe }}{{ labels[kind] }}</span>
 {%- endmacro %}
 
-{#- Calculator link that should open a preset. Plain text until the calculator accepts a preset
-    in the URL (SITE-001). Then switch these calls to ui.link with the preset URL. -#}
-{% macro presetLink(url, text) -%}{{ text | safe }}{%- endmacro %}
+{#- Calculator link that opens with a preset (CALC-S04, SITE-001): an ordinary ?state= share link.
+    name is a key of PRESET_LINKS in public/assets/js/quiz-engine.js. -#}
+{% macro presetLink(name, text) -%}
+{%- if "/calculator/" | linkExists %}<a href="{{ name | calcPreset }}">{{ text | safe }}</a>{% else %}{{ text | safe }}{% endif -%}
+{%- endmacro %}
 
 {#- Internal link that shows as plain text until its page exists (ARCH-S04, linkExists). -#}
 {% macro link(url, text) -%}

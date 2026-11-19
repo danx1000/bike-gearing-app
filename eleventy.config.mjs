@@ -6,8 +6,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+// The quiz engine also builds the calculator preset links, so the quiz and content pages share one format.
+const Quiz = createRequire(import.meta.url)("./public/assets/js/quiz-engine.js");
 
 /**
  * ARCH-S04, no dead ends: true when an internal link's page exists.
@@ -93,6 +96,10 @@ export default function (eleventyConfig) {
   // {% if url | linkExists %}: hide or unlink links to pages that aren't built yet.
   eleventyConfig.addFilter("linkExists", linkExists);
   eleventyConfig.addWatchTarget("content/_data/routes.json");
+
+  // {{ "road-explore" | calcPreset }}: a calculator share link with a preset (CALC-S04).
+  eleventyConfig.addFilter("calcPreset", (name) => Quiz.presetLink(name));
+  eleventyConfig.addWatchTarget("public/assets/js/quiz-engine.js");
 
   // Quote band: the quotes that carry any of the page's tags, in file order (QUOTE-03).
   eleventyConfig.addFilter("quotesFor", (list, tags) => (list || []).filter((q) => q.tags.some((t) => tags.includes(t))));

@@ -93,6 +93,29 @@ async function load(address) {
     c.dom.window.close();
   }
 
+  // CALC-S04: content-page preset links, taken from the built pages, open the right screen and setup
+  const presetLinks = [
+    ["bikes/road/index.html", "Explore a road bike's gears", "understanding", "Road · 2×12", [50, 17], null],
+    ["bikes/road/index.html", "Check yours against your hills", "climb", "Road · 2×12", [34, 28], null],
+    ["bikes/mountain/index.html", "Explore a mountain bike's gears", "understanding", "Mountain · 1×12", [32, 21], null],
+    ["choose/used/index.html", "Compare two bikes", "compare", "Road · 2×11", [34, 28], [34, 34]],
+  ];
+  for (const [page, text, screen, label, sel, selB] of presetLinks) {
+    const html = fs.readFileSync(path.join(site.dir, page), "utf8");
+    const m = html.match(new RegExp('<a href="(/calculator/\\?state=[^"]+)">' + text.replace(/'/g, "(?:'|&#39;)") + "</a>"));
+    if (!m) { check(false, `${page}: "${text}" is a ?state= calculator link`); continue; }
+    const u = new URL(m[1].replace(/&amp;/g, "&"), "https://site.test");
+    const c = await load(u.pathname + u.search + u.hash);
+    const cd = c.dom.window.document, st = cd.getElementById("status").textContent;
+    const s = JSON.parse(c.dom.window.eval("JSON.stringify(serializeState())"));
+    const opt = cd.getElementById("preset").selectedOptions[0];
+    const ok = c.errors.length === 0 && /Shared setup loaded/.test(st) && !cd.getElementById(screen).hidden && s.screen === screen
+      && opt && opt.textContent.startsWith(label) && JSON.stringify(s.active.selectedTeeth) === JSON.stringify(sel)
+      && (selB ? s.comparison && JSON.stringify(s.comparison.selectedTeeth) === JSON.stringify(selB) && s.comparison.data.sourceId === "road_current_5034" : !s.comparison);
+    check(ok, `${page}: "${text}" opens ${screen} with ${label} in ${sel.join("×")}${selB ? " vs Road · 2×12 in " + selB.join("×") : ""} (status: ${st.trim()}; setup: ${opt ? opt.textContent : "none"}; gear: ${s.active.selectedTeeth})`);
+    c.dom.window.close();
+  }
+
   // Home forwarding script
   const code = fs.readFileSync(path.join(PUBLIC, "assets/js/forward-calculator.js"), "utf8");
   const forward = (search, hash) => {

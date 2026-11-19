@@ -83,18 +83,42 @@
   var CLIMB_SETUP = {
     road: { sourceId: 'road_current_5034', front: [34, 50], rear: [11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 32, 34], tire: [28, 622], sel: [34, 28] },
     gravel: { sourceId: 'gravel_2x', front: [30, 46], rear: [11, 13, 15, 17, 19, 21, 24, 28, 32, 36], tire: [40, 622], sel: [30, 28] },
-    mountain: { sourceId: 'mtb_51', front: [32], rear: [10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 51], tire: [61, 622], sel: [32, 28] }
+    mountain: { sourceId: 'mtb_51', front: [32], rear: [10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 51], tire: [61, 622], sel: [32, 28] },
+    // Older road bike, for Buying used's Compare Bikes link. Not overridden at load, so this is the preset as defined.
+    roadOld: { sourceId: 'road_old_28', front: [34, 50], rear: [11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 28], tire: [28, 622], sel: [34, 28] }
   };
   var CLIMB_FOR = { road: 'road', endurance: 'road', gravel: 'gravel', hardtail: 'mountain', fullsus: 'mountain', hybrid: 'gravel', city: 'gravel' };
-  function climbLink(type) {
-    var c = CLIMB_SETUP[CLIMB_FOR[type] || 'road'], LB = 0.45359237;
+  var SCREEN_HASH = { understanding: '#/explore', compare: '#/compare', climb: '#/climb' };
+  function setupState(c, sel) {
+    return { data: { front: c.front, rear: c.rear, tire: c.tire, measuredM: null, sourceId: c.sourceId }, selectedTeeth: sel, origin: 'manual' };
+  }
+  /* Any calculator preset link (SITE-001, CALC-S04): screen is understanding (Explore a Gear),
+     compare or climb; sel is the starting [chainring, cog]; compare and compareSel set bike B. */
+  function calcLink(screen, setup, sel, compare, compareSel) {
+    var LB = 0.45359237;
     var state = {
-      v: 8, screen: 'climb', compBikeKg: null, units: 'imperial', mode: 'speed', value: 7 * 0.44704,
+      v: 8, screen: screen, compBikeKg: compare ? 22 * LB : null, units: 'imperial', mode: 'speed', value: 7 * 0.44704,
       ride: { grade: 5, riderKg: 175 * LB, bikeKg: 22 * LB, cda: 0.4, crr: 0.005, eff: 0.97, rho: 1.225 },
-      elevation: 'sea', comparison: null, target: 180, climbCadence: 75, context: false,
-      active: { data: { front: c.front, rear: c.rear, tire: c.tire, measuredM: null, sourceId: c.sourceId }, selectedTeeth: c.sel, origin: 'manual' }
+      elevation: 'sea', comparison: compare ? setupState(compare, compareSel) : null, target: 180, climbCadence: 75, context: false,
+      active: setupState(setup, sel)
     };
-    return '/calculator/?state=' + encodeURIComponent(JSON.stringify(state)) + '#/climb';
+    return '/calculator/?state=' + encodeURIComponent(JSON.stringify(state)) + SCREEN_HASH[screen];
+  }
+  function climbLink(type) {
+    var c = CLIMB_SETUP[CLIMB_FOR[type] || 'road'];
+    return calcLink('climb', c, c.sel);
+  }
+  /* CALC-S04: content-page links, built into the pages by the calcPreset filter (eleventy.config.mjs). */
+  var S = CLIMB_SETUP;
+  var PRESET_LINKS = {
+    'road-explore': function () { return calcLink('understanding', S.road, [50, 17]); },
+    'road-climb': function () { return climbLink('road'); },
+    'mountain-explore': function () { return calcLink('understanding', S.mountain, [32, 21]); },
+    'used-compare': function () { return calcLink('compare', S.roadOld, [34, 28], S.road, [34, 34]); }
+  };
+  function presetLink(name) {
+    if (!PRESET_LINKS[name]) throw new Error('Unknown calculator preset link: ' + name);
+    return PRESET_LINKS[name]();
   }
 
   var CONFLICT = {
@@ -171,7 +195,7 @@
     };
   }
 
-  var api = { TYPES: TYPES, ORDER: ORDER, QUESTIONS: QUESTIONS, M: M, NOTE: NOTE, SLUG_TO_TYPE: SLUG_TO_TYPE, score: score, climbLink: climbLink };
+  var api = { TYPES: TYPES, ORDER: ORDER, QUESTIONS: QUESTIONS, M: M, NOTE: NOTE, SLUG_TO_TYPE: SLUG_TO_TYPE, score: score, climbLink: climbLink, calcLink: calcLink, presetLink: presetLink, PRESET_LINKS: Object.keys(PRESET_LINKS) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.BEQuiz = api;
 })(typeof window !== 'undefined' ? window : this);

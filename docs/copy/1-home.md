@@ -23,7 +23,7 @@ Guides and a gearing calculator for new and returning riders. Free to use, with 
 
 ### Three ways to start
 
-**Not sure what kind of bike you want** Answer five questions and we'll point at one or two types. Nothing is saved. Button: Take the Bike Finder **[Link: /choose/quiz/]**
+**Not sure what kind of bike you want** Answer five questions and we'll point at one or two types. Nothing is saved. Button: Take the Bike Finder Quiz **[Link: /choose/quiz/]**
 
 **Wondering if your gears are right for your hills** See what each gear actually does, and what would change if you swapped one part. Button: Open the gearing calculator **[Link: /calculator/]**
 
@@ -39,7 +39,7 @@ Guides and a gearing calculator for new and returning riders. Free to use, with 
 | Accessories | What you need before your first ride, and what can wait. | /accessories/ |
 | Upgrade | Changes that are worth it, sorted by what you want to improve. | /upgrade/ |
 | Ride Prep | Routes, tire pressure, and a checklist for the door. | /ride-prep/ |
-| Safety | Habits that keep rides uneventful. | /safety/ |
+| Safety | Habits to stay safe. | /safety/ |
 | Resources | A glossary, common questions, and links worth keeping. | /resources/ |
 
 ### How we see it

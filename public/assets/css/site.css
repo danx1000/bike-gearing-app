@@ -110,6 +110,10 @@ small, .muted { color: var(--muted); }
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
   .grid-2 { grid-template-columns: repeat(2, 1fr); }
   .with-aside { grid-template-columns: minmax(0, 1fr) 18rem; align-items: start; }
+  /* Home entry points: equal heights, with headings, text and buttons on shared rows (subgrid). */
+  .start-grid { row-gap: 0; }
+  .start-grid > .type-card, .start-grid > .type-card > .body { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: .75rem; }
+  .start-grid .button { justify-self: start; align-self: end; }
 }
 
 /* ---------- Header and navigation ---------- */

@@ -167,7 +167,7 @@ Next: Test ride tips [/choose/test-ride/] · Take the quiz [/choose/quiz/]
 URL: /choose/test-ride/
 Meta description: What to try on a test ride, what to notice, and the one question that tells you if it's the right bike.
 
-Ten minutes on a bike tells you more than an hour of reading reviews. Ride at least two or three, back to back if you can. Differences jump out when they're fresh.
+Ten minutes on a bike tells you more than an hour of reading reviews. Ride at least two or three, back-to-back if you can. Differences jump out when they're fresh. Don't just ride around the parking lot. Go someplace where you can put in some effort.
 
 ## Before you roll
 

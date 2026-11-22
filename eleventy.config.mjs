@@ -87,7 +87,7 @@ export default function (eleventyConfig) {
   // Copy everything in public/ to the site root unchanged.
   eleventyConfig.addPassthroughCopy({ public: "/" });
 
-  // "October 23, 2026" style dates for "Last reviewed".
+  // "October 23, 2026" style dates for "Last updated".
   eleventyConfig.addFilter("longDate", (value) => {
     const d = value instanceof Date ? value : new Date(value + "T12:00:00Z");
     return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });

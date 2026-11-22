@@ -30,9 +30,10 @@
 - Paths: lowercase, hyphenated, trailing slash (ARCH-S01).
 - WCAG 2.2 AA. Alt text on every image. Keyboard access with visible focus.
   Nothing depends on hover. Honor reduced-motion settings.
-- Every content page carries a "Last reviewed" date, except Home and the 404 page.
-  Privacy, Terms, Accessibility and Independence show "Last updated" with the build date instead,
-  and no quote band.
+- Every content page keeps a "reviewed" date (YYYY-MM-DD) in its front matter, except
+  Home and the 404 page. It is not shown on the page. `npm run reviewed` lists pages
+  oldest first. Privacy, Terms, Accessibility and Independence show "Last updated" with
+  the build date, and no quote band.
 - Where evidence is weak, the copy says so in plain words. No evidence labels.
 - No product picks, no affiliate links, no prices. Monetization is deferred.
 - Quotes live in quotes.json. Adding one needs no code change.

@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Bikes Explained: interactive bike gearing tool",
   "scripts": {
-    "test": "node src/tests/engine.spec.test.js && node src/tests/headers.test.js && node src/tests/quiz.test.js && node src/tests/calculator.test.js && node src/tests/quotes.test.js && node src/tests/print.test.js",
+    "test": "node src/tests/engine.spec.test.js && node src/tests/headers.test.js && node src/tests/quiz.test.js && node src/tests/calculator.test.js && node src/tests/quotes.test.js && node src/tests/print.test.js && node src/tests/reviewed.test.js",
+    "reviewed": "node src/tests/reviewed.test.js",
     "test:site": "node src/tests/run-site-checks.js",
     "build": "eleventy",
     "start": "eleventy --serve"

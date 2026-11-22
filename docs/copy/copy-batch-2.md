@@ -214,6 +214,8 @@ Flip the bike over. The serial number is usually stamped under the bottom bracke
 
 Then register it for free with Bike Index [https://bikeindex.org/] or 529 Garage [https://project529.com/garage]. If the bike is stolen, police and buyers can look it up, and you'll have proof it's yours.
 
+More on registration [/resources/registration/]
+
 ## 2. Check your insurance
 
 Some home and renter's policies cover bikes, some only up to a low limit, and some not away from home. A quick call or a look at your policy tells you which. If the bike is worth more than the limit, ask about adding it. Also check whether the policy will cover both accidents and theft.

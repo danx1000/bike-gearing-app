@@ -369,7 +369,7 @@ Stolen bikes often turn up at pawn shops, online listings or police auctions. If
 | Registry | How it works |
 | --- | --- |
 | Bike Index [https://bikeindex.org/] | A free nonprofit registry that police departments use. It also links to pawn-shop search systems. Our top pick. |
-| 529 Garage [https://project529.com/garage/] | Free registration with police partnerships and missing-bike alerts. Offers an optional tamper-resistant ID sticker. |
+| 529 Garage [https://project529.com/garage] | Free registration with police partnerships and missing-bike alerts. Offers an optional tamper-resistant ID sticker. |
 
 Registering with both doesn't hurt.
 

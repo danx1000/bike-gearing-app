@@ -1,0 +1,47 @@
+---
+layout: "layouts/base.njk"
+title: "Bike registration"
+description: "Register your bike for free so police and buyers can spot it if it's stolen. Here's how, and what to record first."
+section: "/resources/"
+reviewed: 2026-11-22
+crumbs: [{"url": "/", "label": "Home"}, {"url": "/resources/", "label": "Resources"}, {"label": "Bike registration"}]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Bike registration</h1>
+  <p class="lede">Ten minutes now could get your bike back later.</p>
+  <p>Stolen bikes often turn up at pawn shops, online listings or police auctions. If yours is registered, the people who find it can tell it's stolen and who it belongs to.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+<div class="prose">
+  <h2>Before you register</h2>
+  <ul>
+    <li><strong>Find the serial number.</strong> It's usually stamped under the bottom bracket, where the pedal cranks meet the frame.</li>
+    <li><strong>Take photos</strong> of the serial number and of the whole bike, from both sides.</li>
+    <li><strong>Note anything unique:</strong> stickers, scratches, add-on parts.</li>
+  </ul>
+
+  <h2>Free registries</h2>
+</div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Free bike registries">
+<table>
+  <thead><tr><th scope="col">Registry</th><th scope="col">How it works</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><a href="https://bikeindex.org/">Bike Index</a></th><td>A free nonprofit registry that police departments use. It also links to pawn-shop search systems. Our top pick.</td></tr>
+    <tr><th scope="row"><a href="https://project529.com/garage">529 Garage</a></th><td>Free registration with police partnerships and missing-bike alerts. Offers an optional tamper-resistant ID sticker.</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="prose">
+  <p>Registering with both doesn't hurt.</p>
+
+  <h2>If your bike is stolen</h2>
+  <ol>
+    <li>Report it to the police and get a report number.</li>
+    <li>Mark it stolen in your registry.</li>
+    <li>Check local online listings and pawn shops.</li>
+    <li>If you have insurance, call your insurer with the report number.</li>
+  </ol>
+
+  <p>Next: {{ ui.link("/choose/after/", "After you buy") }} · {{ ui.link("/safety/", "Safety") }}</p>
+</div>

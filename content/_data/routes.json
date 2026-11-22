@@ -41,6 +41,7 @@
     { "path": "/safety/", "label": "Safety", "status": "required" },
     { "path": "/resources/", "label": "Resources", "status": "planned" },
     { "path": "/resources/glossary/", "label": "Glossary", "status": "required" },
+    { "path": "/resources/links/", "label": "Useful links", "status": "required" },
 
     { "path": "/about/", "label": "About", "status": "planned" },
     { "path": "/privacy/", "label": "Privacy", "status": "required" },

@@ -1,0 +1,51 @@
+---
+layout: "layouts/base.njk"
+title: "Useful links"
+description: "The free cycling websites, videos and organizations worth bookmarking: routes, repairs, helmet ratings, tire pressure and more."
+section: "/resources/"
+reviewed: 2026-11-22
+crumbs: [{"url": "/", "label": "Home"}, {"url": "/resources/", "label": "Resources"}, {"label": "Useful links"}]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Useful links</h1>
+  <p class="lede">The good stuff we'd send a friend.</p>
+  <p>We don't get paid for any of these links. They're here because they're useful.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+<div class="prose">
+  <h2>Finding routes</h2>
+  <ul>
+    <li><a href="https://ridewithgps.com/">Ride with GPS</a>, <a href="https://www.strava.com/">Strava</a> and <a href="https://www.komoot.com/">Komoot</a>: plan routes or follow ones other riders made.</li>
+    <li>Local bike clubs, and your area's cycling subreddit or Facebook group.</li>
+  </ul>
+
+  <h2>Fixing and maintaining your bike</h2>
+  <ul>
+    <li><a href="https://www.youtube.com/parktool">Park Tool on YouTube</a>: clear repair videos from the tool maker shops rely on.</li>
+    <li><a href="https://www.youtube.com/@gcn">Global Cycling Network (GCN)</a>: tips, repairs and riding skills.</li>
+    <li><a href="https://www.youtube.com/sydfixesbikes">Syd Fixes Bikes</a>: friendly, detailed repair videos.</li>
+    <li><a href="https://www.youtube.com/@Cade_Media">CADE Media</a>: tests and explanations of bike tech.</li>
+    <li><a href="https://www.parktool.com/en-us/blog/repair-help">Park Tool Repair Help</a>: written step-by-step guides.</li>
+    <li><a href="https://www.sheldonbrown.com/">Sheldon Brown</a>: a classic reference on everything bike, especially older bikes.</li>
+  </ul>
+
+  <h2>Safety and gear</h2>
+  <ul>
+    <li><a href="https://www.helmet.beam.vt.edu/">Virginia Tech Helmet Ratings</a>: independent lab ratings for helmets.</li>
+    <li><a href="https://helmets.org/bicycle-helmet-performance-ratings/">Bicycle Helmet Safety Institute ratings</a>: more helmet testing and advice.</li>
+    <li><a href="https://silca.cc/pages/pro-tire-pressure-calculator">SILCA tire pressure calculator</a>: a starting pressure for your weight, tires and roads.</li>
+    <li><a href="https://www.bicyclerollingresistance.com/">Bicycle Rolling Resistance</a>: lab tests comparing tires.</li>
+  </ul>
+
+  <h2>Cycling organizations</h2>
+  <ul>
+    <li><a href="https://bikeleague.org/">League of American Bicyclists</a>: bike-friendly policy, plus bike laws by state.</li>
+    <li><a href="https://www.peopleforbikes.org/">PeopleForBikes</a>: advocacy and e-bike rules by state.</li>
+    <li><a href="https://www.imba.com/">IMBA</a>: mountain bike trail etiquette and local trail groups.</li>
+    <li><a href="https://www.adventurecycling.org/">Adventure Cycling Association</a>: touring routes and maps.</li>
+    <li><a href="https://www.traillink.com/">TrailLink</a> by Rails to Trails Conservancy: car-free trails near you.</li>
+  </ul>
+
+  <p>Next: {{ ui.link("/resources/glossary/", "Glossary") }} · {{ ui.link("/resources/registration/", "Bike registration") }}</p>
+</div>

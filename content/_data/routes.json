@@ -32,7 +32,7 @@
 
     { "path": "/accessories/", "label": "Accessories", "status": "required" },
     { "path": "/accessories/helmets/", "label": "Helmets", "status": "required" },
-    { "path": "/upgrade/", "label": "Upgrade", "status": "planned" },
+    { "path": "/upgrade/", "label": "Upgrade", "status": "required" },
     { "path": "/upgrade/climbing/", "label": "Upgrade: Make climbs easier", "status": "required" },
     { "path": "/upgrade/comfort/", "label": "Upgrade: Ride more comfortably", "status": "required" },
     { "path": "/ride-prep/", "label": "Ride Prep", "status": "required" },

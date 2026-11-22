@@ -292,6 +292,7 @@ These definitions also pop up when you tap or hover over an underlined word anyw
 | Derailleur | The part that moves the chain from one cog or chainring to another when you shift. |
 | Disc brakes | Brakes that grip a metal disc (rotor) at the wheel hub. They work better in the wet than rim brakes. Hydraulic versions need less hand strength. |
 | Drivetrain | Everything that turns your pedaling into motion: pedals, cranks, chainrings, chain, cassette and derailleurs. |
+| Drop-bar | A curved handlebar found on road and gravel bikes. The lower part, the drops, gives you a lower, faster position and more places to put your hands. |
 | Gear range | The spread between your easiest and hardest gear. |
 | Gear ratio | Chainring teeth divided by cog teeth. A 34-tooth chainring with a 34-tooth cog is 1.0: one pedal turn, one wheel turn. |
 | Hardtail | A mountain bike with front suspension only. |

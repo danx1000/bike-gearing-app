@@ -1,0 +1,28 @@
+---
+layout: "layouts/base.njk"
+title: "Glossary"
+description: "Plain-English definitions of the bike words you'll hear at the shop, from cassette and cadence to thru-axle and tubeless."
+section: "/resources/"
+reviewed: 2026-11-22
+crumbs: [{"url": "/", "label": "Home"}, {"url": "/resources/", "label": "Resources"}, {"label": "Glossary"}]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Glossary</h1>
+  <p class="lede">Bike shops have their own language. Here's the translation.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+<div class="prose">
+  <p>These definitions also pop up when you tap or hover over an underlined word anywhere on the site.</p>
+</div>
+{#- Rows come from public/assets/js/glossary.js, the same list as the pop-ups. -#}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Glossary">
+<table>
+  <thead><tr><th scope="col">Term</th><th scope="col">What it means</th></tr></thead>
+  <tbody>
+  {%- for t in glossary %}
+    <tr id="{{ t.key }}"><th scope="row">{{ t.term }}</th><td>{{ t.def }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>

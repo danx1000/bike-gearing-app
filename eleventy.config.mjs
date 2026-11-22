@@ -96,6 +96,7 @@ export default function (eleventyConfig) {
   // {% if url | linkExists %}: hide or unlink links to pages that aren't built yet.
   eleventyConfig.addFilter("linkExists", linkExists);
   eleventyConfig.addWatchTarget("content/_data/routes.json");
+  eleventyConfig.addWatchTarget("public/assets/js/glossary.js");
 
   // {{ "road-explore" | calcPreset }}: a calculator share link with a preset (CALC-S04).
   eleventyConfig.addFilter("calcPreset", (name) => Quiz.presetLink(name));

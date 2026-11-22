@@ -31,7 +31,7 @@
 - WCAG 2.2 AA. Alt text on every image. Keyboard access with visible focus.
   Nothing depends on hover. Honor reduced-motion settings.
 - Every content page carries a "Last reviewed" date, except Home and the 404 page.
-  Privacy, Terms and Accessibility show "Last updated" with the build date instead,
+  Privacy, Terms, Accessibility and Independence show "Last updated" with the build date instead,
   and no quote band.
 - Where evidence is weak, the copy says so in plain words. No evidence labels.
 - No product picks, no affiliate links, no prices. Monetization is deferred.

@@ -12,7 +12,7 @@
   ],
   "footer": [
     { "url": "/about/", "label": "About" },
-    { "url": "/about/#independence", "label": "Independence" },
+    { "url": "/independence/", "label": "Independence" },
     { "url": "/privacy/", "label": "Privacy" },
     { "url": "/terms/", "label": "Terms" },
     { "url": "/accessibility/", "label": "Accessibility" }

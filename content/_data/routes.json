@@ -39,7 +39,7 @@
     { "path": "/upgrade/comfort/", "label": "Upgrade: Ride more comfortably", "status": "required" },
     { "path": "/ride-prep/", "label": "Ride Prep", "status": "required" },
     { "path": "/safety/", "label": "Safety", "status": "required" },
-    { "path": "/resources/", "label": "Resources", "status": "planned" },
+    { "path": "/resources/", "label": "Resources", "status": "required" },
     { "path": "/resources/glossary/", "label": "Glossary", "status": "required" },
     { "path": "/resources/links/", "label": "Useful links", "status": "required" },
     { "path": "/resources/registration/", "label": "Bike registration", "status": "required" },

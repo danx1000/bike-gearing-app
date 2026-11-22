@@ -247,7 +247,7 @@ Registration won't stop a theft. It's how you prove the bike is yours and how it
 
 - Find the serial number, usually stamped under the frame below the cranks.
 - Photograph the whole bike and the serial number.
-- Register it free on [Bike Index](https://bikeindex.org/) or [529 Garage](https://project529.com/garage). More on registration **[Link: /resources/registration/]**.
+- Register it for free with a bike registry. More on registration **[Link: /resources/registration/]**.
 - Keep the receipt, and check whether your home or renter's insurance covers bikes.
 
 #### If it's stolen

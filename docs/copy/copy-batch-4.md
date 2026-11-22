@@ -21,7 +21,9 @@ Your legs have a sweet spot. Spin too fast and you flail. Push too hard and you 
 
 The chain connects the chainring by your pedals to a cog on the rear wheel. Each pedal turn pulls a set length of chain, and that turns the rear wheel. Change the size of either ring and you change how far the bike goes for each pedal turn.
 
-[Diagram: the side view from the calculator's Gears Explained screen, with labels for chainring, chain and rear cog. Static, inline SVG, theme-aware.]
+[Diagram: the side view from the calculator's Gears Explained screen, as a static, theme-aware inline SVG. Road 2×12 in its easiest gear: the chain on the small chainring (34 teeth) and the largest rear cog (34 teeth). The large chainring shows only as a thin outline. Simplified 5-cog cassette (11, 17, 23, 28, 34); the description notes that real cassettes have 8 to 13 cogs. Labels: "Chainring", "Chain", "Cassette" and "Largest cog = easiest gear".]
+
+Caption: In back, bigger cogs make pedaling easier. Here the chain is on the biggest one.
 
 ## Bigger rear cog, easier pedaling
 

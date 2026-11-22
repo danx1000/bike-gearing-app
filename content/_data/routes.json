@@ -47,7 +47,7 @@
     { "path": "/about/", "label": "About", "status": "planned" },
     { "path": "/privacy/", "label": "Privacy", "status": "required" },
     { "path": "/terms/", "label": "Terms", "status": "required" },
-    { "path": "/accessibility/", "label": "Accessibility statement", "status": "planned" },
+    { "path": "/accessibility/", "label": "Accessibility statement", "status": "required" },
 
     { "path": "/404.html", "label": "Not found page (Cloudflare Pages serves it with a 404 status for unknown addresses)", "status": "required" },
 

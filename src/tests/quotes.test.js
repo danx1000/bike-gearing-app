@@ -87,7 +87,7 @@ try {
   const card = (read("index.html").match(/<aside class="quote-band"[\s\S]*?<\/aside>/) || [""])[0];
   check(/<svg class="quote-mark"[^>]*aria-hidden="true"/.test(card) && /id="quote-text">[^"“”<]+</.test(card),
     "decorative quotation mark is hidden from screen readers; the quote text has no quotation marks");
-  for (const p of ["design", "privacy", "terms"]) check(!/class="quote-band"/.test(read(p + "/index.html")), `/${p}/ has no quote band (QUOTE-04)`);
+  for (const p of ["design", "privacy", "terms", "accessibility"]) check(!/class="quote-band"/.test(read(p + "/index.html")), `/${p}/ has no quote band (QUOTE-04)`);
   check(/<aside class="quote-band"[^>]*\shidden>/.test(read("choose/quiz/index.html")), "quiz page renders the band hidden; it shows on results only (QUOTE-04)");
   const calc = read("calculator/index.html");
   check(calc.indexOf('class="quote-band"') > calc.indexOf('id="climb"') && calc.indexOf('class="quote-band"') > calc.lastIndexOf("</main>"),

@@ -20,7 +20,7 @@ Good rides start before you clip in. Pick a route you'll enjoy, get your tires r
 
 You don't have to figure out every road yourself. Plenty of people have already found the good ones.
 
-- **Route apps.** Ride with GPS, Strava and Komoot all let you plan a route or follow one someone else made. Popular routes tend to be popular for a reason: quieter roads, better views, fewer surprises.
+- **Route apps.** Ride with GPS [https://ridewithgps.com/], Strava [https://www.strava.com/] and Komoot [https://www.komoot.com/] all let you plan a route or follow one someone else made. Popular routes tend to be popular for a reason: quieter roads, better views, fewer surprises.
 - **Local bike clubs.** Group rides are the fastest way to learn your area's best roads. Most clubs have a no-drop ride for newer riders, where nobody gets left behind.
 - **Local bike shops.** Ask. Shop staff ride, and most love talking about it.
 - **Online groups.** Your area's cycling subreddit or Facebook group will have route tips, road closure news and ride invites.

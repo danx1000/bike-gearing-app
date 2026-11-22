@@ -231,9 +231,10 @@ small, .muted { color: var(--muted); }
 .diagram .d-control { fill: var(--control); }    .diagram .d-control-line { stroke: var(--control); }
 .diagram .d-orange { fill: var(--brand-orange); } .diagram .d-orange-line { stroke: var(--brand-orange); }
 /* Drivetrain side view (Gears page): the calculator's side-view classes and part colors
-   (content/calculator/index.njk), light first, then dark. Labels use --ink on a --bg halo. */
-.drivetrain { --dt-tyre: #e3e8ee; --dt-rim: #c9d2dc; --dt-frame: #e8edf2; --dt-stack: #c4ceda; --dt-metal: #dfe5ec; --dt-metal-line: #5b6b7d; --dt-cage: #2e4a66; --dt-pulley: #1f2f40; --dt-bolt: #c9d2dc; --dt-chain-out: #3c4a5a; --dt-chain-in: #7d8a99; --dt-roller: #1b2633; --dt-crank: #102A43; }
-:root[data-theme="dark"] .drivetrain { --dt-tyre: #1a2c42; --dt-rim: #2b4462; --dt-frame: #162a40; --dt-stack: #35506f; --dt-metal: #22384f; --dt-metal-line: #9fb0c3; --dt-cage: #8fa6bf; --dt-pulley: #c9d6e3; --dt-bolt: #22384f; --dt-chain-out: #b9c6d4; --dt-chain-in: #7f93a8; --dt-roller: #e6edf5; --dt-crank: #dbe5ef; }
+   (content/calculator/index.njk), light first, then dark. Labels use --ink on a --bg halo.
+   --dt-stack (chainring and cog outlines) is darker than the calculator's so outlines reach 3:1. */
+.drivetrain { --dt-tyre: #e3e8ee; --dt-rim: #c9d2dc; --dt-frame: #e8edf2; --dt-stack: #7A8A9E; --dt-metal: #dfe5ec; --dt-metal-line: #5b6b7d; --dt-cage: #2e4a66; --dt-pulley: #1f2f40; --dt-bolt: #c9d2dc; --dt-chain-out: #3c4a5a; --dt-chain-in: #7d8a99; --dt-roller: #1b2633; --dt-crank: #102A43; }
+:root[data-theme="dark"] .drivetrain { --dt-tyre: #1a2c42; --dt-rim: #2b4462; --dt-frame: #162a40; --dt-stack: #5E7FA3; --dt-metal: #22384f; --dt-metal-line: #9fb0c3; --dt-cage: #8fa6bf; --dt-pulley: #c9d6e3; --dt-bolt: #22384f; --dt-chain-out: #b9c6d4; --dt-chain-in: #7f93a8; --dt-roller: #e6edf5; --dt-crank: #dbe5ef; }
 .drivetrain .dt-tyre { fill: none; stroke: var(--dt-tyre); stroke-width: 26; }
 .drivetrain .dt-rim { fill: none; stroke: var(--dt-rim); stroke-width: 4; }
 .drivetrain .dt-spoke { stroke: var(--dt-rim); stroke-width: 2.5; }
@@ -241,6 +242,7 @@ small, .muted { color: var(--muted); }
 .drivetrain .dt-tube { stroke: var(--dt-frame); stroke-width: 30; stroke-linecap: round; }
 .drivetrain .dt-stack { fill: none; stroke: var(--dt-stack); stroke-width: 2.5; }
 .drivetrain .dt-sprocket { fill: var(--dt-metal); stroke: var(--dt-metal-line); stroke-width: 2.2; stroke-linejoin: round; }
+.drivetrain .dt-cog { fill: var(--dt-metal); stroke: var(--dt-metal-line); stroke-width: 2.5; }
 .drivetrain .dt-axle { fill: var(--dt-metal-line); }
 .drivetrain .dt-rd-body { fill: var(--dt-metal); stroke: var(--dt-metal-line); stroke-width: 2.5; stroke-linejoin: round; }
 .drivetrain .dt-hanger { fill: var(--dt-metal-line); stroke: var(--dt-metal-line); stroke-width: 1.5; }
@@ -256,6 +258,7 @@ small, .muted { color: var(--muted); }
 .drivetrain .dt-label line { stroke: var(--muted); stroke-width: 1.6; }
 .drivetrain .dt-label circle { fill: var(--brand-orange); }
 .drivetrain .dt-label text { font: 800 27px "Nunito", system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.diagram-figure .diagram { margin-bottom: 0; }
 .entry-body .photo, .result .photo { max-width: 32rem; margin: 0 0 1rem; }
 figure { margin: 1.5rem 0; }
 figcaption { color: var(--muted); font-size: var(--step--1); margin-top: .5rem; }

@@ -1,0 +1,51 @@
+---
+layout: "layouts/base.njk"
+title: "Gears"
+description: "How bike gears work in plain English: why a bigger rear cog makes pedaling easier, what gear range means, and 1× versus 2×."
+section: "/gears/"
+reviewed: 2026-11-22
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Gears</h1>
+  <p class="lede">Gears let you pedal at a comfortable pace, whether you're flying downhill or crawling up a climb.</p>
+  <p>Your legs have a sweet spot. Spin too fast and you flail. Push too hard and you grind. Gears keep you in the sweet spot as the road changes. Your bike turns pedaling into motion, and motion takes effort. Gears decide how far you go with each turn of the pedals, and how hard each turn feels.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+<div class="prose">
+  <h2>What gears do</h2>
+  <p>The chain connects the <span class="term" data-term="chainring">chainring</span> by your pedals to a <span class="term" data-term="cog">cog</span> on the rear wheel. Each pedal turn pulls a set length of chain, and that turns the rear wheel. Change the size of either ring and you change how far the bike goes for each pedal turn.</p>
+  {% include "diagrams/gears-side-view.svg" %}
+
+  <h2>Bigger rear cog, easier pedaling</h2>
+  <p>This is the part that surprises people. In the back, <strong>bigger is easier</strong>. In the front, <strong>smaller is easier</strong>.</p>
+  <p>When the front and rear have the same number of teeth, say 34 and 34, one pedal turn turns the wheel exactly once. That's a nice easy climbing gear. Shift to a big chainring in front and a small cog in the rear, and one pedal turn spins the wheel more than once. Great for speed, hard work on a hill.</p>
+  <p>Shifting to a bigger cog in back is what riders call shifting "down" to an easier gear.</p>
+
+  <h2>Range versus steps</h2>
+  <p>Two things matter when you compare bikes:</p>
+  <ul>
+    <li><strong>Range</strong> is the gap between your easiest and hardest gear. A wide range means an easy gear for steep hills and a hard gear for fast descents.</li>
+    <li><strong>Steps</strong> are the jumps between neighboring gears. Small steps let you fine-tune your effort. Big steps can leave you between gears, with one too easy and the next too hard.</li>
+  </ul>
+  <p>A <span class="term" data-term="cassette">cassette</span> with a big range and only a few cogs has to take bigger steps. More cogs (more gears) let you have both.</p>
+
+  <h2>One chainring or two (1× versus 2×)</h2>
+  <ul>
+    <li><strong><span class="term" data-term="1x">1×</span> ("one-by")</strong> has one chainring in front. One shifter, nothing to think about, less to go wrong. Most mountain bikes and many gravel bikes use it. The trade-off is bigger steps between gears.</li>
+    <li><strong><span class="term" data-term="2x">2×</span> ("two-by")</strong> has two chainrings. You get a wider range and smaller steps, at the cost of a second shifter. Most road bikes use it.</li>
+    <li><strong>3× (three-by)</strong> drivetrains are now uncommon, because modern wide-range rear cassettes and 1× or 2× drivetrains deliver equivalent <span class="term" data-term="gear-range">gear ranges</span> with less complexity, lower weight, and fewer redundant gears.</li>
+  </ul>
+  <p>Neither is better. It depends on your riding. If you're on varied terrain and like simple, 1× is great. If you want the smoothest possible steps on the road, 2× still wins.</p>
+
+  <h2>Try it yourself</h2>
+  <p>The gearing calculator lets you see all of this with real numbers.</p>
+  {#- Plain links into the calculator's screens (its hash routes), no preset. -#}
+  {% if "/calculator/" | linkExists %}<div class="button-row">
+    <a class="button" href="/calculator/#/">See how gears work</a>
+    <a class="button" href="/calculator/#/explore">Try your own numbers</a>
+    <a class="button" href="/calculator/#/climb">Plan a climb</a>
+  </div>{% endif %}
+
+  <p>Next: {{ ui.link("/upgrade/climbing/", "Make climbs easier") }} · {{ ui.link("/choose/consider/", "What to consider when buying") }}</p>
+</div>

@@ -26,7 +26,7 @@
 
     { "path": "/gears/", "label": "Gears", "status": "required" },
     { "path": "/calculator/", "label": "Calculator: Gears Explained", "status": "required" },
-    { "path": "/calculator/explore/", "label": "Calculator: Explore a Gear", "status": "planned" },
+    { "path": "/calculator/explore/", "label": "Calculator: Explore Gears", "status": "planned" },
     { "path": "/calculator/compare/", "label": "Calculator: Compare Bikes", "status": "planned" },
     { "path": "/calculator/climb/", "label": "Calculator: Plan a Climb", "status": "planned" },
 

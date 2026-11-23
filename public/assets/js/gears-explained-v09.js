@@ -1205,7 +1205,7 @@ function syncDrivetrain(c){
  $('motionNote').textContent=reduce?'Reduced motion is on, so the drawing stays still. Numbers update live.':c.v===0?'Stopped.':motionPaused?'Motion paused. Gear changes still show in the drawing.':coasting?'Coasting: the wheel turns while the cranks and chain stay still.':'Pedaling is slowed down so you can follow the chain.';
 }
 function renderClimb(){if(!$('climb'))return;const active=document.activeElement?.id;for(const [id,val] of [['climbGrade',state.ride.grade],['climbPower',climbTarget],['climbCadence',climbCadence]])if(id!==active&&$(id).getAttribute('aria-invalid')!=='true')$(id).value=String(val);
- $('climbConditions').textContent=`Rider ${weight(state.ride.riderKg)} ${state.units==='imperial'?'lb':'kg'} · Bike ${weight(state.ride.bikeKg)} ${state.units==='imperial'?'lb':'kg'} · Same physics assumptions as Explore a Gear.`;
+ $('climbConditions').textContent=`Rider ${weight(state.ride.riderKg)} ${state.units==='imperial'?'lb':'kg'} · Bike ${weight(state.ride.bikeKg)} ${state.units==='imperial'?'lb':'kg'} · Same physics assumptions as Explore Gears.`;
  $('contextTargetLabel').textContent=`Compare with selected climbing target (${climbTarget} W)`;
  if(state.ride.grade<0){$('climbResult').hidden=true;$('climbError').textContent='Choose a grade from 0% to 20% for the climbing calculation.';return;}
  if(![...document.querySelectorAll('#climb input')].some(i=>i.getAttribute('aria-invalid')==='true'))$('climbError').textContent='';
@@ -1256,7 +1256,7 @@ function installV07(){
 // ===================== v0.9 additions: spec v0.8 =====================
 const SCREENS=['explained','understanding','compare','climb'];
 const ROUTES={explained:'#/',understanding:'#/explore',compare:'#/compare',climb:'#/climb'};
-const TITLES={explained:'Gears Explained | BikesExplained',understanding:'Explore a Gear | BikesExplained',compare:'Compare Bikes | BikesExplained',climb:'Plan a Climb | BikesExplained'};
+const TITLES={explained:'Gears Explained | BikesExplained',understanding:'Explore Gears | BikesExplained',compare:'Compare Bikes | BikesExplained',climb:'Plan a Climb | BikesExplained'};
 state.explorerView='side';state.gearSort='ring';
 let lastClimb=null,routeNotice='';
 
@@ -1390,7 +1390,7 @@ function climbRow(m,i,r){
  const tr=el('tr'),th=el('th',`${i===0?'Current Setup · ':''}${m.name}`);th.scope='row';
  th.append(el('small',`${tireLabel(m.p)} · Front ${[...m.p.front].reverse().join('/')} · Rear ${m.p.rear[0]}–${m.p.rear.at(-1)}`));
  const action=el('button',i===0?'Try this gear':'Compare with mine','small-action');action.type='button';
- action.setAttribute('aria-label',i===0?`Try ${gearId(m.p,m.rec.fi,m.rec.ri)} in Explore a Gear`:`Compare ${m.name} with Current Setup`);
+ action.setAttribute('aria-label',i===0?`Try ${gearId(m.p,m.rec.fi,m.rec.ri)} in Explore Gears`:`Compare ${m.name} with Current Setup`);
  action.addEventListener('click',()=>i===0?tryClimbGear(m,r):compareClimbSetup(m));
  const actTd=el('td');actTd.append(action);
  tr.append(th,el('td',gearId(m.p,m.rec.fi,m.rec.ri)),el('td',Math.round(m.rec.cadence)+' RPM'),el('td',String(m.rec.easier)),el('td',m.satisfied?'Meets target':'Lower cadence needed'),el('td',Math.round(m.cadence)+' RPM','secondary'),actTd);

@@ -92,7 +92,7 @@
   function setupState(c, sel) {
     return { data: { front: c.front, rear: c.rear, tire: c.tire, measuredM: null, sourceId: c.sourceId }, selectedTeeth: sel, origin: 'manual' };
   }
-  /* Any calculator preset link (SITE-001, CALC-S04): screen is understanding (Explore a Gear),
+  /* Any calculator preset link (SITE-001, CALC-S04): screen is understanding (Explore Gears),
      compare or climb; sel is the starting [chainring, cog]; compare and compareSel set bike B. */
   function calcLink(screen, setup, sel, compare, compareSel) {
     var LB = 0.45359237;

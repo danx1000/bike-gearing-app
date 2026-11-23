@@ -59,7 +59,7 @@ Neither is better. It depends on your riding. If you're on varied terrain and li
 The gearing calculator lets you see all of this with real numbers.
 
 - [Button] See how gears work [calculator Gears Explained screen, plain link, no preset]
-- [Button] Try your own numbers [/calculator/#/explore]
+- [Button] Explore gears [/calculator/#/explore]
 - [Button] Plan a climb [/calculator/#/climb]
 
 Next: Make climbs easier [/upgrade/climbing/] · What to consider when buying [/choose/consider/]

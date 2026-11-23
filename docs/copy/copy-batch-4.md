@@ -17,6 +17,10 @@ Lede: Gears let you pedal at a comfortable pace, whether you're flying downhill 
 
 Your legs have a sweet spot. Spin too fast and you flail. Push too hard and you grind. Gears keep you in the sweet spot as the road changes. Your bike turns pedaling into motion, and motion takes effort. Gears decide how far you go with each turn of the pedals, and how hard each turn feels.
 
+- [Button] See how gears work [calculator Gears Explained screen, plain link, no preset]
+- [Button] Explore gears [/calculator/#/explore]
+- [Button] Plan a climb [/calculator/#/climb]
+
 ## What gears do
 
 The chain connects the chainring by your pedals to a cog on the rear wheel. Each pedal turn pulls a set length of chain, and that turns the rear wheel. Change the size of either ring and you change how far the bike goes for each pedal turn.

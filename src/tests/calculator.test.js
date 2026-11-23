@@ -52,11 +52,14 @@ async function load(address) {
   check(!d.querySelector("a.brand[data-nav]"), "logo is not captured by the calculator's screen navigation");
   check(d.documentElement.dataset.theme === "dark", "starts in the dark theme with no saved choice");
   // Interim header: Home, Units, Theme, Reset; no Share button (FUNC-011 deferred to the redesign)
-  const util = [...d.querySelectorAll(".utilities > *")].map((x) => x.id || x.className);
-  check(JSON.stringify(util) === JSON.stringify(["home-link", "units", "themeToggle", "reset"]), "header controls in order Home, Units, Theme, Reset (" + util.join(", ") + ")");
+  const util = [...d.querySelectorAll(".utilities > *")].map((x) => x.id || x.getAttribute("href"));
+  check(JSON.stringify(util) === JSON.stringify(["/", "/gears/", "units", "themeToggle", "reset"]), "header controls in order Home, Gears, Units, Theme, Reset (" + util.join(", ") + ")");
   const home = d.querySelector(".utilities a.home-link");
   check(home && home.getAttribute("href") === "/" && home.textContent.trim() === "Home" && home.querySelector("svg[aria-hidden='true']"),
     "Home link goes to / with a house icon and visible text");
+  const gears = d.querySelector('.utilities a.home-link[href="/gears/"]');
+  check(gears && gears.textContent.trim() === "Gears" && gears.querySelector("svg[aria-hidden='true']"),
+    "Gears link goes to /gears/ with a gear icon and visible text, styled like Home");
   check(!d.getElementById("shareButton") && !d.getElementById("shareDialog"), "no Share button or share dialog");
   // Footer: only pages that exist (all five now, with /gears/ built)
   const foot = [...d.querySelectorAll("footer.calc-footer ul a")].map((x) => x.getAttribute("href"));

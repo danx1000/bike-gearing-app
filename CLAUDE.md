@@ -24,6 +24,7 @@
 ## Design and copy
 - Brand name is always "BikesExplained" (capital B and E).
 - Dark theme is the calculator's default only. Content pages follow the device setting.
+- Calculator header controls, in order: Home, Gears, Units, Theme, Reset.
 - Site copy: no em dashes, plain language for beginners.
 
 ## Content pages

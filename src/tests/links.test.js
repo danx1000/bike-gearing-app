@@ -8,8 +8,11 @@
  * Links through a 200 rewrite (for example /choose/result/<type>/) pass.
  * Skipped: external links, mailto/tel/data/javascript, bare "#", and "#/..." hash routes.
  * Not covered: links that page scripts create at runtime.
+ * Usage: node src/tests/links.test.js          (fresh build, part of test:site)
+ *        node src/tests/links.test.js _site    (the build that deploys; npm run links:site)
  */
 const fs = require("fs");
+const path = require("path");
 const { ORIGIN, buildSite, walk, readRedirects, resolvePath, idsIn, urlOf } = require("./site-lib");
 
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -25,7 +28,10 @@ function refsInHtml(html) {
 }
 const refsInCss = (css) => [...css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)].map((m) => m[1]);
 
-const site = buildSite();
+// With a folder argument (npm run links:site checks _site/), check that build instead of a fresh one.
+const dirArg = process.argv[2];
+if (dirArg && !fs.existsSync(path.join(dirArg, "index.html"))) { console.error(`No built site in ${dirArg}. Run npm run build first.`); process.exit(1); }
+const site = dirArg ? { dir: path.resolve(dirArg), cleanup: () => {} } : buildSite();
 const redirects = readRedirects();
 const failures = new Map(); // problem -> Set(pages)
 const warnings = new Map();
@@ -62,7 +68,7 @@ try {
 }
 
 const list = (map) => [...map].sort().forEach(([k, pages]) => console.log(`  ${k}\n      from: ${[...pages].sort().join(", ")}`));
-console.log(`Link check: ${checked} internal links checked`);
+console.log(`Link check${dirArg ? " of " + dirArg : ""}: ${checked} internal links checked`);
 if (warnings.size) { console.log(`\nWarnings (${warnings.size}): link directly instead`); list(warnings); }
 if (failures.size) { console.log(`\nBroken (${failures.size}):`); list(failures); }
 console.log(`\nPassed: ${failures.size ? "no" : "yes"}  Broken: ${failures.size}  Warnings: ${warnings.size}`);

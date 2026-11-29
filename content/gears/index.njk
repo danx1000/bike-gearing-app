@@ -22,7 +22,24 @@ reviewed: 2026-11-22
   <h2>What gears do</h2>
   <p>The chain connects the <span class="term" data-term="chainring">chainring</span> by your pedals to a <span class="term" data-term="cog">cog</span> on the rear wheel. Each pedal turn pulls a set length of chain, and that turns the rear wheel. Change the size of either ring and you change how far the bike goes for each pedal turn.</p>
   <figure class="diagram-figure">
-    {% include "diagrams/gears-side-view.svg" %}
+    {#- Labels are HTML so they stay one size. When the drawing is narrow they become numbered
+        markers with a key below ("Drivetrain labels" in site.css). The SVG's title and description
+        name all four parts, so the labels and key are hidden from screen readers. -#}
+    <div class="dt-box"><div class="dt-art">
+      {% include "diagrams/gears-side-view.svg" %}
+      <div class="dt-tags" aria-hidden="true">
+        <span class="dt-tag dt-tag-1"><span class="dt-num">1</span><span class="dt-word">Cassette</span></span>
+        <span class="dt-tag dt-tag-2"><span class="dt-num">2</span><span class="dt-word">Largest cog = easiest gear</span></span>
+        <span class="dt-tag dt-tag-3"><span class="dt-num">3</span><span class="dt-word">Chain</span></span>
+        <span class="dt-tag dt-tag-4"><span class="dt-num">4</span><span class="dt-word">Chainring</span></span>
+      </div></div>
+      <ol class="dt-key" aria-hidden="true">
+        <li><span class="dt-num">1</span>Cassette</li>
+        <li><span class="dt-num">2</span>Largest cog = easiest gear</li>
+        <li><span class="dt-num">3</span>Chain</li>
+        <li><span class="dt-num">4</span>Chainring</li>
+      </ol>
+    </div>
     <figcaption>In back, bigger cogs make pedaling easier. Here the chain is on the biggest one.</figcaption>
   </figure>
 

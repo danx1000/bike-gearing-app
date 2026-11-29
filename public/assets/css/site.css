@@ -261,10 +261,32 @@ small, .muted { color: var(--muted); }
 .drivetrain .dt-roller { fill: var(--dt-roller); }
 .drivetrain .dt-crank { stroke: var(--dt-crank); stroke-width: 20; stroke-linecap: round; }
 .drivetrain .dt-pedal, .drivetrain .dt-spider { fill: var(--dt-crank); }
-.drivetrain .dt-label line { stroke: var(--muted); stroke-width: 1.6; }
+.drivetrain .dt-label line { stroke: var(--muted); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .drivetrain .dt-label circle { fill: var(--brand-orange); }
-.drivetrain .dt-label text { font: 800 27px "Nunito", system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
 .diagram-figure .diagram { margin-bottom: 0; }
+/* Drivetrain labels (Gears): HTML over the drawing, so they stay one size at every width. Each label
+   starts where its leader line ends (positions are the line ends, in % of the SVG's viewBox:
+   -610 -222 840 412). When the drawing is under 32rem wide the words don't fit, so each label
+   becomes a numbered marker and a key shows below. */
+.dt-box { container-type: inline-size; max-width: var(--measure); margin: 1.5rem 0 0; }
+.dt-art { position: relative; }
+.dt-art .diagram { margin: 0; }
+.dt-tag { position: absolute; transform: translateY(-50%); font: 800 1rem/1.2 var(--font-head); color: var(--ink);
+  background: var(--bg); padding: .1rem .3rem; border-radius: var(--radius-s); white-space: nowrap; }
+.dt-tag-1 { left: 2.143%; top: 25.485%; }
+.dt-tag-2 { left: 2.143%; top: 8.252%; }
+.dt-tag-3 { left: 51.786%; top: 8.252%; }
+.dt-tag-4 { right: 1.667%; top: 8.252%; }
+.dt-num { display: none; }
+.dt-key { display: none; }
+@container (width < 32rem) {
+  .dt-tag { padding: 0; background: none; }
+  .dt-tag .dt-word { display: none; }
+  .dt-num { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+    background: var(--ink); color: var(--bg); font: 800 .85rem/1 var(--font-head); flex: none; }
+  .page .wrap .dt-key { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; list-style: none; padding: 0; margin: .75rem 0 0; font-size: var(--step--1); }
+  .dt-key li { display: flex; align-items: center; gap: .4rem; margin: 0; }
+}
 .entry-body .photo, .result .photo { max-width: 32rem; margin: 0 0 1rem; }
 figure { margin: 1.5rem 0; }
 figcaption { color: var(--muted); font-size: var(--step--1); margin-top: .5rem; }
@@ -412,7 +434,7 @@ details.entry .tag { font: 600 .85rem var(--font-body); color: var(--muted); mar
   .page .wrap :is(.prose, .callout, .entries, .jump-list) { max-width: 68ch; }
   .page .wrap .checklist { max-width: 52rem; }
   .page .wrap .lede { max-width: 60ch; }
-  .diagram { max-width: 40rem; }
+  .diagram, .dt-box { max-width: 40rem; }
   .photo.hero { max-width: 52rem; }
   .page .wrap .notes .callout { max-width: none; }
 }

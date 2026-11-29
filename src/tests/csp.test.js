@@ -1,6 +1,7 @@
 /**
  * Content Security Policy check. Builds the site fresh, serves it with the response headers from
- * public/_headers (the same rules Cloudflare Pages applies, including the production CSP), and
+ * public/_headers and public/_redirects (createSiteServer in site-lib.js, the rules Cloudflare Pages
+ * applies, including the production CSP), and
  * loads every built page in the Chrome installed on this computer. Fails on any CSP violation,
  * on a page served without the CSP header, or on a script error.
  *
@@ -13,9 +14,8 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const http = require("http");
 const { spawn } = require("child_process");
-const { REPO, buildSite, walk, urlOf, readRedirects, resolvePath } = require("./site-lib");
+const { buildSite, walk, urlOf, readHeaders, createSiteServer } = require("./site-lib");
 
 let pass = 0, fail = 0;
 const check = (c, m) => { c ? pass++ : fail++; if (!c) console.log("✗ " + m); };
@@ -34,27 +34,6 @@ function findChrome() {
   return candidates.find((p) => p && fs.existsSync(p));
 }
 
-// public/_headers: a path pattern line, then indented "Name: value" lines. * matches anything.
-function readHeaders() {
-  const rules = [];
-  let cur = null;
-  for (const line of fs.readFileSync(path.join(REPO, "public/_headers"), "utf8").split(/\r?\n/)) {
-    if (!line.trim() || line.trim().startsWith("#")) continue;
-    if (!/^\s/.test(line)) {
-      const re = new RegExp("^" + line.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/:[A-Za-z]\w*/g, "[^/]+") + "$");
-      rules.push((cur = { re, headers: {} }));
-    } else if (cur) {
-      const i = line.indexOf(":");
-      cur.headers[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-    }
-  }
-  return rules;
-}
-
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript",
-  ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
-  ".ico": "image/x-icon", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".txt": "text/plain", ".xml": "application/xml" };
-
 (async () => {
   const chromePath = findChrome();
   check(!!chromePath, "Chrome not found. Install Google Chrome or set CHROME_PATH to its executable.");
@@ -64,21 +43,11 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
   const rules = readHeaders();
   const csp = Object.assign({}, ...rules.map((r) => r.headers))["Content-Security-Policy"];
   check(!!csp, "public/_headers sets a Content-Security-Policy");
-  const redirects = readRedirects();
   const site = buildSite();
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "be-chrome-"));
   let chrome, server;
   try {
-    server = http.createServer((req, res) => {
-      const url = req.url.split("?")[0];
-      const hit = resolvePath(site.dir, url, redirects);
-      const headers = {};
-      for (const r of rules) if (r.re.test(url)) Object.assign(headers, r.headers);
-      if (!hit.ok) { res.writeHead(404, headers); return res.end(); }
-      headers["Content-Type"] = TYPES[path.extname(hit.file)] || "application/octet-stream";
-      res.writeHead(200, headers);
-      fs.createReadStream(hit.file).pipe(res);
-    }).listen(0, "127.0.0.1");
+    server = createSiteServer(site.dir).listen(0, "127.0.0.1");
     await new Promise((r) => server.on("listening", r));
     const base = `http://127.0.0.1:${server.address().port}`;
 

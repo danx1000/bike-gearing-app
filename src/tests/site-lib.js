@@ -1,5 +1,6 @@
 /**
- * Shared helpers for the built-site checks (links.test.js, routes.test.js).
+ * Shared helpers for the built-site checks (links.test.js, routes.test.js, csp.test.js)
+ * and the local preview server (preview-server.js).
  * buildSite() runs Eleventy into a fresh temporary folder, so a check never
  * passes on a stale _site/ and never collides with a running dev server.
  * Plain Node only: no dependencies (SEC-007).
@@ -94,4 +95,62 @@ function urlOf(siteDir, file) {
   return "/" + path.relative(siteDir, file).split(path.sep).join("/");
 }
 
-module.exports = { REPO, ORIGIN, buildSite, walk, readRedirects, resolvePath, idsIn, urlOf };
+// public/_headers: a path pattern line, then indented "Name: value" lines. * and :placeholders match.
+function readHeaders() {
+  const rules = [];
+  let cur = null;
+  for (const line of fs.readFileSync(path.join(REPO, "public/_headers"), "utf8").split(/\r?\n/)) {
+    if (!line.trim() || line.trim().startsWith("#")) continue;
+    if (!/^\s/.test(line)) {
+      const re = new RegExp("^" + line.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/:[A-Za-z]\w*/g, "[^/]+") + "$");
+      rules.push((cur = { re, headers: {} }));
+    } else if (cur) {
+      const i = line.indexOf(":");
+      cur.headers[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    }
+  }
+  return rules;
+}
+
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript",
+  ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
+  ".ico": "image/x-icon", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".txt": "text/plain", ".xml": "application/xml" };
+
+/**
+ * A local stand-in for Cloudflare Pages (csp.test.js, preview-server.js): serves a built site with
+ * the public/_headers rules on every response and the public/_redirects rules (3xx answered as
+ * redirects, 200 as rewrites), adds a trailing slash by redirect, and answers 404 with 404.html.
+ * It follows the two files, not every Cloudflare detail.
+ */
+function createSiteServer(siteDir) {
+  const http = require("http");
+  const headerRules = readHeaders(), redirects = readRedirects();
+  return http.createServer((req, res) => {
+    const url = req.url.split("?")[0], query = req.url.slice(url.length);
+    const headers = {};
+    for (const r of headerRules) if (r.re.test(url)) Object.assign(headers, r.headers);
+    const send = (status, file) => {
+      headers["Content-Type"] = TYPES[path.extname(file)] || "application/octet-stream";
+      res.writeHead(status, headers);
+      fs.createReadStream(file).pipe(res);
+    };
+    const redirect = (status, to) => { res.writeHead(status, { ...headers, Location: to + query }); res.end(); };
+    for (const r of redirects) {
+      const m = url.match(r.re);
+      if (!m) continue;
+      const to = r.to.replace(/:splat/g, m[1] || "");
+      if (r.status !== 200) return redirect(r.status, to);
+      const file = fileFor(siteDir, to);
+      if (file) return send(200, file);
+    }
+    const file = fileFor(siteDir, url);
+    if (file) return send(200, file);
+    if (!url.endsWith("/") && fileFor(siteDir, url + "/")) return redirect(308, url + "/");
+    const notFound = path.join(siteDir, "404.html");
+    if (fs.existsSync(notFound)) return send(404, notFound);
+    res.writeHead(404, headers);
+    res.end();
+  });
+}
+
+module.exports = { REPO, ORIGIN, buildSite, walk, readRedirects, resolvePath, idsIn, urlOf, readHeaders, createSiteServer };

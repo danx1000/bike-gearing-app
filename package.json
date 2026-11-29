@@ -9,7 +9,8 @@
     "build": "eleventy",
     "links:site": "node src/tests/links.test.js _site",
     "check": "npm test && npm run test:site && npm run build && npm run links:site",
-    "start": "eleventy --serve"
+    "start": "eleventy --serve",
+    "preview:cf": "npm run build && node src/tests/preview-server.js"
   },
   "keywords": [
     "bike",

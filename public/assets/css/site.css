@@ -112,6 +112,7 @@ small, .muted { color: var(--muted); }
 .page { padding-block: clamp(2rem, 6vw, 4rem) 4rem; }
 .page > .wrap > header, .page .page-main > header { margin-bottom: 2.5rem; }
 .grid { display: grid; gap: var(--gap); }
+.with-aside > * { min-width: 0; } /* a wide table scrolls in its box instead of widening the page */
 @media (min-width: 52rem) {
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
   .grid-2 { grid-template-columns: repeat(2, 1fr); }

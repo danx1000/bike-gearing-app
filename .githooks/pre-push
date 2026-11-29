@@ -3,7 +3,7 @@
 # Active when this clone has: git config core.hooksPath .githooks
 # Emergency bypass, from a terminal: git push --no-verify
 
-echo "Running npm run check before push (about 3 minutes)..."
+echo "Running npm run check before push (about 4 minutes)..."
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 

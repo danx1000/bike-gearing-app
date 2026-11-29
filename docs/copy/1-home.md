@@ -40,7 +40,7 @@ Guides and a gearing calculator for new and returning riders. Free to use, with 
 | Upgrade | Changes that are worth it, sorted by what you want to improve. | /upgrade/ |
 | Ride Prep | Routes, tire pressure, and a checklist for the door. | /ride-prep/ |
 | Safety | Habits to stay safe. | /safety/ |
-| Resources | A glossary, common questions, and links worth keeping. | /resources/ |
+| Resources | A glossary, bike registration, and links worth keeping. | /resources/ |
 
 ### How we see it
 

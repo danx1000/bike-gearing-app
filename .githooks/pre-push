@@ -12,13 +12,21 @@ if [ -n "$(git status --porcelain)" ]; then
   echo "Warning: you have uncommitted changes. The check runs on your working folder, not only on the commits being pushed."
 fi
 
-if ! command -v npm >/dev/null 2>&1; then
-  echo "Push blocked: npm was not found, so npm run check could not run. Install Node.js 22 or later, or in an emergency push from a terminal with git push --no-verify."
+# Which npm to run. On Windows, Node's "npm" is a bash script, and GitHub Desktop's built-in Git
+# has sh but no bash, so "npm" fails there with "/usr/bin/env: 'bash': No such file or directory".
+# npm.cmd needs no bash, so use it when it runs. Keep this: plain "npm" works in Git Bash but not
+# in GitHub Desktop. Elsewhere (macOS, Linux) plain npm is used.
+if npm.cmd --version >/dev/null 2>&1; then
+  NPM=npm.cmd
+elif npm --version >/dev/null 2>&1; then
+  NPM=npm
+else
+  echo "Push blocked: npm could not run, so npm run check could not run. Install Node.js 22 or later, or in an emergency push from a terminal with git push --no-verify."
   exit 1
 fi
 
 # Git passes the refs being pushed on stdin; npm doesn't need them.
-npm run check </dev/null
+"$NPM" run check </dev/null
 status=$?
 if [ "$status" -ne 0 ]; then
   echo ""

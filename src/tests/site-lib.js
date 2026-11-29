@@ -13,6 +13,8 @@ const REPO = path.join(__dirname, "../..");
 const ORIGIN = "https://site.test";
 
 function buildSite() {
+  // Windows: from a wrongly cased path (C:\github for C:\GitHub), Eleventy finds no templates and builds 0 pages.
+  const real = fs.realpathSync.native(REPO); if (REPO.replace(/^[a-z]:/, (d) => d.toUpperCase()) !== real) throw new Error(`Run from ${real}: the folder name's letter case matters for Eleventy (now running from ${REPO}).`);
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "be-site-"));
   const cli = path.join(REPO, "node_modules/@11ty/eleventy/cmd.cjs");
   const r = spawnSync(process.execPath, [cli, `--output=${out}`, "--quiet"], { cwd: REPO, encoding: "utf8" });

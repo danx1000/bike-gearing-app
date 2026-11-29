@@ -979,7 +979,7 @@ function renderMain(){
  $('setupDetails').textContent=describe(p);$('explainText').textContent=teaching;
  const notices=[];if(c.v>0&&c.wheel<=0)notices.push('Gravity can sustain or increase this speed. No pedal power is needed; coasting or braking may be required.');
  $('advisory').replaceChildren(...notices.map(t=>el('p',t)));if(crossChain(p,a.fi,a.ri))$('advisory').append(crossChainNote());
- [['front',p.front,a.fi],['rear',p.rear,a.ri]].forEach(([part,teeth,index])=>teeth.forEach((t,i)=>{const b=$(`${part}-${i}`);b.setAttribute('aria-pressed',String(index===i));b.setAttribute('aria-label',`${part==='front'?'Front chainring':'Rear sprocket'} ${t} teeth${index===i?', selected':''}`);}));
+ [['front',p.front,a.fi],['rear',p.rear,a.ri]].forEach(([part,teeth,index])=>teeth.forEach((t,i)=>{const b=$(`${part}-${i}`);b.setAttribute('aria-pressed',String(index===i));b.setAttribute('aria-label',`${t}T ${part==='front'?'front chainring':'rear sprocket'}`);}));
  $('frontSmaller').hidden=$('frontLarger').hidden=p.front.length===1;
  $('frontSmaller').disabled=a.fi===0;$('frontLarger').disabled=a.fi===p.front.length-1;$('rearSmaller').disabled=a.ri===0;$('rearLarger').disabled=a.ri===p.rear.length-1;
  shiftLabel('frontSmaller','Easier gear','Smaller front chainring',a.fi>0?p.front[a.fi-1]:null);shiftLabel('frontLarger','Harder gear','Larger front chainring',a.fi<p.front.length-1?p.front[a.fi+1]:null);shiftLabel('rearLarger','Easier gear','Larger rear sprocket',a.ri<p.rear.length-1?p.rear[a.ri+1]:null);shiftLabel('rearSmaller','Harder gear','Smaller rear sprocket',a.ri>0?p.rear[a.ri-1]:null);
@@ -1390,7 +1390,7 @@ function climbRow(m,i,r){
  const tr=el('tr'),th=el('th',`${i===0?'Current Setup · ':''}${m.name}`);th.scope='row';
  th.append(el('small',`${tireLabel(m.p)} · Front ${[...m.p.front].reverse().join('/')} · Rear ${m.p.rear[0]}–${m.p.rear.at(-1)}`));
  const action=el('button',i===0?'Try this gear':'Compare with mine','small-action');action.type='button';
- action.setAttribute('aria-label',i===0?`Try ${gearId(m.p,m.rec.fi,m.rec.ri)} in Explore Gears`:`Compare ${m.name} with Current Setup`);
+ action.setAttribute('aria-label',i===0?`Try this gear: ${gearId(m.p,m.rec.fi,m.rec.ri)}, in Explore Gears`:`Compare with mine: ${m.name} with Current Setup`);
  action.addEventListener('click',()=>i===0?tryClimbGear(m,r):compareClimbSetup(m));
  const actTd=el('td');actTd.append(action);
  tr.append(th,el('td',gearId(m.p,m.rec.fi,m.rec.ri)),el('td',Math.round(m.rec.cadence)+' RPM'),el('td',String(m.rec.easier)),el('td',m.satisfied?'Meets target':'Lower cadence needed'),el('td',Math.round(m.cadence)+' RPM','secondary'),actTd);

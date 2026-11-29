@@ -206,6 +206,7 @@ small, .muted { color: var(--muted); }
 .button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--control); }
 .button[disabled] { opacity: .55; cursor: not-allowed; filter: none; }
 .button-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.5rem; }
+.button-row + p { margin-top: 1em; } /* normal paragraph spacing after a row of buttons (Gears "Next:") */
 
 /* ---------- Cards (used sparingly, for the three lead bike types) ---------- */
 .type-card { display: flex; flex-direction: column; border: 1px solid var(--divider); border-radius: var(--radius-m); overflow: hidden; background: var(--bg); box-shadow: var(--shadow); }

@@ -52,6 +52,9 @@
 ## Git
 - Work on the preview branch only. Never commit to or push main.
 - Do not push. Daniel reviews and pushes in GitHub Desktop.
+- A pre-push hook (.githooks/pre-push) runs npm run check and blocks the push if it
+  fails. It is active once a clone runs: git config core.hooksPath .githooks
+  Emergency bypass, from a terminal: git push --no-verify
 
 ## Specs
 - docs/ holds specifications. Not built, not served.

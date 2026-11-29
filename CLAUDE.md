@@ -4,7 +4,8 @@
 - Propose a plan and wait for Daniel's approval before editing files.
 - One task at a time. Report what changed and why.
 - When a task needs a decision not covered here or in the specs, stop and ask.
-- Run `npm test` and `npm run build` before declaring any task done.
+- Run `npm run check` before reporting a task done.
+- Stop any dev server you started before finishing.
 
 ## Structure
 - Eleventy 3.1.7 builds the site. Input folder: content/. Output: _site/ (not committed).

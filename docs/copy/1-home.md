@@ -46,13 +46,13 @@ Guides and a gearing calculator for new and returning riders. Free to use, with 
 
 Ride for the fun of it and for your fitness. A used bike is a fine place to start. Keep some of your budget for gear, and know that most of it can wait.
 
-BikesExplained is independent. No brand pays to appear here. About BikesExplained **[Link: /about/]**
+BikesExplained is independent. No brand pays to appear here. More about our independence **[Link: /independence/]**
 
 ## Notes for review
 
 - **The three entry points lead with the reader's question** instead of a product name. "Not sure what kind of bike you want" beats "Find your bike type" because it's the thing they'd actually say.
 - **"Five questions"** matches the Bike Finder. No time estimate, because nobody has measured one.
 - **The calculator button** points at /calculator/, which opens on Quick Answers. That suits the line above it.
-- **The independence line** is the short form of the launch wording in the monetization addendum (MON-01). Its link needs the About page, which isn't built. Hide the link until it is.
+- **The independence line** is the short form of the launch wording in the monetization addendum (MON-01). Its link goes to the Independence page.
 - **"How we see it" isn't in the spec,** which lists the promise, entry points, and cards only. Cut it if Home should stay strictly a hub.
 - **"without getting burned"** in the Choose a Bike card is the most casual line on the page. It's the kind of thing a riding buddy says. Tell me if it's too much.

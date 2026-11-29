@@ -49,7 +49,8 @@ try {
 
   // The print styles hide everything but the target only while the mark is set
   const css = fs.readFileSync(path.join(__dirname, "../../public/assets/css/site.css"), "utf8");
-  check(/:root\[data-print-only\] \.page \.wrap > :not\(\.print-target\) \{ display: none !important; \}/.test(css), "print CSS hides all but .print-target under data-print-only");
+  check(/:root\[data-print-only\] \.page :is\(\.wrap:not\(\.has-toc\), \.page-main\) > :not\(\.print-target\) \{ display: none !important; \}/.test(css),
+    "print CSS hides all but .print-target under data-print-only (in the main column on sidebar pages)");
 } finally {
   site.cleanup();
 }

@@ -39,7 +39,7 @@
     <button class="icon-button" id="theme-toggle" type="button">{{ ui.icon("theme") | safe }}<span class="label">Dark</span></button>
   </div>
 </header>
-<main id="main" class="page">
+<main id="main" class="page"{% if toc === false %} data-toc="off"{% endif %}>
 <div class="wrap">
 {%- if crumbs %}
 <nav class="breadcrumb" aria-label="Breadcrumb"><ol>

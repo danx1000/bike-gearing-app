@@ -79,9 +79,63 @@ export function placeQuoteBand(html) {
   return put(mainEnd);
 }
 
+/**
+ * "On this page" sidebar. On a page with 3 or more section headings (h2) in <main>, this:
+ * - gives each h2 without an id one made from its text (existing ids are kept);
+ * - wraps the page's content in <div class="page-main"> and adds
+ *   <nav class="toc" aria-label="On this page"> beside it, in a <div class="wrap has-toc">.
+ * site.css shows the nav as a sticky right-hand column at 1200px and wider, and hides it
+ * below that and in print. Headings that don't count: visually hidden ones and those inside
+ * aside, nav or template. A page opts out with toc: false in its front matter (Home).
+ */
+export function addPageToc(html) {
+  const open = html.match(/<main id="main" class="page"( data-toc="off")?>\s*<div class="wrap">/);
+  if (!open || open[1]) return html;
+  const start = open.index + open[0].length;
+  const end = html.lastIndexOf("</div>", html.indexOf("</main>", start));
+  let body = html.slice(start, end);
+
+  const SKIP = new Set(["aside", "nav", "template"]);
+  const VOID = new Set(["area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+  const stack = [], heads = [];
+  const re = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b([^>]*?)(\/?)>/g;
+  for (let m; (m = re.exec(body)); ) {
+    const [tag, close, name0, attrs, selfClose] = m, name = name0.toLowerCase();
+    if (close) { const i = stack.lastIndexOf(name); if (i >= 0) stack.length = i; continue; }
+    if (name === "h2" && !stack.some((n) => SKIP.has(n)) && !/class="[^"]*visually-hidden/.test(attrs)) {
+      const inner = body.slice(m.index + tag.length, body.indexOf("</h2>", m.index));
+      heads.push({ at: m.index, tag, attrs, text: inner.replace(/<small[\s\S]*?<\/small>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() });
+    }
+    if (!VOID.has(name) && !selfClose) stack.push(name);
+  }
+  if (heads.length < 3) return html;
+
+  const used = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const slug = (t) => t.toLowerCase().replace(/&[a-z]+;|&#\d+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "section";
+  for (const h of heads) {
+    const has = h.attrs.match(/\sid="([^"]+)"/);
+    if (has) { h.id = has[1]; continue; }
+    let id = slug(h.text), n = 2;
+    while (used.has(id)) id = slug(h.text) + "-" + n++;
+    used.add(id);
+    h.id = id;
+    h.newTag = h.tag.replace(/^<h2/i, `<h2 id="${id}"`);
+  }
+  for (const h of [...heads].reverse()) if (h.newTag) body = body.slice(0, h.at) + h.newTag + body.slice(h.at + h.tag.length);
+
+  const nav = `<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul>` +
+    heads.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`).join("") + `</ul></nav>`;
+  return html.slice(0, start).replace(/<div class="wrap">\s*$/, '<div class="wrap has-toc">\n') +
+    `<div class="page-main">${body}</div>\n${nav}\n` + html.slice(end);
+}
+
 export default function (eleventyConfig) {
   eleventyConfig.addTransform("placeQuoteBand", function (content) {
     return (this.page.outputPath || "").endsWith(".html") ? placeQuoteBand(content) : content;
+  });
+  // After the quote band is in place, so the band sits inside the main column.
+  eleventyConfig.addTransform("addPageToc", function (content) {
+    return (this.page.outputPath || "").endsWith(".html") ? addPageToc(content) : content;
   });
 
   // Copy everything in public/ to the site root unchanged.

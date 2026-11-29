@@ -65,8 +65,9 @@
   --step-2: 1.65rem;
   --step-3: 2.05rem;
   --step-4: clamp(2.2rem, 5vw, 3rem);
-  --measure: 68ch;
-  --wide: 76rem;
+  --measure: 46rem;           /* readable line length for text */
+  --wide: 72rem;              /* page container */
+  --toc: 14rem;               /* "On this page" column, 1200px and wider */
   --gap: clamp(1rem, 3vw, 2rem);
   --radius-s: 6px;
   --radius-m: 12px;
@@ -94,7 +95,7 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
 strong { font-weight: 700; }
 small, .muted { color: var(--muted); }
-.lede { font-size: var(--step-1); line-height: 1.5; color: var(--muted); max-width: 60ch; }
+.lede { font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
 
 .skip { position: absolute; left: -999px; top: .5rem; background: var(--bg); color: var(--ink); padding: .6rem 1rem; z-index: 50; border: 2px solid var(--focus); }
 .skip:focus { left: .5rem; }
@@ -102,9 +103,14 @@ small, .muted { color: var(--muted); }
 
 /* ---------- Layout ---------- */
 .wrap { width: min(100% - 2 * var(--gap), var(--wide)); margin-inline: auto; }
-.prose { max-width: var(--measure); }
+/* Text keeps a readable measure, left-aligned in the container. Tables, card grids, photos,
+   checklists and the quote card use the container's full width (or the main column when the
+   page has an "On this page" sidebar). Diagrams stop at the text measure. */
+.page .wrap :is(p, ul, ol, dl, h1, h2, h3, h4, blockquote, .callout, .entries, .jump-list) { max-width: var(--measure); }
+.page .wrap :is(.checklist, .grid > *, .type-card *, .table-scroll *, .quote-band *, .breadcrumb *, .toc *, .meta) { max-width: none; }
+.page .wrap .tier > h2 { max-width: none; }
 .page { padding-block: clamp(2rem, 6vw, 4rem) 4rem; }
-.page > .wrap > header { margin-bottom: 2.5rem; }
+.page > .wrap > header, .page .page-main > header { margin-bottom: 2.5rem; }
 .grid { display: grid; gap: var(--gap); }
 @media (min-width: 52rem) {
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
@@ -219,12 +225,11 @@ small, .muted { color: var(--muted); }
 .ph strong { display: block; color: var(--ink); }
 /* ---------- Photos: responsive WebP at 3:2, never cropped ---------- */
 .photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: var(--radius-m); margin: 1.5rem 0; background: var(--panel); }
-.photo.hero { max-width: 52rem; }
 .type-card .photo { border-radius: 0; margin: 0; }
 /* Inline SVG diagrams (content/_includes/diagrams/). Colors are theme tokens, so they follow the
    saved theme. Contrast on --panel, light / dark: ink 13.5 / 13.3, muted 5.8 / 7.1,
    control 3.3 / 3.8, brand orange 3.2 / 4.6. */
-.diagram { display: block; width: 100%; max-width: 40rem; height: auto; margin: 1.5rem 0; }
+.diagram { display: block; width: 100%; max-width: var(--measure); height: auto; margin: 1.5rem 0; }
 .diagram .d-card { fill: var(--panel); }         .diagram .d-card-line { stroke: var(--panel); }
 .diagram .d-ink { fill: var(--ink); }            .diagram .d-ink-line { stroke: var(--ink); }
 .diagram .d-muted { fill: var(--muted); }        .diagram .d-muted-line { stroke: var(--muted); }
@@ -264,7 +269,7 @@ figure { margin: 1.5rem 0; }
 figcaption { color: var(--muted); font-size: var(--step--1); margin-top: .5rem; }
 
 /* ---------- Callouts ---------- */
-.callout { border-left: 4px solid var(--navy); background: var(--callout-fill); padding: 1rem 1.25rem; border-radius: 0 var(--radius-s) var(--radius-s) 0; margin: 1.5rem 0; max-width: var(--measure); }
+.callout { border-left: 4px solid var(--navy); background: var(--callout-fill); padding: 1rem 1.25rem; border-radius: 0 var(--radius-s) var(--radius-s) 0; margin: 1.5rem 0; }
 :root[data-theme="dark"] .callout { border-left-color: var(--muted); }
 .callout > :last-child { margin-bottom: 0; }
 .callout .title { display: flex; align-items: center; gap: .5rem; font-weight: 700; margin-bottom: .35rem; }
@@ -285,14 +290,30 @@ thead th { border-top: 0; background: var(--panel); font-weight: 700; white-spac
 tbody th { font-weight: 700; }
 
 /* ---------- Expandable entries (secondary bike types) ---------- */
-.entries { border-top: 1px solid var(--divider); max-width: var(--measure); }
+.entries { border-top: 1px solid var(--divider); }
 /* Jump list: "On this page" links at the top of a long page. */
-.jump-list { margin: 1.5rem 0 2rem; padding: 1rem 1.25rem; border: 1px solid var(--divider); border-radius: var(--radius-s); max-width: var(--measure); }
+.jump-list { margin: 1.5rem 0 2rem; padding: 1rem 1.25rem; border: 1px solid var(--divider); border-radius: var(--radius-s); }
 .jump-list .title { font-weight: 700; margin: 0 0 .4rem; }
 .jump-list ul { margin: 0; padding-left: 1.25rem; }
 .jump-list li { margin: .3rem 0; }
 .jump-list a { display: inline-block; padding: .15rem 0; min-height: 24px; }
 @media print { .jump-list { display: none; } }
+
+/* "On this page" sidebar (addPageToc in eleventy.config.mjs): pages with 3 or more h2 sections.
+   A sticky column right of the text at 1200px and wider; hidden below that and in print.
+   The page's own jump list (Safety) steps aside while the sidebar shows. */
+.toc { display: none; }
+@media (min-width: 1200px) {
+  .has-toc { display: grid; grid-template-columns: minmax(0, 1fr) var(--toc); gap: 3rem; align-items: start; }
+  .has-toc .jump-list { display: none; }
+  .toc { display: block; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto;
+    padding: .25rem 0 .25rem 1rem; border-left: 1px solid var(--divider); font-size: var(--step--1); }
+  .toc-title { margin: 0 0 .5rem; font-weight: 700; color: var(--ink); }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc li + li { margin-top: .15rem; }
+  .toc a { display: block; padding: .3rem 0; min-height: 24px; color: var(--muted); text-decoration: none; line-height: 1.35; }
+  .toc a:hover { color: var(--ink); text-decoration: underline; }
+}
 
 details.entry { border-bottom: 1px solid var(--divider); }
 details.entry > summary {
@@ -309,7 +330,7 @@ details.entry .tag { font: 600 .85rem var(--font-body); color: var(--muted); mar
 .tier { margin-top: 2.5rem; }
 .tier h2 { margin-top: 0; display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
 .tier h2 small { font: 600 var(--step--1) var(--font-body); }
-.checklist { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--divider); max-width: 52rem; }
+.checklist { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--divider); }
 .checklist li { margin: 0; border-bottom: 1px solid var(--divider); }
 .checklist label { display: grid; grid-template-columns: 1.6rem 1fr; gap: .25rem .75rem; padding: .85rem 0; cursor: pointer; }
 .checklist input { width: 1.25rem; height: 1.25rem; margin: .2rem 0 0; accent-color: var(--navy); }
@@ -371,7 +392,7 @@ details.entry .tag { font: 600 .85rem var(--font-body); color: var(--muted); mar
 .result ul { margin-bottom: .5rem; }
 .result .why-title { font-weight: 700; margin: 1rem 0 .25rem; }
 .notes { margin-top: 2rem; }
-.notes .callout { max-width: none; }
+.page .wrap .notes .callout { max-width: none; }
 
 /* ---------- Print: checklists print clean ---------- */
 @media print {
@@ -383,13 +404,22 @@ details.entry .tag { font: 600 .85rem var(--font-body); color: var(--muted); mar
   .checklist .why { display: none; }
   .tier { break-inside: avoid; margin-top: 1rem; }
   a { color: inherit; text-decoration: none; }
-  .breadcrumb, button:not(.term), .button { display: none !important; }
+  .breadcrumb, button:not(.term), .button, .toc { display: none !important; }
+  .has-toc { display: block; }
+  /* Print keeps the earlier widths, so printed pages don't change with the screen layout. */
+  .page .wrap :is(p, ul, ol, dl, h1, h2, h3, h4, blockquote, .callout, .entries, .jump-list) { max-width: none; }
+  .page .wrap :is(.prose, .callout, .entries, .jump-list) { max-width: 68ch; }
+  .page .wrap .checklist { max-width: 52rem; }
+  .page .wrap .lede { max-width: 60ch; }
+  .diagram { max-width: 40rem; }
+  .photo.hero { max-width: 52rem; }
+  .page .wrap .notes .callout { max-width: none; }
 }
 
 /* A print button with data-print="<id>" prints only that .print-target (site.js).
    Ride Prep's pre-ride checklist: one US Letter page. Nothing smaller than 10pt. */
 @media print {
-  :root[data-print-only] .page .wrap > :not(.print-target) { display: none !important; }
+  :root[data-print-only] .page :is(.wrap:not(.has-toc), .page-main) > :not(.print-target) { display: none !important; }
   :root[data-print-only] .print-target { max-width: none; margin: 0; }
   :root[data-print-only] .print-target h2 { font-size: 16pt; margin: 0 0 .12in; }
   :root[data-print-only] .print-target .table-scroll { overflow: visible; margin: 0 0 .12in; }
@@ -402,17 +432,17 @@ details.entry .tag { font: 600 .85rem var(--font-body); color: var(--muted); mar
 /* Accessories checklist: one US Letter page, two columns. Nothing smaller than 10pt. */
 @page { size: letter; margin: .5in; }
 @media print {
-  .page .wrap:has(> .tier) { columns: 2; column-gap: .35in; padding: 0; max-width: none; font-size: 10pt; line-height: 1.25; }
-  .page .wrap:has(> .tier) > header { column-span: all; margin-bottom: .1in; }
-  .page .wrap:has(> .tier) h1 { font-size: 16pt; margin: 0 0 .04in; }
-  .page .wrap:has(> .tier) .lede, .page .wrap:has(> .tier) .meta { font-size: 10pt; margin: 0 0 .03in; max-width: none; }
-  .page .wrap:has(> .tier) .tier { margin: 0 0 .1in; break-inside: auto; }
-  .page .wrap:has(> .tier) .tier h2 { font-size: 12pt; margin: 0 0 .03in; break-after: avoid; }
-  .page .wrap:has(> .tier) .tier h2 small { font-size: 10pt; }
-  .page .wrap:has(> .tier) .checklist li { break-inside: avoid; }
-  .page .wrap:has(> .tier) .checklist label { grid-template-columns: 12pt 1fr; gap: 0 5pt; padding: 2.5pt 0; }
-  .page .wrap:has(> .tier) .checklist input { width: 10pt; height: 10pt; margin: 1pt 0 0; }
-  .page .wrap:has(> .tier) .checklist .who { font-size: 10pt; }
+  .page :is(.wrap, .page-main):has(> .tier) { columns: 2; column-gap: .35in; padding: 0; max-width: none; font-size: 10pt; line-height: 1.25; }
+  .page :is(.wrap, .page-main):has(> .tier) > header { column-span: all; margin-bottom: .1in; }
+  .page :is(.wrap, .page-main):has(> .tier) h1 { font-size: 16pt; margin: 0 0 .04in; }
+  .page :is(.wrap, .page-main):has(> .tier) .lede, .page :is(.wrap, .page-main):has(> .tier) .meta { font-size: 10pt; margin: 0 0 .03in; max-width: none; }
+  .page :is(.wrap, .page-main):has(> .tier) .tier { margin: 0 0 .1in; break-inside: auto; }
+  .page :is(.wrap, .page-main):has(> .tier) .tier h2 { font-size: 12pt; margin: 0 0 .03in; break-after: avoid; }
+  .page :is(.wrap, .page-main):has(> .tier) .tier h2 small { font-size: 10pt; }
+  .page :is(.wrap, .page-main):has(> .tier) .checklist li { break-inside: avoid; }
+  .page :is(.wrap, .page-main):has(> .tier) .checklist label { grid-template-columns: 12pt 1fr; gap: 0 5pt; padding: 2.5pt 0; }
+  .page :is(.wrap, .page-main):has(> .tier) .checklist input { width: 10pt; height: 10pt; margin: 1pt 0 0; }
+  .page :is(.wrap, .page-main):has(> .tier) .checklist .who { font-size: 10pt; }
 }
 
 @media (prefers-reduced-motion: reduce) {

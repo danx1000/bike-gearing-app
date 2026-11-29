@@ -26,6 +26,14 @@
 - Dark theme is the calculator's default only. Content pages follow the device setting.
 - Calculator header controls, in order: Home, Gears, Units, Theme, Reset.
 - Site copy: no em dashes, plain language for beginners.
+- Layout: page container 72rem. Text (paragraphs, lists, headings) keeps a 46rem
+  measure, left-aligned. Tables, card grids, photos, checklists and the quote card use
+  the full container; diagrams stop at 46rem. Phones are unchanged.
+- "On this page" sidebar: built at build time (addPageToc) on pages with 3 or more h2s,
+  shown at 1200px and wider, hidden in print. On those pages wide pieces fill the main
+  column. Home opts out with toc: false.
+- Print output must not change with screen layout: print rules keep the earlier widths,
+  and both checklists print on one Letter page.
 
 ## Content pages
 - Paths: lowercase, hyphenated, trailing slash (ARCH-S01).

@@ -5,3 +5,8 @@ Thumbs.db
 .vscode/
 *.log
 .wrangler/
+_site/
+desktop.ini
+
+# Source photos: only the WebP versions are published
+public/assets/img/photos/*.png

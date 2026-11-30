@@ -1,0 +1,18 @@
+---
+layout: "layouts/base.njk"
+title: "Bike Finder"
+description: "Answer five quick questions to find which types of bike fit your riding, with the reasons why."
+section: "/choose/"
+crumbs: [{"url": "/", "label": "Home"}, {"url": "/choose/", "label": "Choose a Bike"}, {"label": "Bike Finder"}]
+# Quote band only on results, not question screens (QUOTE-04); quiz.js shows it.
+quoteHidden: true
+extraJs: ["/assets/js/quiz-engine.js", "/assets/js/quiz.js"]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Find your type of bike</h1>
+  <p class="lede">Five quick questions. You’ll get one or two bike types and the reasons behind them. Nothing you enter is saved or sent anywhere.</p>
+</header>
+<div id="quiz-app" class="quiz" aria-live="off">
+  <noscript><p>The Bike Finder needs JavaScript. You can still <a href="/bikes/">compare all bike types</a>.</p></noscript>
+</div>

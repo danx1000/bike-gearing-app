@@ -1,0 +1,54 @@
+---
+layout: "layouts/base.njk"
+title: "Design system"
+description: "BikesExplained design system reference."
+noindex: True
+quoteBandOff: true
+extraCss: ["/assets/css/design.css"]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Design system</h1>
+  <p class="lede">Tokens and components for the BikesExplained content site. Switch the theme in the header to check both.</p>
+</header>
+<h2>Color tokens</h2>
+<div class="swatches">
+  <div class="swatch"><div class="chip sw-bg"></div><p><strong>bg</strong> page</p></div>
+  <div class="swatch"><div class="chip sw-panel"></div><p><strong>panel</strong> surfaces</p></div>
+  <div class="swatch"><div class="chip sw-ink"></div><p><strong>ink</strong> body text</p></div>
+  <div class="swatch"><div class="chip sw-muted"></div><p><strong>muted</strong> secondary text</p></div>
+  <div class="swatch"><div class="chip sw-accent"></div><p><strong>accent-text</strong> orange text</p></div>
+  <div class="swatch"><div class="chip sw-orange"></div><p><strong>brand-orange</strong> graphics, large text</p></div>
+  <div class="swatch"><div class="chip sw-navy"></div><p><strong>navy</strong> brand, primary button (light)</p></div>
+  <div class="swatch"><div class="chip sw-link"></div><p><strong>link</strong></p></div>
+  <div class="swatch"><div class="chip sw-control"></div><p><strong>control</strong> boundaries</p></div>
+  <div class="swatch"><div class="chip sw-divider"></div><p><strong>divider</strong> decorative</p></div>
+  <div class="swatch"><div class="chip sw-focus"></div><p><strong>focus</strong> keyboard ring</p></div>
+</div>
+<h2>Type</h2>
+<div class="type-sample prose">
+  <h1>Heading 1, Nunito ExtraBold</h1>
+  <h2>Heading 2 says what the section concludes</h2>
+  <h3>Heading 3</h3>
+  <p class="lede">Lede paragraph: one or two sentences that summarize the page.</p>
+  <p>Body text uses the system font at 17 px with a line length near 68 characters. Terms such as <span class="term" data-term="cadence">cadence</span> and <span class="term" data-term="cross-chained">cross-chained</span> show a definition on hover, keyboard focus, or tap.</p>
+</div>
+<h2>Buttons</h2>
+<div class="button-row"><a class="button" href="#">Primary action</a><button class="button secondary" type="button">Secondary action</button><button class="button" type="button" disabled>Disabled</button></div>
+<h2>Callouts and labels</h2>
+<div class="callout note"><p class="title">Worth knowing</p><p>Notes highlight a practical tip tied to the reader’s situation.</p></div>
+<p>{{ ui.evidence("established") }} {{ ui.evidence("mixed") }} {{ ui.evidence("early") }} {{ ui.evidence("view") }}</p>
+<h2>Choices (selected state)</h2>
+<div class="demo"><div class="choices">
+  <label class="choice" for="d1"><input type="radio" name="demo" id="d1" checked><span>Selected: 3 px border, shaded fill, bold</span></label>
+  <label class="choice" for="d2"><input type="radio" name="demo" id="d2"><span>Unselected: 1 px control border</span></label>
+  <label class="choice" for="d3"><input type="checkbox" id="d3" disabled><span>Disabled</span></label>
+</div></div>
+<h2>Quiz progress</h2>
+<div class="demo demo-progress-25"><div class="road" aria-hidden="true"><div class="road-track"><div class="road-fill"></div></div><div class="road-label"><span>Start</span><span>Your result</span></div></div></div>
+<h2>Section rule</h2>
+<hr class="ribbon-rule">
+<h2>Image placeholder</h2>
+<div class="grid grid-2">{{ ui.photo("subject, orientation", "Draft caption and alt text go here") }}</div>
+<h2>Expandable entry</h2>
+<div class="entries"><details class="entry"><summary>Entry title<span class="tag">Optional tag</span></summary><div class="entry-body"><p>Entry body.</p></div></details></div>

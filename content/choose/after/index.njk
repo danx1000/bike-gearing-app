@@ -1,0 +1,31 @@
+---
+layout: "layouts/base.njk"
+title: "After you buy"
+description: "Got a new bike? Register it, check your insurance, book a checkup and get the basics. It takes about ten minutes."
+section: "/choose/"
+reviewed: 2026-11-18
+crumbs: [{"url": "/", "label": "Home"}, {"url": "/choose/", "label": "Choose a Bike"}, {"label": "After you buy"}]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>After you buy</h1>
+  <p class="lede">Congrats on the new bike. Before your first long ride, take ten minutes for these.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+<div class="prose">
+  <h2>1. Record and register the serial number</h2>
+  <p>Flip the bike over. The serial number is usually stamped under the bottom bracket, where the pedal cranks meet the frame. Take a photo of it, plus a few photos of the whole bike.</p>
+  <p>Then register it for free with <a href="https://bikeindex.org/">Bike Index</a> or <a href="https://project529.com/garage">529 Garage</a>. If the bike is stolen, police and buyers can look it up, and you'll have proof it's yours.</p>
+  <p>{{ ui.link("/resources/registration/", "More on registration") }}</p>
+
+  <h2>2. Check your insurance</h2>
+  <p>Some home and renter's policies cover bikes, some only up to a low limit, and some not away from home. A quick call or a look at your policy tells you which. If the bike is worth more than the limit, ask about adding it. Also check whether the policy will cover both accidents and theft.</p>
+
+  <h2>3. Book the first checkup</h2>
+  <p>New cables stretch a little over the first few weeks, so shifting can get sloppy. Many shops include a free adjustment after a month or so. Take them up on it.</p>
+
+  <h2>4. Get the basics</h2>
+  <p>A helmet, lights and a pump come first. The rest can wait. See the {{ ui.link("/accessories/", "Accessories checklist") }}.</p>
+
+  <p>Next: {{ ui.link("/safety/", "Safety tips") }} · {{ ui.link("/choose/", "Back to Choose a Bike") }}</p>
+</div>

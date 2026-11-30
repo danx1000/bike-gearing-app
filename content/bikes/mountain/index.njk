@@ -1,0 +1,67 @@
+---
+layout: "layouts/base.njk"
+title: "Mountain bikes: hardtail or full suspension, and who they suit"
+description: "Mountain bikes are built for trails. What they're good at, what they give up, and how a hardtail compares with a full-suspension bike."
+section: "/bikes/"
+reviewed: 2026-11-17
+crumbs: [{"url": "/", "label": "Home"}, {"url": "/bikes/", "label": "Types of Bikes"}, {"label": "Mountain bikes"}]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Mountain bikes</h1>
+  <p class="lede">A mountain bike is built for dirt, rocks, roots, and steep ground. It has suspension to soak up what the trail throws at you, wide tires with knobby tread for grip, and a wide flat handlebar for control. The gears go very low for steep climbs, and the brakes are strong enough for steep descents.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+{{ ui.img("hardtail", photos.hardtail, "(min-width: 56rem) 52rem, 100vw", true) }}
+<div class="grid with-aside">
+  <div class="prose">
+    <h2>What it's good at</h2>
+    <ul>
+      <li><strong>Control on rough ground.</strong> Suspension and wide tires keep your wheels on the trail instead of skipping off it.</li>
+      <li><strong>Steep climbs.</strong> Low gears get you up steep, loose slopes that stop other bikes.</li>
+      <li><strong>A confident position.</strong> You sit more upright than on a road bike, with a wide grip.</li>
+      <li><strong>Taking a beating.</strong> Frames, wheels, and tires are built for hits.</li>
+    </ul>
+    <h2>What you give up</h2>
+    <ul>
+      <li><strong>Speed on pavement.</strong> Knobby tires and suspension eat your effort on smooth roads.</li>
+      <li><strong>Weight.</strong> It'll be heavier than a road or gravel bike.</li>
+      <li><strong>Upkeep.</strong> Suspension needs servicing, and trail riding wears parts faster.</li>
+      <li><strong>More bike than many people need.</strong> If your trails are gravel roads and smooth paths, a gravel bike or a hybrid will serve you better. {{ ui.link("/bikes/#compare", "Compare bike types") }}.</li>
+    </ul>
+    <section id="full-suspension" aria-labelledby="hardtail">
+    <h2 id="hardtail">Hardtail or full suspension?</h2>
+    <p>A hardtail has suspension at the front only. A full-suspension bike has it front and rear.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Hardtail and full suspension compared">
+    <table>
+      <thead><tr><td></td><th scope="col">Hardtail</th><th scope="col">Full suspension</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Suspension</th><td>Front only</td><td>Front and rear</td></tr>
+        <tr><th scope="row">Cost</th><td>Lower</td><td>Higher</td></tr>
+        <tr><th scope="row">Upkeep</th><td>Less</td><td>More</td></tr>
+        <tr><th scope="row">Weight</th><td>Lighter</td><td>Heavier</td></tr>
+        <tr><th scope="row">At its best on</th><td>Smoother trails, mixed riding, learning</td><td>Rough, technical trails and long descents</td></tr>
+        <tr><th scope="row">What you give up</th><td>Comfort and grip over rough ground</td><td>Simplicity and money</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>On a tight budget, a hardtail usually gets you more bike for the money.</p>
+    {{ ui.img("full-suspension", photos["full-suspension"], "(min-width: 52rem) 44rem, 100vw") }}
+    </section>
+    <h2>Who it suits</h2>
+    <p>Get a mountain bike if you'll be on real trails, with rocks, roots, or steep sections, most of the time. Get something else if most of your miles will be on pavement.</p>
+    <p>Not sure? The Bike Finder asks five questions and suggests one or two types. {{ ui.link("/choose/quiz/", "Take the Bike Finder") }}.</p>
+  </div>
+  <aside aria-labelledby="related-title">
+    <h2 id="related-title" class="visually-hidden">Related</h2>
+    <div class="callout note">
+      <p class="title">Related</p>
+      <ul>
+        <li>{{ ui.link("/choose/fit/", "Sizing and Fit") }}</li>
+        <li>{{ ui.link("/bikes/#compare", "Compare all bike types") }}</li>
+        <li>{{ ui.presetLink("mountain-explore", "Explore a mountain bike's gears") }}</li>
+        <li>{{ ui.link("/choose/used/", "Buying Used") }}</li>
+      </ul>
+    </div>
+  </aside>
+</div>

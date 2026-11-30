@@ -1,0 +1,41 @@
+---
+layout: "layouts/base.njk"
+title: "Terms of use"
+description: "The ground rules for using BikesExplained, in plain English."
+# Footer page: no breadcrumb; "Last updated" (build date) instead of "Last reviewed"; no quote band (QUOTE-04).
+quoteBandOff: true
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Terms of use</h1>
+</header>
+<div class="prose">
+  <h2>Using this site</h2>
+  <p>BikesExplained is free to use. By using it, you agree to these terms. If you don't agree, please don't use the site.</p>
+
+  <h2>This is general information, not professional advice</h2>
+  <p>We explain bikes and gear in general terms. We can't see your bike, your body or your roads. For fit, safety checks and repairs, a good bike shop or professional fitter beats any website, including this one.</p>
+
+  <h2>The calculator gives estimates</h2>
+  <p>The gearing calculator uses standard physics and typical values for things like wind and tire drag. Real rides vary. Treat its answers as a good starting point, not a guarantee, and check that parts are compatible with your bike before you buy them.</p>
+
+  <h2>Ride at your own risk</h2>
+  <p>Cycling has real risks. You're responsible for your own riding, your bike's condition and following local laws. We're not liable for injuries, damage or losses from using this site or acting on what it says, to the extent the law allows.</p>
+
+  <h2>No guarantees</h2>
+  <p>We work hard to keep things accurate and current, but products, prices and rules change. The site is provided as is, without warranties of any kind.</p>
+
+  <h2>Links to other sites</h2>
+  <p>We link to other websites because they're useful. We don't control them and aren't responsible for what they say or sell.</p>
+
+  <h2>Our content</h2>
+  <p>The words, images and tools on this site belong to BikesExplained. Feel free to link to any page or share it. Please don't copy whole pages or images onto your own site.</p>
+
+  <h2>Changes</h2>
+  <p>We may update these terms. The date below shows the latest version.</p>
+
+  <h2>Questions</h2>
+  <p>Email <a href="mailto:hello@bikesexplained.com">hello@BikesExplained.com</a></p>
+
+  {{ ui.updated(build.date) }}
+</div>

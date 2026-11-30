@@ -1,0 +1,124 @@
+---
+layout: "layouts/base.njk"
+title: "Types of bikes"
+description: "Road, gravel, mountain, hybrid, city, and more: what each bike is for, compared side by side."
+section: "/bikes/"
+reviewed: 2026-11-17
+crumbs: [{"url": "/", "label": "Home"}, {"label": "Types of Bikes"}]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Types of bikes</h1>
+  <p class="lede">Most riders need one of three kinds of bike. Start with the riding you’ll actually do, not the bike you’ve seen in a race.</p>
+  {{ ui.meta(reviewed) }}
+  <div class="button-row"><a class="button" href="/choose/quiz/">Find your type with the Bike Finder</a></div>
+</header>
+
+<h2>The three most common choices</h2>
+<div class="grid grid-3">
+  <article class="type-card">
+    {{ ui.img("road", photos.road, "(min-width: 52rem) 25rem, 100vw") }}
+    <div class="body"><h3>Road bikes</h3><p>Built for speed on pavement, with <span class="term" data-term="drop-bar">drop handlebars</span> and narrower tires.</p><a class="more" href="/bikes/road/">About road bikes</a></div>
+  </article>
+  <article class="type-card">
+    {{ ui.img("gravel", photos.gravel, "(min-width: 52rem) 25rem, 100vw") }}
+    <div class="body"><h3>Gravel bikes</h3><p>Drop handlebars and wider tires for pavement, gravel, and dirt roads.</p><a class="more" href="/bikes/gravel/">About gravel bikes</a></div>
+  </article>
+  <article class="type-card">
+    {{ ui.img("hardtail", photos.hardtail, "(min-width: 52rem) 25rem, 100vw") }}
+    <div class="body"><h3>Mountain bikes</h3><p>Suspension and knobby tires for trails, as a <span class="term" data-term="hardtail">hardtail</span> or full-suspension bike.</p><a class="more" href="/bikes/mountain/">About mountain bikes</a></div>
+  </article>
+</div>
+
+<h2 id="compare">How they compare</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Bike types compared">
+<table>
+  <thead><tr><th scope="col">Type</th><th scope="col">Best surfaces</th><th scope="col">Riding position</th><th scope="col">Tires</th><th scope="col">Strengths</th><th scope="col">Trade-offs</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Road</th><td>Pavement</td><td>Low and forward</td><td>Narrow and smooth</td><td>Fast and efficient</td><td>Less comfortable on rough roads</td></tr>
+    <tr><th scope="row">Gravel</th><td>Pavement, gravel, dirt roads</td><td>Slightly forward</td><td>Medium to wide, light tread</td><td>Versatile; room for bags</td><td>A little slower than road on pavement</td></tr>
+    <tr><th scope="row">Hardtail mountain</th><td>Dirt trails</td><td>Slightly forward, upright for control</td><td>Wide and knobby</td><td>Simple, lighter, less to maintain</td><td>Rougher ride on technical trails</td></tr>
+    <tr><th scope="row">Full-suspension mountain</th><td>Rough, technical trails</td><td>Upright for control</td><td>Wide and knobby</td><td>Control and comfort off-road</td><td>Heavier, more cost and upkeep</td></tr>
+    <tr><th scope="row">Hybrid</th><td>Pavement and paths</td><td>Moderately upright</td><td>Medium width</td><td>Comfortable, easy to ride</td><td>Not built for speed or rough trails</td></tr>
+    <tr><th scope="row">City and commuter</th><td>Pavement</td><td>Fully upright</td><td>Medium width</td><td>Practical: fenders, rack, chain guard</td><td>Heavier; slower on long rides</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Other types</h2>
+<div class="entries">
+  <details class="entry" id="endurance"><summary>Endurance bikes</summary><div class="entry-body">
+    {{ ui.img("endurance", photos["endurance"], "(min-width: 36rem) 32rem, 100vw") }}
+    <p>An endurance bike is a road bike built for comfort. The front end is taller, so you sit more upright. There's room for wider tires, and the gearing is usually a little easier.</p>
+    <p>You give up a bit of speed and some of the sharp handling of a race-style road bike. Most riders never miss either.</p>
+    <p><strong>Good for:</strong> long days on pavement, rough roads, and anyone who wants a road bike but has no plans to race. If you're choosing between this and a standard road bike and you aren't sure, choose this one. {{ ui.link("/bikes/road/", "More on road bikes") }}.</p>
+  </div></details>
+  <details class="entry" id="cyclocross"><summary>Cyclocross bikes</summary><div class="entry-body">
+    {{ ui.img("cyclocross", photos["cyclocross"], "(min-width: 36rem) 32rem, 100vw") }}
+    <p>A cyclocross bike is built for cyclocross racing: short, muddy laps where riders hop off and carry the bike over barriers. It looks a lot like a gravel bike, and the two get confused all the time.</p>
+    <p>The difference is what each is built to do. A cyclocross bike is made for an hour of hard racing, so it handles quickly and skips the extras. A gravel bike is made for long days, so it's steadier, fits wider tires, has lower gears, and has mounts for bottles and bags.</p>
+    <p><strong>Good for:</strong> racing cyclocross. For everything else on dirt and gravel roads, a gravel bike is the more useful choice. {{ ui.link("/bikes/gravel/", "More on gravel bikes") }}.</p>
+  </div></details>
+  <details class="entry" id="hybrid"><summary>Hybrid bikes</summary><div class="entry-body">
+    {{ ui.img("hybrid", photos["hybrid"], "(min-width: 36rem) 32rem, 100vw") }}
+    <p>A hybrid sits between a road bike and a mountain bike. It has a flat handlebar, a fairly upright position, and medium-width tires that are happy on pavement and packed paths.</p>
+    <p>It isn't the best at anything. It's slower than a road bike, it won't handle real trails, and the flat bar gives you one hand position. What you get in return is a bike that's comfortable and simple from the first ride.</p>
+    <p><strong>Good for:</strong> fitness rides, bike paths, short commutes, and anyone who wants one easygoing bike and doesn't want to think hard about it.</p>
+  </div></details>
+  <details class="entry" id="city"><summary>City and commuter bikes</summary><div class="entry-body">
+    {{ ui.img("city", photos["city"], "(min-width: 36rem) 32rem, 100vw") }}
+    <p>A city bike is built for getting places in ordinary clothes. You sit fully upright, with a clear view of traffic. Many come with fenders, a rack, a chain guard, and sometimes built-in lights. A step-through frame makes getting on and off easy.</p>
+    <p>All that practicality has weight. A city bike is slow up hills and tiring on long rides.</p>
+    <p><strong>Good for:</strong> errands, commuting, and short trips where arriving clean and dry matters more than arriving fast.</p>
+  </div></details>
+  <details class="entry" id="ebike"><summary>E-bikes</summary><div class="entry-body">
+    {{ ui.img("ebike", photos["ebike"], "(min-width: 36rem) 32rem, 100vw") }}
+    <p>An e-bike is a bike with a motor that helps you along. There are motorized versions of virtually every type of bike, including road, gravel, commuter, and even mountain bikes.</p>
+    <p>The motor helps in one of two ways. With pedal assist, it adds power only while you pedal. With a throttle, it can move the bike without any pedaling.</p>
+    <p><strong>What it's good at.</strong> Hills, headwinds, longer distances, heavy loads, and keeping up with faster friends. An e-bike can also replace car trips a regular bike wouldn't. You still pedal, so you still get exercise. It's just gentler.</p>
+    <p><strong>What you give up.</strong> An e-bike is heavy, which you'll notice the first time you carry it up stairs. It costs more than the same bike without a motor. The battery needs charging, and one day it'll need replacing. Finally, they're too heavy and bulky for many car bike racks, and usually need a sturdier, more expensive hitch-mounted rack or a trailer.</p>
+    <p><strong>The three classes.</strong> Most states sort e-bikes into three classes. The class is printed on a label on the bike, and it decides where you're allowed to ride.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="E-bike classes">
+    <table>
+      <thead><tr><th scope="col">Class</th><th scope="col">How the motor helps</th><th scope="col">Motor stops helping at</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Class 1</th><td>Only while you pedal</td><td>20 mph</td></tr>
+        <tr><th scope="row">Class 2</th><td>With a throttle, pedaling or not</td><td>20 mph</td></tr>
+        <tr><th scope="row">Class 3</th><td>Only while you pedal</td><td>28 mph</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul>
+      <li>Class 1 is welcome in the most places, including many bike paths and some trails.</li>
+      <li>Class 3 is often kept off bike paths, and many states set a minimum age and require a helmet.</li>
+      <li>Trails have their own rules. Check with whoever manages the land before you ride an e-bike on one.</li>
+      <li>To legally fall into any of the three classes, an e-bike must have fully operable pedals and a motor rated under 750 watts.</li>
+    </ul>
+    <p>Not every state uses the three classes, and e-bike laws are changing quickly. Check your state and your city before you buy. {{ ui.link("/safety/#rules", "Where to look") }}.</p>
+    <p><strong>Charge the battery safely.</strong> E-bike batteries can catch fire. It's rare, and it's serious when it happens. Three habits lower the risk:</p>
+    <ul>
+      <li>Use the charger that came with the bike. Don't use a "universal" one.</li>
+      <li>Don't charge it overnight or when nobody's home.</li>
+      <li>Buy a bike whose electrical system is certified to UL 2849, the safety standard for e-bikes. It should say so on the bike or in the specs.</li>
+    </ul>
+  </div></details>
+  <details class="entry" id="specialty"><summary>Specialty bikes</summary><div class="entry-body">
+    {{ ui.img("tricycle", photos["tricycle"], "(min-width: 36rem) 32rem, 100vw") }}
+    <p>Some bikes solve one problem very well.</p>
+    <ul>
+      <li><strong>Three-wheelers.</strong> A trike stays upright on its own, so balance isn't a worry at a stop or at low speed. Some put you in a laid-back seat close to the ground. Riders with balance, joint, or mobility limitations often prefer them.</li>
+      <li><strong>Folding bikes.</strong> They fold small enough for a train, a car trunk, or a closet. The small wheels that make that possible also make for a slower and bumpier ride.</li>
+      <li><strong>Cargo bikes.</strong> Built to carry kids, groceries, or a week's worth of both. They're long and heavy, and many now come with a motor.</li>
+      <li><strong>Adaptive bikes.</strong> Handcycles and other designs make riding possible for people who can't use a standard bike. A local adaptive sports group is the best place to try one.</li>
+    </ul>
+    <p>Not sure any of these is for you? The Bike Finder asks about anything that makes riding harder and points you the right way. {{ ui.link("/choose/quiz/", "Take the Bike Finder") }}.</p>
+  </div></details>
+</div>
+
+<hr class="ribbon-rule">
+<h2>Next</h2>
+<ul>
+  <li><a href="/choose/quiz/">Take the Bike Finder</a> to narrow it to one or two types.</li>
+  <li><a href="/choose/fit/">Check your size</a> before you shop.</li>
+  <li><a href="/choose/used/">Buying used</a>: how to inspect, test-ride, and avoid stolen bikes.</li>
+</ul>

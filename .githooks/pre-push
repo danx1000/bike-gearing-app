@@ -1,0 +1,36 @@
+#!/bin/sh
+# Pre-push: runs npm run check and blocks the push if it fails.
+# Active when this clone has: git config core.hooksPath .githooks
+# Emergency bypass, from a terminal: git push --no-verify
+
+echo "Running npm run check before push (about 4 minutes)..."
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# The check runs on the working folder, so uncommitted changes can affect it.
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Warning: you have uncommitted changes. The check runs on your working folder, not only on the commits being pushed."
+fi
+
+# Which npm to run. On Windows, Node's "npm" is a bash script, and GitHub Desktop's built-in Git
+# has sh but no bash, so "npm" fails there with "/usr/bin/env: 'bash': No such file or directory".
+# npm.cmd needs no bash, so use it when it runs. Keep this: plain "npm" works in Git Bash but not
+# in GitHub Desktop. Elsewhere (macOS, Linux) plain npm is used.
+if npm.cmd --version >/dev/null 2>&1; then
+  NPM=npm.cmd
+elif npm --version >/dev/null 2>&1; then
+  NPM=npm
+else
+  echo "Push blocked: npm could not run, so npm run check could not run. Install Node.js 22 or later, or in an emergency push from a terminal with git push --no-verify."
+  exit 1
+fi
+
+# Git passes the refs being pushed on stdin; npm doesn't need them.
+"$NPM" run check </dev/null
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo ""
+  echo "Push blocked: npm run check failed. Fix it, or in an emergency push from a terminal with git push --no-verify."
+  exit "$status"
+fi
+echo "npm run check passed. Pushing."

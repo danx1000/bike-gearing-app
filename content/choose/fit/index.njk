@@ -1,0 +1,64 @@
+---
+layout: "layouts/base.njk"
+title: "Bike sizing and fit: how to pick a size that fits you"
+description: "Size labels vary by brand. The two numbers that actually compare, a quick saddle-height check, and the signs a bike doesn't fit."
+section: "/choose/"
+reviewed: 2026-11-17
+crumbs: [{"url": "/", "label": "Home"}, {"url": "/choose/", "label": "Choose a Bike"}, {"label": "Sizing and Fit"}]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Sizing and Fit</h1>
+  <p class="lede">A bike that fits is more comfortable and easier to control. Fit matters more than the brand, the frame material, or the price, and it's the thing people skip.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+<div class="prose">
+  <h2>Size labels are only a starting point</h2>
+  <p>Bikes are sold as Small, Medium, 54 cm, and so on. Those labels aren't standard. A Medium from one brand can fit like a Small from another, which is why you can't shop by label alone.</p>
+  <p>Two numbers let you compare any two bikes directly. Both are published for every size, in the bike's geometry chart.</p>
+  <ul>
+    <li><strong>Reach</strong> is how long the frame is: the horizontal distance from the center of the bottom bracket to the top of the head tube. More reach means more stretch forward.</li>
+    <li><strong>Stack</strong> is how tall the front of the frame is: the vertical distance between those same two points. More stack means you sit more upright.</li>
+  </ul>
+  {% include "diagrams/fit-reach-stack.svg" %}
+  <p><strong>How to use them.</strong> When a bike feels right on a test ride, write down its reach and stack. Then shop for those numbers, whatever size label they come under.</p>
+
+  <h2>A quick saddle-height check</h2>
+  <ol>
+    <li>Have someone hold the bike, or lean against a wall.</li>
+    <li>Sit on the saddle and put your heel on the pedal at its lowest point.</li>
+    <li>Your leg should be almost straight.</li>
+    <li>Now pedal with the ball of your foot on the pedal, the way you normally would. Your knee should keep a slight bend at the bottom of each stroke.</li>
+  </ol>
+  <p>If your hips rock side to side as you pedal, the saddle is probably too high.</p>
+  {% include "diagrams/fit-saddle-height.svg" %}
+  <p>This gets you close, not perfect. Most saddle-height advice you'll read is somebody's rule of thumb, and <a href="https://read.qxmd.com/read/21615188/effects-of-bicycle-saddle-height-on-knee-injury-risk-and-cycling-performance">the research</a> hasn't settled on one method either. The best-supported target is a knee bend of roughly 25 to 30 degrees at the bottom of the stroke. Move the saddle in small steps, a few millimeters at a time, and ride on it before you judge.</p>
+
+  <h2>Signs a bike doesn't fit</h2>
+  <ul>
+    <li>Numb or tingling hands</li>
+    <li>Knee pain</li>
+    <li>A sore neck or back</li>
+  </ul>
+  <p>Some soreness is normal when you start riding, or when you ride farther than usual. Discomfort that shows up on every ride usually means fit. Pain that follows you off the bike is worth a visit to a doctor or a physical therapist.</p>
+
+  <h2>When to pay for a bike fit</h2>
+  <p>A fitter adjusts your saddle, handlebar, and pedal positions to suit your body. It's worth the money when:</p>
+  <ul>
+    <li>Pain or numbness keeps coming back after you've tried the simple adjustments.</li>
+    <li>You're about to spend real money on a bike and want the size right.</li>
+    <li>You're planning long rides, where small problems compound.</li>
+    <li>You've got an old injury or limited flexibility.</li>
+    <li>You're switching to clipless pedals, which lock your foot in one position.</li>
+  </ul>
+
+  <h2>Try before you buy</h2>
+  <p>Go to a local shop and sit on a few bikes in your likely size. Ride them if you can. Note which sizes felt right, and their reach and stack. Those notes are useful whether you end up buying new or used.</p>
+
+  <h2>Related</h2>
+  <ul>
+    <li>{{ ui.link("/choose/quiz/", "Take the Bike Finder") }}</li>
+    <li>{{ ui.link("/choose/used/", "Buying Used") }}</li>
+    <li>{{ ui.link("/bikes/#compare", "Compare bike types") }}</li>
+  </ul>
+</div>

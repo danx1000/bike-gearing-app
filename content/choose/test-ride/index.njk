@@ -1,0 +1,46 @@
+---
+layout: "layouts/base.njk"
+title: "Test ride"
+description: "What to try on a test ride, what to notice, and the one question that tells you if it's the right bike."
+section: "/choose/"
+reviewed: 2026-11-18
+crumbs: [{"url": "/", "label": "Home"}, {"url": "/choose/", "label": "Choose a Bike"}, {"label": "Test ride"}]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Test ride</h1>
+  <p class="lede">Ten minutes on a bike tells you more than an hour of reading reviews. Ride at least two or three, back-to-back if you can. Differences jump out when they're fresh. Don't just ride around the parking lot. Go someplace where you can put in some effort.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+<div class="prose">
+  <h2>Before you roll</h2>
+  <ul>
+    <li>Have the shop set the saddle height for you. A bad saddle height makes any bike feel wrong.</li>
+    <li>Wear the shoes you'll actually ride in.</li>
+    <li>Bring your own pedals if you use clip-in shoes.</li>
+  </ul>
+
+  <h2>What to try</h2>
+  <ul>
+    <li><strong>Start and stop a few times.</strong> Can you get going easily and put a foot down without a struggle?</li>
+    <li><strong>Find a hill, even a small one.</strong> Shift into the easiest gear. Does it feel easy enough?</li>
+    <li><strong>Shift through all the gears.</strong> Shifts should be quick and quiet, with no skipping.</li>
+    <li><strong>Brake hard once,</strong> somewhere safe. The bike should stop straight and smoothly.</li>
+    <li><strong>Hit some rough pavement.</strong> Notice how much buzz comes through your hands and seat.</li>
+    <li><strong>Look over your shoulder.</strong> You should be able to check behind you without wobbling.</li>
+    <li><strong>Take a few turns</strong> at a normal speed. Does it feel steady or twitchy?</li>
+  </ul>
+
+  <h2>What to notice</h2>
+  <ul>
+    <li>Do your hands, neck or back complain after a few minutes?</li>
+    <li>Do you feel stretched out, or cramped?</li>
+    <li>Do you feel confident, or a bit nervous?</li>
+  </ul>
+
+  <h2>The question that settles it</h2>
+  <p>At the end of the ride, ask yourself: <strong>do I want to keep going?</strong> If the answer is yes, that's your bike, or close to it.</p>
+  <p>Testing a used bike? Ride it hard. Worn or badly adjusted gears often slip only when you push on the pedals. More in {{ ui.link("/choose/used/", "Buying used") }}.</p>
+
+  <p>Next: {{ ui.link("/choose/after/", "After you buy") }} · {{ ui.link("/choose/fit/", "Sizing and Fit") }}</p>
+</div>

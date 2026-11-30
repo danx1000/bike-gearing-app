@@ -1,0 +1,136 @@
+[
+  {
+    "title": "Before your first real ride",
+    "priority": "Priority 1",
+    "items": [
+      {
+        "name": "Helmet",
+        "who": "Everyone",
+        "why": "Look for a certification sticker, and replace it after any crash. <a href=\"/accessories/helmets/\">Choosing a helmet</a>"
+      },
+      {
+        "name": "Front and rear lights",
+        "who": "Everyone",
+        "why": "Rechargeable lights are easiest. Use them in daylight too: being visible makes riding safer."
+      },
+      {
+        "name": "Spare tube and patch kit, or tubeless plug kit",
+        "who": "Everyone",
+        "why": "What you need to fix a flat on the road."
+      },
+      {
+        "name": "Multitool and tire levers",
+        "who": "Everyone",
+        "why": "A small multitool covers most roadside adjustments."
+      },
+      {
+        "name": "CO2 inflator or mini pump",
+        "who": "Everyone",
+        "why": "Fast roadside inflation. Carry a backup."
+      },
+      {
+        "name": "Bottle cages and bottles",
+        "who": "Everyone",
+        "why": "Adjustable cages fit more bottle sizes."
+      },
+      {
+        "name": "Bike glasses",
+        "who": "Everyone",
+        "why": "Photochromic lenses adjust to light. Polarized lenses can hide wet patches and make screens hard to read."
+      },
+      {
+        "name": "Small first-aid kit",
+        "who": "Everyone",
+        "why": "Lets you clean up a scrape and ride home."
+      },
+      {
+        "name": "Floor pump with a gauge",
+        "who": "Everyone",
+        "why": "You’ll check tire pressure before every ride."
+      },
+      {
+        "name": "Good-quality lock",
+        "who": "If you commute or run errands",
+        "why": "Priority 3 for everyone else. <a href=\"/safety/#security\">Locking your bike</a>"
+      }
+    ]
+  },
+  {
+    "title": "Once you ride regularly",
+    "priority": "Priority 2",
+    "items": [
+      {
+        "name": "Bike bag",
+        "who": "Anyone carrying a kit",
+        "why": "Saddle, frame, or top-tube bags. Size it to what you carry."
+      },
+      {
+        "name": "Bike computer",
+        "who": "Riders who track or navigate long rides",
+        "why": "Longer battery life than a phone and keeps your phone protected. Phones do the same tracking."
+      },
+      {
+        "name": "Mini electric pump",
+        "who": "Especially gravel riders",
+        "why": "Carry a CO2 cartridge or hand pump as a backup."
+      }
+    ]
+  },
+  {
+    "title": "As you ride more",
+    "priority": "Priority 3",
+    "items": [
+      {
+        "name": "Bell",
+        "who": "Shared paths and trails",
+        "why": "<a href=\"/safety/#etiquette\">Trail etiquette</a>"
+      },
+      {
+        "name": "Phone or computer mount",
+        "who": "Phone or computer users",
+        "why": "Phones need a sturdy case and mount."
+      },
+      {
+        "name": "Rear radar",
+        "who": "Every bike type except mountain bikes",
+        "why": "Warns you of vehicles approaching from behind."
+      },
+      {
+        "name": "Bike stand",
+        "who": "Home maintenance",
+        "why": ""
+      },
+      {
+        "name": "Basic home tools",
+        "who": "Home maintenance",
+        "why": ""
+      }
+    ]
+  },
+  {
+    "title": "Depends on how you ride",
+    "priority": "Priority 4",
+    "items": [
+      {
+        "name": "Fenders",
+        "who": "Wet conditions",
+        "why": ""
+      },
+      {
+        "name": "Rack, panniers, or basket",
+        "who": "Commuting, shopping, hauling",
+        "why": ""
+      },
+      {
+        "name": "Kickstand",
+        "who": "Commuter, cargo, and errand bikes",
+        "why": ""
+      },
+      {
+        "name": "Power meter",
+        "who": "Riders doing structured training",
+        "why": "Measures your pedaling effort in watts. Most beginners don’t need one."
+      }
+    ]
+  }
+]

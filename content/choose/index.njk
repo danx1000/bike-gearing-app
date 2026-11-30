@@ -1,0 +1,37 @@
+---
+layout: "layouts/base.njk"
+title: "Choose a Bike"
+description: "Not sure which bike to get? Take a two-minute quiz, then learn what actually matters before you buy."
+section: "/choose/"
+reviewed: 2026-11-18
+cards:
+  - { title: "What to consider", line: "The handful of things that matter, and the ones that matter less than the ads say.", url: "/choose/consider/" }
+  - { title: "Sizing and Fit", line: "A bike that fits beats a fancier bike that doesn't.", url: "/choose/fit/" }
+  - { title: "Test ride", line: "What to try, what to notice, and the one question that settles it.", url: "/choose/test-ride/" }
+  - { title: "Buying used", line: "Great value if you know what to check. Here's how.", url: "/choose/used/" }
+  - { title: "After you buy", line: "A few quick jobs that protect your new bike, and could get it back if it's stolen.", url: "/choose/after/" }
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Choose a Bike</h1>
+  <p class="lede">Find the bike that fits how you'll actually ride.</p>
+  <p>Most people buy more bike than they need, or the wrong kind. Answer five quick questions and we'll point you to the type that fits your riding. No email, no sign-up.</p>
+  <div class="button-row"><a class="button" href="/choose/quiz/">Take the Bike Finder quiz</a></div>
+  {{ ui.meta(reviewed) }}
+</header>
+
+<h2>Before you buy</h2>
+{#- ARCH-S04: a card shows only when its page exists. -#}
+<div class="grid grid-3">
+{%- for card in cards %}{% if card.url | linkExists %}
+  <article class="type-card"><div class="body">
+    <h3>{{ card.title }}</h3>
+    <p>{{ card.line }}</p>
+    <a class="more" href="{{ card.url }}">{{ card.title }}</a>
+  </div></article>
+{%- endif %}{% endfor %}
+</div>
+
+<div class="prose">
+  <p>Still deciding between types? Browse {{ ui.link("/bikes/", "Types of Bikes") }}.</p>
+</div>

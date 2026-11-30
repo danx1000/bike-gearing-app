@@ -1,0 +1,48 @@
+{
+  "_about": "Rotating words of wisdom for BikesExplained. One quote shows per page load. Tags decide which pages a quote can appear on; 'mindset' quotes can appear anywhere. To add a quote, copy any entry, give it a new unique id, and pick one or more tags from: buying, gears, riding, safety, maintenance, mindset.",
+  "quotes": [
+    { "id": "q01", "text": "The best bike is the one that makes you want to get out and ride.", "tags": ["buying", "mindset"] },
+    { "id": "q02", "text": "If the bike doesn't fit, nothing else matters.", "tags": ["buying"] },
+    { "id": "q03", "text": "Buy a bike for the riding you'll actually do, not the Tour de France you're dreaming about.", "tags": ["buying", "mindset"] },
+    { "id": "q04", "text": "Here's a good test for a new bike: when the test ride ends, do you want to keep going?", "tags": ["buying"] },
+    { "id": "q05", "text": "A fancy bike won't give you stronger legs. But it might impress your buddies.", "tags": ["buying", "mindset"] },
+    { "id": "q06", "text": "Don't let someone else's idea of a great bike talk you out of the one that's right for you.", "tags": ["buying"] },
+    { "id": "q07", "text": "Thinking about upgrading your bike? First figure out what you're trying to fix.", "tags": ["buying"] },
+    { "id": "q08", "text": "Before dropping a pile of money on a lighter bike, try some better tires.", "tags": ["buying", "maintenance"] },
+    { "id": "q09", "text": "The best upgrade might be the one between the saddle and the handlebars.", "tags": ["buying", "mindset"] },
+
+    { "id": "q10", "text": "There's no prize for riding in a harder gear than you need.", "tags": ["gears"] },
+    { "id": "q11", "text": "Shift before the hill gets ugly. Your legs will thank you.", "tags": ["gears", "riding"] },
+    { "id": "q12", "text": "More gears? Nice. The right gears? Even better.", "tags": ["gears", "buying"] },
+    { "id": "q13", "text": "If every hill feels like a mountain, maybe it's time for easier gears, not harder workouts.", "tags": ["gears"] },
+    { "id": "q14", "text": "Your gears are there to make life easier. Let 'em do their job.", "tags": ["gears"] },
+    { "id": "q15", "text": "Start a climb like you've got a long way to go. Because you probably do.", "tags": ["gears", "riding"] },
+
+    { "id": "q16", "text": "Easy on those pedals. You're riding a bike, not stomping grapes.", "tags": ["riding"] },
+    { "id": "q17", "text": "Loosen your grip on those handlebars. They're not going anywhere.", "tags": ["riding"] },
+    { "id": "q18", "text": "Want to ride farther? Learn when to take it easy, not just when to push harder.", "tags": ["riding", "mindset"] },
+    { "id": "q19", "text": "Eat before you're starving, drink when you're thirsty, and rest before you're completely cooked.", "tags": ["riding"] },
+    { "id": "q20", "text": "There's no shame in getting off and walking. The hill will still be there next time.", "tags": ["riding", "mindset"] },
+    { "id": "q21", "text": "A tailwind makes you feel like a hero. Enjoy it while it lasts.", "tags": ["riding", "mindset"] },
+
+    { "id": "q22", "text": "Look where you want to go. Stare at that pothole and you might just end up in it.", "tags": ["safety", "riding"] },
+    { "id": "q23", "text": "Slow down before the corner, not halfway through it.", "tags": ["safety", "riding"] },
+    { "id": "q24", "text": "Don't make drivers guess what you're going to do. Surprises are great for birthdays, not traffic.", "tags": ["safety"] },
+    { "id": "q25", "text": "Ride like nobody's seen you. Sometimes they really haven't.", "tags": ["safety"] },
+    { "id": "q26", "text": "The shortest route isn't always the best one. A quiet road beats a busy shortcut.", "tags": ["safety", "riding"] },
+    { "id": "q27", "text": "Wear your helmet, use your head, and don't count on everyone else doing the same.", "tags": ["safety"] },
+    { "id": "q28", "text": "Tell someone where you're riding. Just out doesn't count.", "tags": ["safety"] },
+    { "id": "q29", "text": "Put an emergency contact on your lock screen. Paramedics can't guess your passcode.", "tags": ["safety"] },
+    { "id": "q30", "text": "Share your location. Not so they can track you. So they can find you.", "tags": ["safety"] },
+
+    { "id": "q31", "text": "Take care of your chain and it'll take care of you. Well, most of the time.", "tags": ["maintenance"] },
+    { "id": "q32", "text": "A little chain lube costs a few bucks. A worn-out drivetrain costs a whole lot more.", "tags": ["maintenance", "gears"] },
+    { "id": "q33", "text": "If you can't remember the last time you checked your tire pressure, it's probably time.", "tags": ["maintenance"] },
+    { "id": "q34", "text": "If your bike starts making strange noises, turning up the music won't fix it.", "tags": ["maintenance"] },
+
+    { "id": "q35", "text": "Fast, slow, short, long. Doesn't matter. If you're out riding, you're doing it right.", "tags": ["mindset"] },
+    { "id": "q36", "text": "There's always another hill. Might as well learn to love 'em.", "tags": ["mindset", "gears"] },
+    { "id": "q37", "text": "Some days you've got the legs. Some days you don't. Go ride anyway.", "tags": ["mindset"] },
+    { "id": "q38", "text": "There's nothing wrong with stopping to enjoy the view. That's half the reason you're out there.", "tags": ["mindset"] }
+  ]
+}

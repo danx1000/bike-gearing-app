@@ -1,0 +1,40 @@
+---
+layout: "layouts/base.njk"
+title: "Upgrade Your Bike"
+description: "Want your bike to climb easier or feel more comfortable? Start with what you're trying to fix, then pick the upgrade that fixes it."
+section: "/upgrade/"
+reviewed: 2026-11-22
+cards:
+  - { title: "Make climbs easier", line: "Easier gears will help the most. Lighter bikes, lighter wheels, and tubeless tires are nice but provide limited help.", url: "/upgrade/climbing/" }
+  - { title: "Ride more comfortably", line: "Fit, saddle, tires and a few smart parts.", url: "/upgrade/comfort/" }
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Upgrade Your Bike</h1>
+  <p class="lede">The best upgrade fixes a real problem. Start there.</p>
+  <p>It's easy to spend a lot on parts that don't change much. So we've organized this section around what you want your bike to do better, not around the parts. Pick your goal and we'll walk you through the changes that matter most, in order.</p>
+  <p>Before you spend anything: check your tire pressure and your fit. They're cheap to fix and they may solve your problem at little cost.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+
+<h2>Pick your goal</h2>
+{#- ARCH-S04: a card shows only when its page exists. -#}
+<div class="grid grid-3">
+{%- for card in cards %}{% if card.url | linkExists %}
+  <article class="type-card"><div class="body">
+    <h3>{{ card.title }}</h3>
+    <p>{{ card.line }}</p>
+    <a class="more" href="{{ card.url }}">{{ card.title }}</a>
+  </div></article>
+{%- endif %}{% endfor %}
+</div>
+
+<div class="prose">
+  {#- Coming soon: plain text, never links. -#}
+  <p><strong>Coming soon:</strong> Advice on upgrades for speed, better traction, a more responsive ride and whether to repair, upgrade or replace your ride. We'll also help you find what upgrades will work on your bike.</p>
+
+  <h2>A quick word on older bikes</h2>
+  <p>Some upgrades cost more than they're worth on an older bike, and some parts won't fit at all. If the upgrade list is getting long, compare what you have with a newer bike first. Use the calculator's {{ ui.presetLink("used-compare", "Compare Bikes screen") }} to see how your gearing stacks up against a newer bike.</p>
+
+  <p>Next: {{ ui.link("/choose/fit/", "Sizing and Fit") }} · {{ ui.link("/gears/", "Gears") }}</p>
+</div>

@@ -2,11 +2,15 @@
   "name": "bike-gearing-app",
   "version": "1.0.0",
   "description": "Bikes Explained: interactive bike gearing tool",
-  "main": "public/app/gearing/app.js",
   "scripts": {
-    "test": "node src/tests/engine.spec.test.js && node src/tests/smoke.test.js && node src/tests/headers.test.js",
-    "dev": "npx --yes serve public",
-    "build": "echo 'This is a static site - no build step needed'"
+    "test": "node src/tests/engine.spec.test.js && node src/tests/headers.test.js && node src/tests/quiz.test.js && node src/tests/calculator.test.js && node src/tests/quotes.test.js && node src/tests/print.test.js && node src/tests/reviewed.test.js && node src/tests/toc.test.js",
+    "reviewed": "node src/tests/reviewed.test.js",
+    "test:site": "node src/tests/run-site-checks.js",
+    "build": "eleventy",
+    "links:site": "node src/tests/links.test.js _site",
+    "check": "npm test && npm run test:site && npm run build && npm run links:site",
+    "start": "eleventy --serve",
+    "preview:cf": "npm run build && node src/tests/preview-server.js"
   },
   "keywords": [
     "bike",
@@ -18,10 +22,12 @@
   "author": "Daniel Schrader",
   "license": "MIT",
   "engines": {
-    "node": ">=18.0.0",
+    "node": ">=22.0.0",
     "npm": ">=8.0.0"
   },
   "devDependencies": {
-    "jsdom": "^25.0.1"
+    "@11ty/eleventy": "3.1.7",
+    "axe-core": "4.14.1",
+    "jsdom": "25.0.1"
   }
 }

@@ -1,0 +1,11 @@
+/* Only for the /design/ style guide page. */
+.swatches { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); margin: 1rem 0 2rem; }
+.swatch { border: 1px solid var(--divider); border-radius: var(--radius-s); overflow: hidden; font-size: var(--step--1); }
+.swatch .chip { height: 3.5rem; border-bottom: 1px solid var(--divider); }
+.swatch p { margin: 0; padding: .5rem .65rem; }
+.sw-bg { background: var(--bg); } .sw-panel { background: var(--panel); } .sw-ink { background: var(--ink); } .sw-muted { background: var(--muted); }
+.sw-accent { background: var(--accent-text); } .sw-orange { background: var(--brand-orange); } .sw-navy { background: var(--navy); }
+.sw-control { background: var(--control); } .sw-divider { background: var(--divider); } .sw-focus { background: var(--focus); } .sw-link { background: var(--link); }
+.type-sample > * { margin: .25rem 0 1rem; }
+.demo { border: 1px dashed var(--divider); border-radius: var(--radius-m); padding: 1.25rem; margin: 1rem 0 2rem; }
+.demo-progress-25 .road-fill { width: 43%; }

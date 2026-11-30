@@ -1,0 +1,55 @@
+{#- Reusable pieces. Import in a page with:  {% import "macros.njk" as ui %}  -#}
+
+{% macro icon(name) -%}
+{%- if name == "theme" -%}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+{%- elif name == "home" -%}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- elif name == "gear" -%}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.17 10.18L21.87 10.39L21.87 13.61L19.17 13.82L18.36 15.79L20.12 17.84L17.84 20.12L15.79 18.36L13.82 19.17L13.61 21.87L10.39 21.87L10.18 19.17L8.21 18.36L6.16 20.12L3.88 17.84L5.64 15.79L4.83 13.82L2.13 13.61L2.13 10.39L4.83 10.18L5.64 8.21L3.88 6.16L6.16 3.88L8.21 5.64L10.18 4.83L10.39 2.13L13.61 2.13L13.82 4.83L15.79 5.64L17.84 3.88L20.12 6.16L18.36 8.21Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+{%- elif name == "menu" -%}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+{%- elif name == "established" -%}<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="currentColor"/></svg>
+{%- elif name == "mixed" -%}<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
+{%- elif name == "early" -%}<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+{%- elif name == "view" -%}<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 3h12v8H7l-3 3v-3H2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+{%- endif -%}
+{%- endmacro %}
+
+{#- Evidence label: kind is established, mixed, early, or view. -#}
+{% macro evidence(kind) -%}
+{%- set labels = { established: "Well established", mixed: "Evidence is mixed", early: "Early evidence", view: "Our view" } -%}
+<span class="evidence">{{ icon(kind) | safe }}{{ labels[kind] }}</span>
+{%- endmacro %}
+
+{#- Calculator link that opens with a preset (CALC-S04, SITE-001): an ordinary ?state= share link.
+    name is a key of PRESET_LINKS in public/assets/js/quiz-engine.js. -#}
+{% macro presetLink(name, text) -%}
+{%- if "/calculator/" | linkExists %}<a href="{{ name | calcPreset }}">{{ text | safe }}</a>{% else %}{{ text | safe }}{% endif -%}
+{%- endmacro %}
+
+{#- Internal link that shows as plain text until its page exists (ARCH-S04, linkExists). -#}
+{% macro link(url, text) -%}
+{%- if url | linkExists %}<a href="{{ url }}">{{ text | safe }}</a>{% else %}{{ text | safe }}{% endif -%}
+{%- endmacro %}
+
+{#- Photo placeholder until open-licensed photos are sourced. shape: "" (3:2), "wide" (16:9), or "square". -#}
+{% macro photo(subject, detail, shape="") -%}
+<figure class="ph {{ shape }}" role="img" aria-label="Photo placeholder: {{ subject }}"><div><strong>Photo: {{ subject }}</strong>{{ detail }}</div></figure>
+{%- endmacro %}
+
+{#- Responsive WebP at 3:2 (name-1536.webp and name-768.webp in /assets/img/<dir>/).
+    name is the file stem; photo alt text comes from content/_data/photos.json. hero = above the fold. -#}
+{% macro img(name, alt, sizes="100vw", hero=false, dir="photos") -%}
+<img class="photo{% if hero %} hero{% endif %}" src="/assets/img/{{ dir }}/{{ name }}-768.webp" srcset="/assets/img/{{ dir }}/{{ name }}-768.webp 768w, /assets/img/{{ dir }}/{{ name }}-1536.webp 1536w" sizes="{{ sizes }}" width="1536" height="1024" alt="{{ alt }}"{% if hero %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+{%- endmacro %}
+
+{#- "Last reviewed" line under each page title. -#}
+{#- Privacy and Terms: "Last updated" with the build date, in place of "Last reviewed". -#}
+{% macro updated(date) -%}
+<div class="meta"><span>Last updated {{ date | longDate }}</span></div>
+{%- endmacro %}
+
+{#- Page meta line. "Last reviewed" is not shown: the date stays in each page's front matter (reviewed:)
+    for tracking, and npm run reviewed lists every page by date, oldest first. A page note (Helmets)
+    and the "How we source" link (once /about/ exists) still show. -#}
+{% macro meta(reviewed, note="") -%}
+{%- set sources = "/about/#sources" | linkExists -%}
+{%- if note or sources %}<div class="meta">{% if note %}<span>{{ note }}</span>{% endif %}{% if sources %}<span><a href="/about/#sources">How we source</a></span>{% endif %}</div>{% endif -%}
+{%- endmacro %}

@@ -1,0 +1,50 @@
+---
+layout: "layouts/base.njk"
+title: "Road bikes: what they're for and who they suit"
+description: "Road bikes are built for speed on pavement. Their strengths, their trade-offs, and whether one suits the riding you actually do."
+section: "/bikes/"
+reviewed: 2026-11-17
+crumbs: [{"url": "/", "label": "Home"}, {"url": "/bikes/", "label": "Types of Bikes"}, {"label": "Road bikes"}]
+---
+{% import "macros.njk" as ui %}
+<header>
+  <h1>Road bikes</h1>
+  <p class="lede">A road bike is built to go fast on pavement, and everything about it serves that. The <span class="term" data-term="drop-bar">drop handlebar</span> curls forward and down, which improves aerodynamics. The tires are often narrow and smooth, so they roll easily. The frame and wheels are light. If your riding is fast fitness rides, group rides, or long days on paved roads, this is the bike for it.</p>
+  {{ ui.meta(reviewed) }}
+</header>
+{{ ui.img("road", photos.road, "(min-width: 56rem) 52rem, 100vw", true) }}
+<div class="grid with-aside">
+  <div class="prose">
+    <h2>What it's good at</h2>
+    <ul>
+      <li><strong>Speed on pavement.</strong> Less of your effort goes into rolling and pushing air, so more of it goes into going forward.</li>
+      <li><strong>Several places to put your hands.</strong> The drop bar gives you at least three grips, which matters on a long ride.</li>
+      <li><strong>Light.</strong> You feel it on climbs and when you accelerate.</li>
+      <li><strong>Easy to find.</strong> Road bikes are everywhere, new and used, in a wide range of sizes.</li>
+    </ul>
+    <h2>What you give up</h2>
+    <ul>
+      <li><strong>The position takes getting used to.</strong> Leaning forward puts more weight on your hands and asks more of your neck and back. Most people adapt. Some don't.</li>
+      <li><strong>Narrow tires feel everything.</strong> Gravel, broken pavement, and dirt are less comfortable and less sure.</li>
+      <li><strong>Not much room for extras.</strong> Plenty of road bikes won't take wide tires, fenders, or a rack.</li>
+      <li><strong>The gearing favors speed over climbing.</strong> Stock gearing on a road bike can feel brutal on a steep hill. {{ ui.presetLink("road-climb", "Check yours against your hills") }}.</li>
+    </ul>
+    <h2>Want road speed with more comfort?</h2>
+    <p>An endurance bike is a road bike with a more upright position and room for wider tires. If the low position is what worries you, start there instead. {{ ui.link("/bikes/#endurance", "Read about endurance bikes") }}.</p>
+    <h2>Who it suits</h2>
+    <p>Get a road bike if you'll ride mostly on pavement, you care about speed or distance, and leaning forward sounds fine. Get something else if your plans include gravel roads, trails, or carrying a load.</p>
+    <p>Not sure? The Bike Finder asks five questions and suggests one or two types. {{ ui.link("/choose/quiz/", "Take the Bike Finder") }}.</p>
+  </div>
+  <aside aria-labelledby="related-title">
+    <h2 id="related-title" class="visually-hidden">Related</h2>
+    <div class="callout note">
+      <p class="title">Related</p>
+      <ul>
+        <li>{{ ui.link("/choose/fit/", "Sizing and Fit") }}</li>
+        <li>{{ ui.link("/bikes/#compare", "Compare all bike types") }}</li>
+        <li>{{ ui.presetLink("road-explore", "Explore a road bike's gears") }}</li>
+        <li>{{ ui.link("/choose/used/", "Buying Used") }}</li>
+      </ul>
+    </div>
+  </aside>
+</div>

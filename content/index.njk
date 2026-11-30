@@ -1,0 +1,65 @@
+---
+layout: "layouts/base.njk"
+title: "BikesExplained: choose, understand, and enjoy your bike"
+description: "Plain-language help choosing a bike, understanding gears, and getting more out of your rides. Independent, and free to use."
+permalink: "/"
+# The title already starts with the site name, so the layout doesn't add " | BikesExplained".
+noTitleSuffix: true
+# No "On this page" sidebar on Home (addPageToc in eleventy.config.mjs).
+toc: false
+# Old calculator links (/#/... and /?state=...) forward to /calculator/ before Home draws (NAV-002).
+headJs: ["/assets/js/forward-calculator.js"]
+cards:
+  - { title: "Types of Bikes", line: "What each kind of bike is for, and what it gives up.", url: "/bikes/" }
+  - { title: "Choose a Bike", line: "The Bike Finder, sizing and fit, and how to buy used without getting burned.", url: "/choose/" }
+  - { title: "Gears", line: "How gears work, with a calculator for your own bike.", url: "/gears/" }
+  - { title: "Accessories", line: "What you need before your first ride, and what can wait.", url: "/accessories/" }
+  - { title: "Upgrade", line: "Changes that are worth it, sorted by what you want to improve.", url: "/upgrade/" }
+  - { title: "Ride Prep", line: "Routes, tire pressure, and a checklist for the door.", url: "/ride-prep/" }
+  - { title: "Safety", line: "Habits to stay safe.", url: "/safety/" }
+  - { title: "Resources", line: "A glossary, bike registration, and links worth keeping.", url: "/resources/" }
+---
+{% import "macros.njk" as ui %}
+{{ ui.img("road", photos.road, "(min-width: 56rem) 52rem, 100vw", true) }}
+<header>
+  <h1>Find the right bike, learn how it works, and skip what you don't need.</h1>
+  <p class="lede">Guides and a gearing calculator for new and returning riders. Free to use, with no sign-up.</p>
+</header>
+
+<h2>Three ways to start</h2>
+<div class="grid grid-3 start-grid">
+  <article class="type-card"><div class="body">
+    <h3>Not sure what kind of bike you want</h3>
+    <p>Answer five questions and we'll point at one or two types. Nothing is saved.</p>
+    {% if "/choose/quiz/" | linkExists %}<a class="button" href="/choose/quiz/">Take the Bike Finder Quiz</a>{% endif %}
+  </div></article>
+  <article class="type-card"><div class="body">
+    <h3>Wondering if your gears are right for your hills</h3>
+    <p>See what each gear actually does, and what would change if you swapped one part.</p>
+    {% if "/calculator/" | linkExists %}<a class="button" href="/calculator/">Open the gearing calculator</a>{% endif %}
+  </div></article>
+  <article class="type-card"><div class="body">
+    <h3>Just want to browse</h3>
+    <p>Road, gravel, mountain, and the rest, side by side.</p>
+    {% if "/bikes/" | linkExists %}<a class="button" href="/bikes/">Compare bike types</a>{% endif %}
+  </div></article>
+</div>
+<!--quote-here-->
+
+<h2>Explore the site</h2>
+{#- ARCH-S04: a card shows only when its section landing page exists. -#}
+<div class="grid grid-3">
+{%- for card in cards %}{% if card.url | linkExists %}
+  <article class="type-card"><div class="body">
+    <h3>{{ card.title }}</h3>
+    <p>{{ card.line }}</p>
+    <a class="more" href="{{ card.url }}">{{ card.title }}<span class="visually-hidden"> section</span></a>
+  </div></article>
+{%- endif %}{% endfor %}
+</div>
+
+<div class="prose">
+  <h2>How we see it</h2>
+  <p>Ride for the fun of it and for your fitness. A used bike is a fine place to start. Keep some of your budget for gear, and know that most of it can wait.</p>
+  <p>BikesExplained is independent. No brand pays to appear here. {{ ui.link("/independence/", "More about our independence") }}</p>
+</div>

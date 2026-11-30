@@ -1,2 +1,9 @@
+# Store text files with LF line endings, whatever each Git's own settings.
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.woff2 binary
+*.ico binary
+
 # Git hooks run under sh, which fails on Windows (CRLF) line endings.
 .githooks/* text eol=lf

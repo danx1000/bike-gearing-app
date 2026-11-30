@@ -10,6 +10,12 @@ const vm = require("vm");
 const { JSDOM, ResourceLoader, VirtualConsole } = require("jsdom");
 
 const PUBLIC = path.join(__dirname, "../../public");
+// Catalog and preset counts (spec Section 3.3): 15 cassettes; 4 baselines plus 27 examples.
+const EXPECT = {
+  catalog: 15,
+  byCategory: { Road: 11, Gravel: 12, Mountain: 6, Hybrid: 2 },
+  order: ["road-2x12-5034-hg710", "gravel-2x10-4630-hg500", "gravel-1x12-40-apex", "mtb-1x12-32-1051"],
+};
 // The page is an Eleventy template, so build the site once into a temporary folder and load from it.
 const { buildSite } = require("./site-lib");
 const site = buildSite();
@@ -48,6 +54,62 @@ async function load(address) {
   const d = a.dom.window.document;
   check(a.errors.length === 0, "loads at /calculator/ with no script errors" + (a.errors.length ? ": " + a.errors.join(" | ") : ""));
   check(d.querySelectorAll("#preset option").length > 0, "preset list fills");
+
+  // AT-077: catalog and preset integrity (CAT-001 to CAT-003, CAT-005, PRESET-001 to PRESET-004), read from the served calculator
+  {
+    const w0 = a.dom.window, ev0 = (x) => w0.eval(x);
+    const cat = ev0("catalog"), pre = ev0("presets"), ids = Object.keys(pre), list = Object.values(pre);
+    const asc = (s) => s.every((x, i) => Number.isInteger(x) && (i === 0 || x > s[i - 1]));
+    const ends = (name) => { const m = [...name.matchAll(/(\d+)–(\d+)/g)].at(-1); return m && [+m[1], +m[2]]; };
+    const badCat = Object.entries(cat).filter(([, c]) => !asc(c.teeth) || c.teeth.length !== c.speeds || !ends(c.name) || ends(c.name)[0] !== c.teeth[0] || ends(c.name)[1] !== c.teeth.at(-1));
+    check(Object.keys(cat).length === EXPECT.catalog && badCat.length === 0,
+      `AT-077/CAT-001: ${Object.keys(cat).length} catalog entries, each ascending and unique, length equal to its speed count, endpoints equal to its name` + (badCat.length ? " (bad: " + badCat.map((x) => x[0]) + ")" : ""));
+    const by = {}; for (const p of list) by[p.category] = (by[p.category] || 0) + 1;
+    check(JSON.stringify(by) === JSON.stringify(EXPECT.byCategory), `presets by category ${JSON.stringify(by)}`);
+    const badPre = list.filter((p) => !(p.front.length >= 1 && p.front.length <= 2 && asc(p.front) && p.front.every((f) => f >= 20 && f <= 60) && asc(p.rear) && p.rear.length >= 5 && p.rear.length <= 13));
+    check(badPre.length === 0, "AT-077/PRESET-004: every preset has one or two chainrings (20 to 60) and 5 to 13 ascending, unique sprockets");
+    const keys = list.map((p) => p.front.join("/") + "|" + p.rear.join(",") + "|" + p.tire.join("-"));
+    check(new Set(keys).size === keys.length, "AT-077/PRESET-003: no two presets share front, rear sequence and tire");
+    check(list.every((p) => p.cassette ? cat[p.cassette] && p.rear === cat[p.cassette].teeth : p.status === "Representative"),
+      "AT-077/CAT-002: catalog presets use the catalog's own sequence (no second copy); embedded sequences are Representative");
+    check(["road-2x12-5034-hg710", "gravel-2x10-4630-hg500", "gravel-1x12-40-apex", "mtb-1x12-32-1051"].every((k) => pre[k] && pre[k].status === "Verified" && pre[k].cassette),
+      "AT-077/PRESET-001: all four baselines are present and Verified, from the catalog");
+    const frozen = ev0("Object.isFrozen(catalog)&&Object.isFrozen(presets)&&Object.values(presets).every(p=>Object.isFrozen(p)&&Object.isFrozen(p.rear)&&Object.isFrozen(p.front))");
+    const src = fs.readFileSync(path.join(PUBLIC, "assets/js/gears-explained-v09.js"), "utf8");
+    check(frozen && !/delete\s+presets|presets(\.[\w$]+|\[[^\]]+\])\.(rear|front|tire|name)\s*=/.test(src), "AT-077/PRESET-003: no load-time overrides (tables frozen; no code assigns to a preset)");
+    const names = list.map((p) => p.name);
+    check(new Set(names).size === names.length && list.every((p) => p.name.includes(`Rear ${p.rear[0]}–${p.rear.at(-1)}`)), "SETUP-001: every dropdown entry reads differently and shows its rear endpoints");
+    check(EXPECT.order.every((k, i) => ids[i] === k), "presets in spec order, baselines first");
+
+    // Section 10.1 fixtures that depend on the baselines, computed by the served calculator (TOL-001 to TOL-007)
+    const near = (x, y, tol) => Math.abs(x - y) <= tol, MPH = 0.44704, LB = 0.45359237;
+    const s3 = ev0("(()=>{const a=state.active,c=activeCalculation(),p=current(),easier=numberedGears(p).filter(g=>g.fi===a.fi&&g.dev<c.dev-1e-12).length;return {id:p.sourceId,gear:gearId(p,a.fi,a.ri),cad:c.cadence,pw:c.pedal,easier,mph:state.ride.speedMps/0.44704,grade:state.ride.grade}})()");
+    check(s3.id === "road-2x12-5034-hg710" && near(s3.mph, 7, 1e-9) && s3.grade === 5 && s3.gear === "Small ring, gear 3 · 34 × 28" && near(s3.cad, 72.59, 0.01) && near(s3.pw, 163, 0.5) && s3.easier === 2,
+      `S3/FUNC-006/AT-027: fresh load is Road · 2×12 (HG710 11–36) at 7 mph, 5%, ${s3.gear} at ${s3.cad.toFixed(2)} RPM, ${s3.pw.toFixed(1)} W, ${s3.easier} easier gears on that ring`);
+    const pt = ev0("[0,3,4,5,6,8].map(g=>{const a=state.active,r={...state.ride,grade:g},c=calculate(current(),a.fi,a.ri,r);return [c.pedal,c.pedal/r.riderKg]})");
+    const PT = [[22, 0.28], [107, 1.34], [135, 1.70], [163, 2.05], [191, 2.41], [247, 3.12]];
+    check(pt.every(([pw, wkg], i) => near(pw, PT[i][0], 0.5) && near(wkg, PT[i][1], 0.005)), `PT1–PT6: S3 power at 0, 3, 4, 5, 6, 8% is ${pt.map((x) => x[0].toFixed(1)).join(", ")} W`);
+    const cw = ev0("(()=>{const a=state.active,c1=calculate(current(),a.fi,a.ri,state.ride),c2=calculate(current(),a.fi,a.ri,{...state.ride,bikeKg:27*0.45359237});return [c2.pedal-c1.pedal,(c2.pedal/c1.pedal-1)*100]})()");
+    check(near(cw[0], 3.9, 0.05) && near(cw[1], 2.4, 0.05), `CW1: Comparison bike 27 lb needs ${cw[0].toFixed(2)} W more (${cw[1].toFixed(2)}%)`);
+    const gn = ev0("[['road-2x12-5034-hg710',34,36],['road-2x12-5034-hg710',34,28],['road-2x12-5034-hg710',50,11],['gravel-2x10-4630-hg500',46,11],['mtb-1x12-32-1051',32,28]].map(([k,f,r])=>{const p=presets[k];return gearId(p,p.front.indexOf(f),p.rear.indexOf(r))})");
+    const GN = ["Small ring, gear 1 · 34 × 36", "Small ring, gear 3 · 34 × 28", "Large ring, gear 12 · 50 × 11", "Large ring, gear 10 · 46 × 11", "Gear 5 · 32 × 28"];
+    check(JSON.stringify(gn) === JSON.stringify(GN), `GN1–GN5: gear identifiers ${gn.join("; ")}`);
+    const gr = ev0("['road-2x12-5034-hg710','gravel-1x12-40-apex','mtb-1x12-32-1051','gravel-2x10-4630-hg500'].map(k=>{const s=summarize(presets[k]);return [s.min,s.max,s.range]})");
+    const GR = [[0.944, 4.545, 481], [0.909, 3.636, 400], [0.627, 3.200, 510], [0.882, 4.182, 474]];
+    check(gr.every((g, i) => near(g[0], GR[i][0], 0.001) && near(g[1], GR[i][1], 0.001) && near(g[2], GR[i][2], 1)), `GR1, GR3, GR4, GR9: baseline ranges ${gr.map((g) => g.map((x) => x.toFixed(3)).join("/")).join("; ")}`);
+    const climb = ev0(`[8,10,12,15,5,6].map(g=>{const r={...defaultRide(),grade:g,riderKg:190*${LB}},k=['road-2x12-5034-hg710','gravel-2x10-4630-hg500','gravel-1x12-40-apex','mtb-1x12-32-1051'],x=solveClimb(r,180,75,k.map(key=>({p:makePreset(key).data,key})));return {mph:x.speed/${MPH},dev:x.dev,ok:x.matches.map(m=>m.satisfied),low:x.matches[3].cadence,rec:x.matches.map(m=>[gearId(m.p,m.rec.fi,m.rec.ri),m.rec.cadence,m.rec.easier])}})`);
+    const I = [[4.8, 1.72, [0, 0, 0, 1], 0], [3.9, 1.41, [0, 0, 0, 0], 72], [3.3, 1.19, [0, 0, 0, 0], 61], [2.7, 0.96, [0, 0, 0, 0], 49], [7.2, 2.57, [1, 1, 1, 1], 0], [6.2, 2.21, [1, 1, 1, 1], 0]];
+    check(climb.every((c, i) => near(c.mph, I[i][0], 0.05) && near(c.dev, I[i][1], 0.005) && c.ok.map(Number).join() === I[i][2].join() && (!I[i][3] || near(c.low, I[i][3], 0.5))),
+      `I1–I6: climbing speed, required development and matching baselines (${climb.map((c) => c.mph.toFixed(2) + " mph/" + c.dev.toFixed(3) + " m/" + c.ok.map(Number).join("")).join("; ")})`);
+    const RG = [ // I1, I5, I6 for Road 2×12, Gravel 2×10, Gravel 1×12, Mountain 1×12
+      [["Small ring, gear 1 · 34 × 36", 64.3, 0], ["Small ring, gear 1 · 30 × 34", 66.4, 0], ["Gear 1 · 40 × 44", 64.5, 0], ["Gear 2 · 32 × 45", 77.8, 1]],
+      [["Small ring, gear 3 · 34 × 28", 74.5, 2], ["Small ring, gear 3 · 30 × 26", 75.8, 2], ["Gear 3 · 40 × 32", 69.9, 2], ["Gear 5 · 32 × 28", 72.2, 4]],
+      [["Small ring, gear 2 · 34 × 32", 73.4, 1], ["Small ring, gear 2 · 30 × 30", 75.3, 1], ["Gear 2 · 40 × 38", 71.6, 1], ["Gear 4 · 32 × 33", 73.3, 3]]];
+    [0, 4, 5].forEach((v, j) => RG[j].forEach((e, b) => {
+      const got = climb[v].rec[b], n = j * 4 + b + 1;
+      check(got[0] === e[0] && near(got[1], e[1], 0.05) && got[2] === e[2], `RG${n}: ${got[0]} at ${got[1].toFixed(2)} RPM, ${got[2]} easier (spec ${e[0]}, ${e[1]}, ${e[2]})`);
+    }));
+  }
   check(d.querySelector("a.brand") && d.querySelector("a.brand").getAttribute("href") === "/", "logo links to the site home (/)");
   check(!d.querySelector("a.brand[data-nav]"), "logo is not captured by the calculator's screen navigation");
   check(d.documentElement.dataset.theme === "dark", "starts in the dark theme with no saved choice");
@@ -95,24 +157,24 @@ async function load(address) {
   const checkedValue = (id) => (radios(id).find((r) => r.checked) || {}).value;
   // AT-063: a Mountain preset compared with a Road Current Setup defaults to its own 61-622 wheel
   const before = ev("current().tire.join('-')");
-  pick("setupB", "mtb_51");
+  pick("setupB", "mtb-1x12-32-1051");
   check(before === "28-622" && radios("setupBWheel").length === 2 && checkedValue("setupBWheel") === "typical" && ev("state.comparison.B.data.tire.join('-')") === "61-622",
     "AT-063: Mountain preset as Comparison Setup with Road Current Setup shows the wheel choice, defaulting to the preset's 61-622 wheel");
   radios("setupBWheel").find((r) => r.value === "keep").click();
   check(ev("state.comparison.B.data.tire.join('-')") === "28-622" && checkedValue("setupBWheel") === "keep" && /^Wheel\/tire set to 700×28c/.test(d.getElementById("status").textContent),
     "SETUP-005: switching the radio applies the kept wheel at once and says so");
   // SETUP-006: choosing Current Setup keeps the current wheel by default, on every Current Setup picker
-  pick("preset", "mtb_52");
+  pick("preset", "mtb-1x12-32-1052");
   check(["presetWheel", "setupAWheel", "gxPresetWheel"].every((id) => radios(id).length === 2 && checkedValue(id) === "keep") && ev("current().tire.join('-')") === "28-622",
     "SETUP-006: a Mountain preset for Current Setup keeps the current wheel by default, shown beside all three Current Setup pickers");
   // Identical sizes: one line, no radios
-  pick("preset", "road_old_28");
+  pick("preset", "road-2x11-5034-1128");
   check(radios("presetWheel").length === 0 && d.getElementById("presetWheel").textContent === "Wheel/tire: 700×28c (ISO 28-622)", "SETUP-006: identical sizes show one line and no radio group");
   // A11Y-003: focus stays on the dropdown and one polite message says what changed
   const liveBefore = d.getElementById("liveResults").textContent;
-  const s = pick("preset", "gravel_1x40");
-  const label = ev("presets.gravel_1x40.name"), others = [...d.querySelectorAll("[aria-live]")];
-  check(d.activeElement === s && d.getElementById("status").textContent === `Loaded ${label}. Wheel/tire: 700×28c (ISO 28-622).` && /^Loaded Gravel · 1×\d+ · Front 40 · Rear \d+–44\.$/.test(`Loaded ${label}.`)
+  const s = pick("preset", "gravel-1x12-40-apex");
+  const others = [...d.querySelectorAll("[aria-live]")];
+  check(d.activeElement === s && d.getElementById("status").textContent === "Loaded Gravel · 1×12 · Front 40 · Rear 11–44. Wheel/tire: 700×28c (ISO 28-622)."
     && others.length > 0 && others.every((r) => r.getAttribute("aria-live") === "off"),
     `A11Y-003: loading a preset keeps focus on the dropdown and announces once ("${d.getElementById("status").textContent}"), other live regions muted`);
   await wait(800);
@@ -122,9 +184,11 @@ async function load(address) {
   d.getElementById("frontCount").value = "2"; d.getElementById("customFront").value = "34,50"; d.getElementById("customRear").value = "11,12,13,14,15,16,17,19,21,24,28";
   d.getElementById("customForm").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
   const customName = ev("customLabel(current())");
-  pick("preset", "road_old_28");
+  check(ev("current().sourceId") === null && /Custom sequence/.test(d.getElementById("setupDetails").textContent) && !/Verified/.test(d.getElementById("setupDetails").textContent),
+    "AT-077/CAT-003: after an edit the setup is custom and the Verified label is gone");
+  pick("preset", "road-2x11-5034-1128");
   const saved = [...d.getElementById("preset").options].find((o) => o.value === "last-custom");
-  check(ev("current().sourceId") === "road_old_28" && saved && saved.textContent === customName && /^Custom · 2×11/.test(customName), `after a preset replaces a custom setup, the dropdown keeps "${customName}"`);
+  check(ev("current().sourceId") === "road-2x11-5034-1128" && saved && saved.textContent === customName && /^Custom · 2×11/.test(customName), `after a preset replaces a custom setup, the dropdown keeps "${customName}"`);
   pick("preset", "last-custom");
   check(ev("current().sourceId") === null && ev("current().rear.join()") === "11,12,13,14,15,16,17,19,21,24,28" && d.getElementById("status").textContent === `Loaded ${customName}.`,
     "choosing the kept custom setup restores it");
@@ -160,7 +224,7 @@ async function load(address) {
     ["bikes/road/index.html", "Explore a road bike's gears", "understanding", "Road · 2×12", [50, 17], null],
     ["bikes/road/index.html", "Check yours against your hills", "climb", "Road · 2×12", [34, 28], null],
     ["bikes/mountain/index.html", "Explore a mountain bike's gears", "understanding", "Mountain · 1×12", [32, 21], null],
-    ["choose/used/index.html", "Compare two bikes", "compare", "Road · 2×11", [34, 28], [34, 34]],
+    ["choose/used/index.html", "Compare two bikes", "compare", "Road · 2×11", [34, 28], [34, 36]],
   ];
   for (const [page, text, screen, label, sel, selB] of presetLinks) {
     const html = fs.readFileSync(path.join(site.dir, page), "utf8");
@@ -173,7 +237,7 @@ async function load(address) {
     const opt = cd.getElementById("preset").selectedOptions[0];
     const ok = c.errors.length === 0 && /Shared setup loaded/.test(st) && !cd.getElementById(screen).hidden && s.screen === screen
       && opt && opt.textContent.startsWith(label) && JSON.stringify(s.active.selectedTeeth) === JSON.stringify(sel)
-      && (selB ? s.comparison && JSON.stringify(s.comparison.selectedTeeth) === JSON.stringify(selB) && s.comparison.data.sourceId === "road_current_5034" : !s.comparison);
+      && (selB ? s.comparison && JSON.stringify(s.comparison.selectedTeeth) === JSON.stringify(selB) && s.comparison.data.sourceId === "road-2x12-5034-hg710" : !s.comparison);
     check(ok, `${page}: "${text}" opens ${screen} with ${label} in ${sel.join("×")}${selB ? " vs Road · 2×12 in " + selB.join("×") : ""} (status: ${st.trim()}; setup: ${opt ? opt.textContent : "none"}; gear: ${s.active.selectedTeeth})`);
     c.dom.window.close();
   }

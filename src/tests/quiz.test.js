@@ -83,7 +83,7 @@ t('QUIZ-05: hilly answers link the gearing note to Plan a Climb with the top typ
   const u = new URL(r.noteLinks.gearing, 'https://site.test');
   assert.strictEqual(u.pathname, '/calculator/'); assert.strictEqual(u.hash, '#/climb');
   const st = JSON.parse(u.searchParams.get('state'));
-  assert.strictEqual(st.screen, 'climb'); assert.strictEqual(st.active.data.sourceId, 'mtb_51');
+  assert.strictEqual(st.screen, 'climb'); assert.strictEqual(st.active.data.sourceId, 'mtb-1x12-32-1051');
   assert.ok(!/\/gears\//.test(r.noteLinks.gearing));
   const flat = Q.score({ Q1: ['g'], Q2: 'd', Q3: 'a', Q4: 'd' });
   assert.ok(!flat.notes.includes('gearing')); assert.deepStrictEqual(flat.noteLinks, {});

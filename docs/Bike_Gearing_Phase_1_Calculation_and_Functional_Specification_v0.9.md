@@ -983,6 +983,15 @@ The practical consequence was that the October 15 edition describes three workfl
 
 Boundary decisions made explicit during consolidation include input bounds and stepping, zero-speed initialization, mode switching through out-of-range derived values, comparison behavior when switching the shared independent variable, and unambiguous gear identity. Changes to those decisions belong in their single active definition, not in a new override section.
 
+## A.5 Changes for v0.10
+
+Approved changes waiting for the v0.10 edition. Like the rest of this appendix, this register has no implementation authority: Sections 1 through 11 stay as written until v0.10 is drafted, and each change is made there in its single active definition.
+
+| **ID** | **Change** | **Requirements affected** | **Status** |
+| --- | --- | --- | --- |
+| V10-01 | Remove the separate setup chooser. Explore Gears and both Compare Bikes cards lose their "Find a setup" link; Gears Explained's "Change setup" button is replaced by the same controls as the other screens. Each of these places keeps a standard dropdown preset picker and Edit. Directly beside the preset picker, as part of the same control group, go: "Help me identify my gearing" (from SETUP-002); the wheel/tire choice (SETUP-005), with the same defaults (SETUP-006); and, on the Comparison Setup card only, "Start from Current Setup" (MATCH-003), which stays the only general setup-copy action. The "I'm exploring options" / "I know my gearing" toggle (SETUP-002) is dropped. Open question for the redesign: whether the preset picker needs filters by front chainrings, rear count, and cassette endpoints (the SETUP-002 "I know my gearing" filters), since the preset list is expected to roughly double. | SETUP-002, SETUP-005, SETUP-006, MATCH-003, GX-006, FUNC-014, PRESET-003, AT-040, AT-042, AT-063 | Approved November 29, 2026. Active text and code not yet changed. |
+| V10-02 | Rename the screen "Explore a Gear" to "Explore Gears" in all visible and accessible text. | Section 6.4 heading and every "Explore a Gear" in Sections 1 through 11; A.4 row "Understanding Gears" | Decided November 22, 2026; already in code (commit 82bffd5). Active text not yet changed. |
+
 # Appendix B The thirteen decisions resolved in v0.9
 
 This appendix is non-normative. Each row states what this edition applies, why, and what changes if the decision goes the other way. Overruling any of them is a specification edit. The inline marker **[D-n]** appears at the requirement each one governs.

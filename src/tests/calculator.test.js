@@ -69,8 +69,67 @@ async function load(address) {
   check(note && note.textContent.trim() === "Your numbers stay in your browser. Nothing you enter is sent to us. Privacy" && note.querySelector("a[href='/privacy/']"),
     "privacy note in the footer, word for word, with a Privacy link");
   check(!/Privacy: this site remembers/.test(d.body.innerHTML), "old privacy wording is gone");
-  // A share link the way the old Share button made it, on the Compare screen
+  // V10-01: no separate setup chooser; each preset picker has its own control group
   d.querySelector('a[data-mode="compare"]').click();
+  const w = a.dom.window, ev = (x) => w.eval(x), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  check(!d.getElementById("setupChooser") && !["findSetup", "findA", "findB", "gxChange", "exploreGearing", "knowGearing"].some((id) => d.getElementById(id))
+    && !/Find a setup|Change setup|I know my gearing|exploring options/.test(d.body.textContent), "V10-01: no setup chooser, Find a setup, Change setup, or exploring/know-my-gearing toggle");
+  for (const [sel, edit, wheel, name] of [["preset", "editCustom", "presetWheel", "Explore Gears"], ["setupA", "editA", "setupAWheel", "Current Setup card"],
+    ["setupB", "editB", "setupBWheel", "Comparison Setup card"], ["gxPreset", "gxEdit", "gxPresetWheel", "Gears Explained"]]) {
+    const s = d.getElementById(sel), g = s && s.closest(".setup-choice, .setup-group, .gx-setup");
+    const help = g && g.querySelector("details.identify summary");
+    check(g && s.options.length > 0 && g.contains(d.getElementById(edit)) && g.contains(d.getElementById(wheel)) && help && help.textContent === "Help me identify my gearing"
+      && /^Wheel\/tire: /.test(d.getElementById(wheel).textContent),
+      `V10-01: ${name} has the preset dropdown, Edit, the wheel/tire line and "Help me identify my gearing" in one group`);
+  }
+  check(d.getElementById("copyCurrent").closest(".setup-group") === d.getElementById("setupB").closest(".setup-group"), "MATCH-003: Start from Current Setup sits in the Comparison card's picker group");
+  // V10-04: Edit dialog help, word for word, without the cassette-list words until the picker exists (V10-03)
+  const rear = d.getElementById("rearHelp"), paras = rear ? [...rear.querySelectorAll("p")].map((p) => p.textContent) : [];
+  check(d.querySelector("#customEditor details.identify") && paras.length === 3 && rear.querySelector("p:first-child > strong:first-child").textContent === "Not sure of every sprocket?"
+    && paras[0] === 'Not sure of every sprocket? Most spec sheets only list the range, like "11-34." Get the smallest and largest numbers right; they set your easiest and hardest gears, and those are what matter most for climbing and for top speed. Then make sure you have the right number of sprockets (count them, or check the "speeds," like 11-speed).'
+    && paras[1] === "If you don't know the middle sizes, fill in your best guess. Results for your easiest and hardest gears will be exact. Results for gears in between will be close, not exact."
+    && paras[2] === "Want to be sure? Each sprocket has its tooth count stamped on its face."
+    && d.getElementById("customRear").closest("div").contains(rear), "V10-04: Edit dialog has the identify help and the three-paragraph rear sprocket help under the rear field");
+  const pick = (id, value) => { const s = d.getElementById(id); s.focus(); s.value = value; s.dispatchEvent(new w.Event("change", { bubbles: true })); return s; };
+  const radios = (id) => [...d.querySelectorAll(`#${id} input[type=radio]`)];
+  const checkedValue = (id) => (radios(id).find((r) => r.checked) || {}).value;
+  // AT-063: a Mountain preset compared with a Road Current Setup defaults to its own 61-622 wheel
+  const before = ev("current().tire.join('-')");
+  pick("setupB", "mtb_51");
+  check(before === "28-622" && radios("setupBWheel").length === 2 && checkedValue("setupBWheel") === "typical" && ev("state.comparison.B.data.tire.join('-')") === "61-622",
+    "AT-063: Mountain preset as Comparison Setup with Road Current Setup shows the wheel choice, defaulting to the preset's 61-622 wheel");
+  radios("setupBWheel").find((r) => r.value === "keep").click();
+  check(ev("state.comparison.B.data.tire.join('-')") === "28-622" && checkedValue("setupBWheel") === "keep" && /^Wheel\/tire set to 700×28c/.test(d.getElementById("status").textContent),
+    "SETUP-005: switching the radio applies the kept wheel at once and says so");
+  // SETUP-006: choosing Current Setup keeps the current wheel by default, on every Current Setup picker
+  pick("preset", "mtb_52");
+  check(["presetWheel", "setupAWheel", "gxPresetWheel"].every((id) => radios(id).length === 2 && checkedValue(id) === "keep") && ev("current().tire.join('-')") === "28-622",
+    "SETUP-006: a Mountain preset for Current Setup keeps the current wheel by default, shown beside all three Current Setup pickers");
+  // Identical sizes: one line, no radios
+  pick("preset", "road_old_28");
+  check(radios("presetWheel").length === 0 && d.getElementById("presetWheel").textContent === "Wheel/tire: 700×28c (ISO 28-622)", "SETUP-006: identical sizes show one line and no radio group");
+  // A11Y-003: focus stays on the dropdown and one polite message says what changed
+  const liveBefore = d.getElementById("liveResults").textContent;
+  const s = pick("preset", "gravel_1x40");
+  const label = ev("presets.gravel_1x40.name"), others = [...d.querySelectorAll("[aria-live]")];
+  check(d.activeElement === s && d.getElementById("status").textContent === `Loaded ${label}. Wheel/tire: 700×28c (ISO 28-622).` && /^Loaded Gravel · 1×\d+ · Front 40 · Rear \d+–44\.$/.test(`Loaded ${label}.`)
+    && others.length > 0 && others.every((r) => r.getAttribute("aria-live") === "off"),
+    `A11Y-003: loading a preset keeps focus on the dropdown and announces once ("${d.getElementById("status").textContent}"), other live regions muted`);
+  await wait(800);
+  check(others.every((r) => r.getAttribute("aria-live") === "polite") && d.getElementById("liveResults").textContent === liveBefore, "A11Y-003: no second results announcement follows, and the live regions are restored");
+  // A custom setup a preset replaces stays in the dropdown as "Custom · …"
+  d.getElementById("editCustom").click();
+  d.getElementById("frontCount").value = "2"; d.getElementById("customFront").value = "34,50"; d.getElementById("customRear").value = "11,12,13,14,15,16,17,19,21,24,28";
+  d.getElementById("customForm").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+  const customName = ev("customLabel(current())");
+  pick("preset", "road_old_28");
+  const saved = [...d.getElementById("preset").options].find((o) => o.value === "last-custom");
+  check(ev("current().sourceId") === "road_old_28" && saved && saved.textContent === customName && /^Custom · 2×11/.test(customName), `after a preset replaces a custom setup, the dropdown keeps "${customName}"`);
+  pick("preset", "last-custom");
+  check(ev("current().sourceId") === null && ev("current().rear.join()") === "11,12,13,14,15,16,17,19,21,24,28" && d.getElementById("status").textContent === `Loaded ${customName}.`,
+    "choosing the kept custom setup restores it");
+
+  // A share link the way the old Share button made it, on the Compare screen
   const shared = new URL("https://site.test/calculator/");
   shared.searchParams.set("state", a.dom.window.eval("JSON.stringify(serializeState())"));
   shared.hash = "#/compare";

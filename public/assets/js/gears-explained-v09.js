@@ -900,6 +900,8 @@ function strictNumber(raw,min,max,integer=false){
 let state={elevation:'sea',ride:defaultRide(),units:'imperial',mode:'understanding',active:makePreset('road_current_5034'),baseline:makePreset('road_current_5034'),comparison:null};
 let teaching='';
 let editorTarget='active',editorReturn=null,announceTimer=null;
+// V10-01: the last custom setup a preset replaced, per target, and the wheel/tire choice offered after a preset loads.
+const lastCustom={active:null,B:null},wheelOffer={active:null,B:null},quieted=new Map();let offerSeq=0,quietTimer=null;
 const current=()=>state.active.data;
 const DENSITY_FACTOR=.3048**3/LB_KG, AREA_FACTOR=1/.09290304, MAX_SPEED=60*.44704;
 const elevationPresets={sea:{rho:1.225,imperial:'Sea level',metric:'Sea level'},ft3000:{rho:1.121033254824899,imperial:'3,000 ft',metric:'914 m'},ft5000:{rho:1.0555847775465552,imperial:'5,000 ft',metric:'1,524 m'},ft10000:{rho:.9047733717124179,imperial:'10,000 ft',metric:'3,048 m'}};
@@ -956,7 +958,9 @@ function refreshInputNotice(){ $('inputNotice').textContent=pendingErrors().leng
 function announce(){clearTimeout(announceTimer);announceTimer=setTimeout(()=>{const c=calculate(current(),state.active.fi,state.active.ri,state.ride);$('liveResults').textContent=`${$('selected').textContent}. Gear ratio ${c.ratio.toFixed(2)}. Distance per pedal turn ${distance(c.dev)}. Speed ${roadSpeed(c.v)}. Required cadence ${c.cadence.toFixed(1)} revolutions per minute. Power ${Math.round(c.pedal)} watts. ${$('cadenceGuidance').textContent} ${$('advisory').textContent}`;},180);}
 function fillPresetPicker(select,setup){
  const groups=new Map();select.replaceChildren();Object.entries(presets).forEach(([key,p])=>{if(!groups.has(p.group)){const group=el('optgroup');group.label=p.group;groups.set(p.group,group);select.append(group);}const option=el('option',p.name);option.value=key;groups.get(p.group).append(option);});
- if(!setup.data.sourceId){const option=el('option',setup.data.name);option.value='saved-custom';select.append(option);}
+ const target=state.comparison&&setup===state.comparison.B?'B':'active';
+ if(!setup.data.sourceId){const option=el('option',customLabel(setup.data));option.value='saved-custom';select.append(option);}
+ else if(lastCustom[target]){const option=el('option',customLabel(lastCustom[target].data));option.value='last-custom';select.append(option);}
  const custom=el('option','Custom drivetrain…');custom.value='edit-custom';select.append(custom);select.value=setup.data.sourceId||'saved-custom';
 }
 function createGearControls(){
@@ -998,7 +1002,7 @@ function explainShift(prev,next){
  return easier?`Easier gear: at the same pedaling pace, you go slower${zero?'.':' and need less power.'}`:`Harder gear: at the same pedaling pace, you go faster${zero?'.':' and need more power.'}`;
 }
 function shift(fi,ri){const p=current();if(fi<0||fi>=p.front.length||ri<0||ri>=p.rear.length)return;const previous=calculate(p,state.active.fi,state.active.ri,state.ride);state.active.fi=fi;state.active.ri=ri;teaching=explainShift(previous,calculate(p,fi,ri,state.ride));renderMain();renderCompare();keepGearInView();}
-function installActive(setup,resetBaseline=true){state.active=copy(setup);if(resetBaseline)state.baseline=copy(setup);if(state.comparison)state.comparison.A=state.active;fillPresetPicker($('preset'),state.active);createGearControls();renderMain();renderCompare();keepGearInView();}
+function installActive(setup,resetBaseline=true){state.active=copy(setup);if(resetBaseline)state.baseline=copy(setup);if(state.comparison)state.comparison.A=state.active;fillPresetPicker($('preset'),state.active);if($('gxPreset'))fillPresetPicker($('gxPreset'),state.active);renderWheelLines();createGearControls();renderMain();renderCompare();keepGearInView();}
 function renderRange(id,label,s,max){const container=$(id);container.replaceChildren();container.append(el('p',`${label}: ${distance(s.minDev)} to ${distance(s.maxDev)} per pedal turn`,'range-caption'));const track=el('div',undefined,'range-track'),segment=el('div',undefined,'range-segment');track.setAttribute('aria-hidden','true');segment.style.left=s.minDev/max*100+'%';segment.style.width=(s.maxDev-s.minDev)/max*100+'%';track.append(segment);container.append(track);}
 function renderCombined(A,B){
  const ga=numberedGears(A.data),gb=numberedGears(B.data),body=$('combinedBody');body.replaceChildren();
@@ -1016,7 +1020,7 @@ function renderCombined(A,B){
 }
 function renderCompare(){if(!state.comparison)return;state.comparison.A=state.active;
  const {A,B}=state.comparison,a=A.data,b=B.data,sa=summarize(a),sb=summarize(b);
- fillPresetPicker($('setupA'),A);fillPresetPicker($('setupB'),B);$('setupADetail').textContent=describe(a);$('setupBDetail').textContent=describe(b);
+ fillPresetPicker($('setupA'),A);fillPresetPicker($('setupB'),B);renderWheelLines();$('setupADetail').textContent=describe(a);$('setupBDetail').textContent=describe(b);
  const rows=[['Lowest distance per pedal turn',distance(sa.minDev),distance(sb.minDev)],['Highest distance per pedal turn',distance(sa.maxDev),distance(sb.maxDev)],['Gear range',Math.round(sa.range)+'%',Math.round(sb.range)+'%'],['Lowest gear ratio',sa.min.toFixed(2),sb.min.toFixed(2)]];
  $('compareBody').replaceChildren();rows.forEach(values=>{const tr=el('tr'),th=el('th',values[0]);th.scope='row';tr.append(th,el('td',values[1]),el('td',values[2]));$('compareBody').append(tr);});
  const near=Math.abs(sa.minDev-sb.minDev)<.001,lower=sa.minDev<sb.minDev?'Current Setup':'Comparison Setup',percent=Math.abs(sa.minDev-sb.minDev)/Math.max(sa.minDev,sb.minDev)*100;
@@ -1126,6 +1130,7 @@ function seedComparison(){if(!state.comparison){state.comparison={B:makePreset('
 function matchComparison(){const B=state.comparison.B,g=closestGear(B.data,activeCalculation().dev);B.fi=g.fi;B.ri=g.ri;B.origin='match';}
 function setMode(mode){if(!SCREENS.includes(mode))return;const leaving=state.mode;if(leaving==='explained'&&mode!=='explained')leaveGX();state.mode=mode;for(const m of SCREENS)$(m).hidden=mode!==m;document.querySelectorAll('nav a[data-mode]').forEach(b=>{if(b.dataset.mode===mode)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});document.title=TITLES[mode];if(sideView)syncDrivetrain(activeCalculation());syncGXMotion();$('status').textContent='';if(mode==='compare'){seedComparison();renderCompare();}if(mode==='climb')renderClimb();if(mode==='explained')renderGX();scrollTabIntoView();}
 function resetActive(){
+ wheelOffer.active=wheelOffer.B=null;lastCustom.active=lastCustom.B=null;
  state.ride=defaultRide();state.elevation='sea';transferredCadence=false;transferredSpeed=false;state.active=makePreset('road_current_5034');state.baseline=copy(state.active);climbTarget=180;climbCadence=75;targetEnabled=false;$('targetContext').checked=false;
  startSpeedInput();teaching=initialLesson();
  for(const input of document.querySelectorAll('input[aria-invalid="true"]')){input.setAttribute('aria-invalid','false');const e=$(input.id+'Error');if(e)e.textContent='';}
@@ -1148,7 +1153,7 @@ function applyCustom(event){
 }
 
 // Runtime additions, installed after the original controls are wired.
-let climbTarget=180,climbCadence=75,targetEnabled=false,chooserTarget='active',chooserReturn=null,chooserPath='explore',wheelConfirmed=false;
+let climbTarget=180,climbCadence=75,targetEnabled=false;
 const baseRenderMain=renderMain,baseRenderCompare=renderCompare,baseSyncDrive=syncDriveInputs,baseSyncRide=syncRideInputs,baseOpenEditor=openEditor;
 renderMain=function(){baseRenderMain();if(!teaching)$('explainText').textContent=initialLesson();$('frontGears').hidden=$('frontLabel').hidden=current().front.length===1;const c=activeCalculation();$('cadenceResult').textContent=Math.round(c.cadence)+' RPM';$('powerFlag').textContent='';const guidance=powerGuidance(c,state.ride,climbTarget,targetEnabled);$('powerFlag').textContent=guidance.flag;$('powerFlag').dataset.flag=guidance.id;$('powerBand').textContent=guidance.band;
  $('pedalingState').textContent=c.v===0?'Stopped':c.wheel<=0?'Coasting or braking':'Pedaling at the selected speed';
@@ -1216,12 +1221,6 @@ function renderClimb(){if(!$('climb'))return;const active=document.activeElement
  }catch(e){$('climbResult').hidden=true;$('climbError').textContent=e.message;}
 }
 function updateClimb(id){try{const n=strictNumber($(id).value,...(id==='climbGrade'?[0,20]:id==='climbPower'?[50,500]:[60,90]));if(id==='climbGrade'){state.ride.grade=n;writeValue('grade',n);setError('grade','');}if(id==='climbPower')climbTarget=n;if(id==='climbCadence')climbCadence=n;$(id).setAttribute('aria-invalid','false');$('climbError').textContent='';renderMain();renderCompare();renderClimb();}catch(e){$(id).setAttribute('aria-invalid','true');$('climbError').textContent=e.message+' Results retain the last valid settings.';}}
-function openChooser(target,returnFocus,selected){chooserTarget=target==='A'?'active':target;chooserReturn=returnFocus;chooserPath='explore';$('chooserTitle').textContent=chooserTarget==='active'?'Choose Current Setup':'Choose Comparison Setup';$('knownFields').hidden=true;$('exploreFields').hidden=false;$('knowGearing').setAttribute('aria-pressed','false');$('exploreGearing').setAttribute('aria-pressed','true');for(const id of ['filterFront','filterCount','filterRange'])$(id).value='';$('filterCategory').value='';renderChooser(selected);$('chooserError').textContent='';$('setupChooser').showModal();$('exploreGearing').focus();}
-function renderChooser(selected){const select=$('chooserResults'),prior=selected||select.value;select.replaceChildren();const front=$('filterFront').value.replace(/\s/g,'').split(/[\/,]/).filter(Boolean).map(Number).sort((a,b)=>a-b),count=$('filterCount').value,range=$('filterRange').value.replace(/[–—]/g,'-').replace(/\s/g,''),category=$('filterCategory').value;
- for(const [key,p] of Object.entries(presets)){if(chooserPath==='known'&&((front.length&&front.join()!==p.front.join())||(count&&Number(count)!==p.rear.length)||(range&&range!==`${p.rear[0]}-${p.rear.at(-1)}`)))continue;if(chooserPath==='explore'&&category&&p.category!==category)continue;const o=el('option',presetLabel(p));o.value=key;select.append(o);}
- if([...select.options].some(o=>o.value===prior))select.value=prior;renderChooserDetail();}
-function renderChooserDetail(){const p=presets[$('chooserResults').value];$('chooserDetails').textContent=p?describe(p)+' Full rear sequence: '+p.rear.join(', ')+'.':'No example matches these details. Use Enter components to provide your full sequence.';$('applyChooser').disabled=!p;renderWheelChoice(p);}
-function closeChooser(){$('setupChooser').close();chooserReturn?.focus();}
 function nearOverlap(rows,i){return (i>0&&rows[i].ratio/rows[i-1].ratio-1<=.03)||(i<rows.length-1&&rows[i+1].ratio/rows[i].ratio-1<=.03);}
 
 // Validated URL sharing. State remains local and is never uploaded by this file.
@@ -1232,19 +1231,14 @@ function loadShared(){const raw=new URLSearchParams(location.search).get('state'
 
 function installV07(){
  // Replace preset listeners rather than letting the prior arbitrary selection run.
- for(const [id,target] of [['preset','active'],['setupA','active'],['setupB','B']]){const old=$(id),select=old.cloneNode(true);old.replaceWith(select);select.addEventListener('change',()=>{if(select.value==='edit-custom'){fillPresetPicker(select,target==='active'?state.active:state.comparison.B);openEditor(target,select);}else if(presets[select.value]){const key=select.value;fillPresetPicker(select,target==='active'?state.active:state.comparison.B);openChooser(target,select,key);}});}
+ for(const [id,target] of [['preset','active'],['setupA','active'],['setupB','B'],['gxPreset','active']]){const old=$(id),select=old.cloneNode(true);old.replaceWith(select);select.addEventListener('change',()=>pickFromList(select,target));}
  for(const side of ['A','B']){const old=$('compareGear'+side),select=old.cloneNode(true);old.replaceWith(select);select.addEventListener('change',()=>{const [fi,ri]=select.value.split(':').map(Number);if(side==='A')shift(fi,ri);else{state.comparison.B.fi=fi;state.comparison.B.ri=ri;state.comparison.B.origin='manual';renderCompare();}});}
  $('rideSlider').addEventListener('input',()=>{const id=state.ride.inputMode==='speed'?'desiredSpeed':'cadence',sl=$('rideSlider'),v=Number(sl.value),max=Number(sl.max);$(id).value=String(id==='desiredSpeed'?(v>=max-.25?max:Math.round(v*2)/2):v);updateRide(id);});
  $('rideSlider').addEventListener('keydown',e=>{if(state.ride.inputMode!=='speed'||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();const sl=$('rideSlider'),max=Number(sl.max),v=Number(sl.value);$('desiredSpeed').value=String(e.key==='Home'?0:e.key==='End'?max:Math.max(0,Math.min(max,v+(['ArrowLeft','ArrowDown'].includes(e.key)?-.5:.5))));updateRide('desiredSpeed');});
  $('gradeSlider').addEventListener('input',()=>{$('grade').value=$('gradeSlider').value;updateRide('grade');});
- $('matchCurrent').addEventListener('click',()=>{matchComparison();renderCompare();});$('copyCurrent').addEventListener('click',()=>{seedComparison();state.comparison.B=copy(state.active);state.comparison.B.origin='copy';state.comparison.bikeKg=state.ride.bikeKg;renderCompare();$('status').textContent='Current Setup copied. You can now edit Comparison Setup independently.';});
- for(const [id,target] of [['findSetup','active'],['findA','active'],['findB','B']])$(id).addEventListener('click',()=>openChooser(target,$(id)));
+ $('matchCurrent').addEventListener('click',()=>{matchComparison();renderCompare();});$('copyCurrent').addEventListener('click',()=>{wheelOffer.B=null;seedComparison();state.comparison.B=copy(state.active);state.comparison.B.origin='copy';state.comparison.bikeKg=state.ride.bikeKg;renderCompare();$('status').textContent='Current Setup copied. You can now edit Comparison Setup independently.';});
  for(const id of ['climbGrade','climbPower','climbCadence'])$(id).addEventListener('input',()=>updateClimb(id));
  $('climbConditionsButton').addEventListener('click',()=>{navigate('understanding');$('grade').focus();});$('targetContext').addEventListener('change',()=>{targetEnabled=$('targetContext').checked;renderMain();renderCompare();});$('editTarget').addEventListener('click',()=>{navigate('climb');$('climbPower').focus();});
- $('knowGearing').addEventListener('click',()=>{chooserPath='known';$('knownFields').hidden=false;$('exploreFields').hidden=true;$('knowGearing').setAttribute('aria-pressed','true');$('exploreGearing').setAttribute('aria-pressed','false');renderChooser();});
- $('exploreGearing').addEventListener('click',()=>{chooserPath='explore';$('knownFields').hidden=true;$('exploreFields').hidden=false;$('knowGearing').setAttribute('aria-pressed','false');$('exploreGearing').setAttribute('aria-pressed','true');renderChooser();});
- for(const id of ['filterFront','filterCount','filterRange','filterCategory'])$(id).addEventListener('input',()=>renderChooser());$('chooserResults').addEventListener('change',renderChooserDetail);$('closeChooser').addEventListener('click',closeChooser);$('setupChooser').addEventListener('cancel',e=>{e.preventDefault();closeChooser();});
- $('applyChooser').addEventListener('click',()=>{loadPresetFor(chooserTarget,$('chooserResults').value,wheelKeepChosen());closeChooser();});$('chooserCustom').addEventListener('click',()=>{closeChooser();openEditor(chooserTarget,chooserReturn);});
  // Share settings removed from the header (interim; FUNC-011 deferred to the redesign). ?state= links still load (loadShared).
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>syncDrivetrain(activeCalculation()));
  $('motionToggle').addEventListener('click',()=>{motionPaused=!motionPaused;syncDrivetrain(activeCalculation());});
@@ -1414,17 +1408,47 @@ function renderClimbTarget(){
  $('climbPowerMsg').replaceChildren();if(t)$('climbPowerMsg').append(el('span',`${climbTarget} W is ${t.phrase}.`,'pwr pwr-'+t.level));
 }
 
-// ---------- setup chooser wheel choice (SETUP-005, SETUP-006) ----------
-function renderWheelChoice(p){
- const box=$('wheelChoice');if(!p){box.hidden=true;return;}box.hidden=false;
- const own=current(),ownLabel=tireLabel(own),presetTire=tireLabel({tire:p.tire}),same=own.tire.join(',')===p.tire.join(',')&&!own.measuredM;
- $('wheelKeepText').textContent=`Keep my current wheel/tire (${ownLabel}${own.measuredM?', measured':''})`;
- $('wheelTypicalText').textContent=`Use this bike’s typical wheel/tire (${presetTire})`;
- $('wheelRadios').hidden=same;$('wheelSame').hidden=!same;$('wheelSame').textContent=`Wheel/tire: ${ownLabel}`;
- const keep=chooserTarget==='active'?true:p.category===own.category;
- $('wheelKeep').checked=keep;$('wheelTypical').checked=!keep;
+// ---------- V10-01: preset picker control group (SETUP-002, SETUP-005, SETUP-006, A11Y-003) ----------
+// Picking a preset loads it at once. Focus stays on the dropdown, and one polite status message says what changed.
+const WHEEL_LINES=[['presetWheel','active'],['setupAWheel','active'],['gxPresetWheel','active'],['setupBWheel','B']];
+function targetSetup(target){return target==='active'?state.active:state.comparison&&state.comparison.B;}
+function customLabel(d){return presetLabel({...d,category:'Custom'});}
+function sameTire(a,b){return a[0]===b[0]&&a[1]===b[1];}
+// The offer stays while the target still holds that preset with one of the two offered wheels.
+function liveOffer(target){const o=wheelOffer[target],s=targetSetup(target),p=o&&presets[o.key];if(!o||!s||!p||s.data.sourceId!==o.key)return null;if(s.data.front.join()!==p.front.join()||s.data.rear.join()!==p.rear.join())return null;return sameTire(s.data.tire,o.keepTire)||sameTire(s.data.tire,o.presetTire)?o:null;}
+function renderWheelLines(){
+ for(const [id,target] of WHEEL_LINES){const box=$(id);if(!box)continue;const s=targetSetup(target);if(!s){box.replaceChildren();delete box.dataset.offer;continue;}
+  const o=liveOffer(target);
+  if(!o){const text=`Wheel/tire: ${tireLabel(s.data)}${s.data.measuredM?', measured':''}`;if(box.dataset.offer||box.textContent!==text){delete box.dataset.offer;box.replaceChildren(el('p',text));}continue;}
+  if(box.dataset.offer!==String(o.id)){box.dataset.offer=String(o.id);const set=el('fieldset',undefined,'wheel-choice');set.append(el('legend','Wheel and tire'));
+   for(const [value,text] of [['keep',`Keep my current wheel/tire (${tireLabel({tire:o.keepTire})}${o.keepMeasured?', measured':''})`],['typical',`Use this bike’s typical wheel/tire (${tireLabel({tire:o.presetTire})})`]]){const label=el('label',undefined,'radio'),input=el('input');input.type='radio';input.name=id+'Pick';input.value=value;input.addEventListener('change',()=>{if(input.checked)chooseWheel(target,value);});label.append(input,el('span',text));set.append(label);}
+   set.append(el('p','A larger wheel travels farther per pedal turn, so using the wrong size misstates distance, speed, and cadence.','hint'));box.replaceChildren(set);}
+  const typical=sameTire(s.data.tire,o.presetTire)&&s.data.measuredM==null;for(const input of box.querySelectorAll('input'))input.checked=(input.value==='typical')===typical;
+ }
 }
-function wheelKeepChosen(){return $('wheelRadios').hidden?false:$('wheelKeep').checked;}
+// One announcement per change (A11Y-003): the other live regions are muted while the change renders.
+function sayOnce(message,fn){
+ for(const r of document.querySelectorAll('[aria-live]')){if(r.id==='status'||quieted.has(r))continue;quieted.set(r,r.getAttribute('aria-live'));r.setAttribute('aria-live','off');}
+ try{fn();}finally{clearTimeout(announceTimer);$('status').textContent=message;clearTimeout(quietTimer);quietTimer=setTimeout(()=>{for(const [r,v] of quieted)r.setAttribute('aria-live',v);quieted.clear();},600);}
+}
+function showSetup(target,setup){if(target==='active')installActive(setup);else{state.comparison.B=setup;renderCompare();}renderGX();renderClimb();}
+function pickFromList(select,target){
+ const key=select.value;if(target==='B')seedComparison();const setup=targetSetup(target);
+ if(key==='edit-custom'){fillPresetPicker(select,setup);openEditor(target,select);return;}
+ const forB=target==='B'?' as Comparison Setup':'';
+ if(key==='last-custom'&&lastCustom[target]){const saved=lastCustom[target];lastCustom[target]=null;sayOnce(`Loaded ${customLabel(saved.data)}${forB}.`,()=>showSetup(target,saved));return;}
+ const p=presets[key];if(!p)return;
+ if(!setup.data.sourceId)lastCustom[target]=copy(setup);
+ const own=current(),same=sameTire(own.tire,p.tire)&&!own.measuredM,keep=!same&&(target==='active'||p.category===own.category);
+ wheelOffer[target]=same?null:{id:++offerSeq,key,keepTire:[...own.tire],keepMeasured:own.measuredM??null,presetTire:[...p.tire]};
+ const wheel=same?'':` Wheel/tire: ${tireLabel({tire:keep?own.tire:p.tire})}${keep&&own.measuredM?', measured':''}.`;
+ sayOnce(`Loaded ${p.name}${forB}.${wheel}`,()=>loadPresetFor(target,key,keep));
+}
+function chooseWheel(target,value){
+ const o=liveOffer(target);if(!o)return;const s=copy(targetSetup(target));
+ if(value==='keep'){s.data.tire=[...o.keepTire];s.data.measuredM=o.keepMeasured;}else{s.data.tire=[...o.presetTire];s.data.measuredM=null;}
+ sayOnce(`Wheel/tire set to ${tireLabel(s.data)}${s.data.measuredM?', measured':''}.`,()=>showSetup(target,s));
+}
 
 // ---------- theme (THEME-001, FUNC-012) ----------
 function applyTheme(t){document.documentElement.dataset.theme=t;const b=$('themeToggle');b.textContent=t==='dark'?'Light theme':'Dark theme';b.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');}
@@ -1478,7 +1502,7 @@ function gxExplain(b,a,info){
 function renderGX(){
  if(!$('explained'))return;
  const p=current(),a=state.active,c=activeCalculation(),rows=numberedGears(p);
- $('gxSetupName').textContent=presetLabel(p,true)+' · '+tireLabel(p);
+ fillPresetPicker($('gxPreset'),state.active);renderWheelLines();
  $('gxGearChip').textContent=gearId(p,a.fi,a.ri);
  if(state.mode!=='explained'&&!gxView)return;
  ensureGX();
@@ -1541,7 +1565,6 @@ function installV09(){
  $('gxPedal').addEventListener('click',()=>{gxGoalsPedal=true;gxView&&gxView.pedal(1);});
  $('gxPlay').addEventListener('click',()=>{ensureGX();if(gxView.isPlaying()){gxView.pause();$('gxPlay').textContent='Play';gxWasPlaying=false;}else{gxView.play();$('gxPlay').textContent='Pause';gxWasPlaying=true;}});
  $('gxSpeed').addEventListener('input',e=>{gxView&&gxView.setCadence(+e.target.value);});
- $('gxChange').addEventListener('click',()=>openChooser('active',$('gxChange')));
  $('gxEdit').addEventListener('click',()=>openEditor('active',$('gxEdit')));
  document.addEventListener('visibilitychange',syncGXMotion);
  gxSay('<p>Press a shifter. Watch three things: the chain moving to a new sprocket, the rear wheel speeding up or slowing down, and the derailleur cage swinging.</p>');

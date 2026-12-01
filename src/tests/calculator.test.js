@@ -80,6 +80,10 @@ async function load(address) {
     check(frozen && !/delete\s+presets|presets(\.[\w$]+|\[[^\]]+\])\.(rear|front|tire|name)\s*=/.test(src), "AT-077/PRESET-003: no load-time overrides (tables frozen; no code assigns to a preset)");
     const names = list.map((p) => p.name);
     check(new Set(names).size === names.length && list.every((p) => p.name.includes(`Rear ${p.rear[0]}–${p.rear.at(-1)}`)), "SETUP-001: every dropdown entry reads differently and shows its rear endpoints");
+    const sram1052 = list.filter((p) => ["sram_xs_ttype_12_10_52", "sram_xg1275_12_10_52"].includes(p.cassette));
+    check(sram1052.length === 5 && sram1052.every((p) => p.name.endsWith(p.cassette === "sram_xs_ttype_12_10_52" ? " · T-Type" : " · XG-1275"))
+      && list.filter((p) => / · (T-Type|XG-1275)$/.test(p.name)).length === 5 && pre["mtb-1x12-32-1052"].name === "Mountain · 1×12 · Front 32 · Rear 10–52 · XG-1275",
+      "PRESET-003/CAT-005: every SRAM 10–52 option, and only those, ends in its cassette (T-Type or XG-1275)");
     check(EXPECT.order.every((k, i) => ids[i] === k), "presets in spec order, baselines first");
     // V10-03: the two SRAM 10–52 cassettes read differently; the tire-only near-duplicate is gone; three catalog labels name more models
     check(pre["mtb-1x12-30-ttype"].name === "Mountain · 1×12 · Front 30 · Rear 10–52 · T-Type" && pre["mtb-1x12-30-1052"].name === "Mountain · 1×12 · Front 30 · Rear 10–52 · XG-1275"
@@ -152,6 +156,8 @@ async function load(address) {
       && /^Wheel\/tire: /.test(d.getElementById(wheel).textContent),
       `V10-01: ${name} has the preset dropdown, Edit, the wheel/tire line and "Help me identify my gearing" in one group`);
   }
+  check([...d.querySelectorAll("details.identify")].length === 5 && [...d.querySelectorAll("details.identify")].every((x) => [...x.querySelectorAll("p")].some((p) => p.textContent === "Got a SRAM 10-52 cassette? There are two kinds. Count the teeth on the second-largest sprocket: 44 means Eagle Transmission (T-Type), 42 means the older Eagle. The model number on the cassette tells you too: XS-12xx is T-Type, XG-12xx is the older Eagle." && p.firstElementChild && p.firstElementChild.tagName === "STRONG" && p.firstElementChild.textContent === "Got a SRAM 10-52 cassette?")),
+    "SETUP-002: \"Help me identify my gearing\" has the SRAM 10-52 paragraph, word for word, in all five places");
   check(d.getElementById("copyCurrent").closest(".setup-group") === d.getElementById("setupB").closest(".setup-group"), "MATCH-003: Start from Current Setup sits in the Comparison card's picker group");
   // V10-04: Edit dialog help, word for word (the cassette-list words came back with the V10-03 picker)
   const rear = d.getElementById("rearHelp"), paras = rear ? [...rear.querySelectorAll("p")].map((p) => p.textContent) : [];
@@ -187,7 +193,8 @@ async function load(address) {
   const before = ev("current().tire.join('-')");
   pick("setupB", "mtb-1x12-32-1051");
   check(before === "28-622" && radios("setupBWheel").length === 2 && checkedValue("setupBWheel") === "typical"
-    && d.querySelector("#setupBWheel input[value=keep]").parentElement.textContent === "Keep the wheel/tire from Current Setup (700×28c (ISO 28-622))" && ev("state.comparison.B.data.tire.join('-')") === "61-622",
+    && d.querySelector("#setupBWheel input[value=keep]").parentElement.textContent === "Keep the wheel/tire from Current Setup: 700×28c (ISO 28-622)"
+    && d.querySelector("#setupBWheel input[value=typical]").parentElement.textContent === "Use this bike’s typical wheel/tire: 29×2.4 in (ISO 61-622)" && ev("state.comparison.B.data.tire.join('-')") === "61-622",
     "AT-063: Mountain preset as Comparison Setup with Road Current Setup shows the wheel choice, defaulting to the preset's 61-622 wheel");
   radios("setupBWheel").find((r) => r.value === "keep").click();
   check(ev("state.comparison.B.data.tire.join('-')") === "28-622" && checkedValue("setupBWheel") === "keep" && /^Wheel\/tire set to 700×28c/.test(d.getElementById("status").textContent),

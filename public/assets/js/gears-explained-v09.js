@@ -836,13 +836,15 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
 function deepFreeze(o){for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o);}
-// Builds the preset objects from PRESET_TABLE. The option text is the SETUP-001 label; where two options would read the same,
-// it adds the cassette model, or the tire when the cassette is the same too.
+// Builds the preset objects from PRESET_TABLE. The option text is the SETUP-001 label. It adds the cassette model when the
+// cassette shares its speed count and endpoints with another catalog entry (CAT-005), and, as a fallback, wherever two
+// options would still read the same (the cassette model, or the tire when the cassette is the same too).
 function buildPresets(table){
  const out={};
  for(const [id,category,front,rear,tire,status] of table){const cassette=typeof rear==='string'?rear:null;
   out[id]={category,group:category,front:front.split('/').map(Number).sort((a,b)=>a-b),rear:cassette?catalog[cassette].teeth:rear,tire:tire.split('-').map(Number),status,cassette};}
- const byName=new Map();for(const p of Object.values(out)){p.name=presetLabel(p);byName.set(p.name,[...(byName.get(p.name)||[]),p]);}
+ const twin=id=>{const c=catalog[id];return Object.entries(catalog).some(([k,o])=>k!==id&&o.speeds===c.speeds&&o.teeth[0]===c.teeth[0]&&o.teeth.at(-1)===c.teeth.at(-1));};
+ const byName=new Map();for(const p of Object.values(out)){p.name=presetLabel(p)+(p.cassette&&twin(p.cassette)?' · '+catalog[p.cassette].short:'');byName.set(p.name,[...(byName.get(p.name)||[]),p]);}
  for(const same of byName.values())if(same.length>1){const shorts=same.map(p=>p.cassette?catalog[p.cassette].short:'own sequence'),distinct=new Set(shorts).size===same.length;same.forEach((p,i)=>{p.name+=' · '+(distinct?shorts[i]:`ISO ${p.tire[0]}-${p.tire[1]}`);});}
  return deepFreeze(out);
 }
@@ -1487,7 +1489,7 @@ function renderWheelLines(){
   const o=liveOffer(target);
   if(!o){const text=`Wheel/tire: ${tireLabel(s.data)}${s.data.measuredM?', measured':''}`;if(box.dataset.offer||box.textContent!==text){delete box.dataset.offer;box.replaceChildren(el('p',text));}continue;}
   if(box.dataset.offer!==String(o.id)){box.dataset.offer=String(o.id);const set=el('fieldset',undefined,'wheel-choice');set.append(el('legend','Wheel and tire'));
-   for(const [value,text] of [['keep',`Keep the wheel/tire from Current Setup (${tireLabel({tire:o.keepTire})}${o.keepMeasured?', measured':''})`],['typical',`Use this bike’s typical wheel/tire (${tireLabel({tire:o.presetTire})})`]]){const label=el('label',undefined,'radio'),input=el('input');input.type='radio';input.name=id+'Pick';input.value=value;input.addEventListener('change',()=>{if(input.checked)chooseWheel(target,value);});label.append(input,el('span',text));set.append(label);}
+   for(const [value,text] of [['keep',`Keep the wheel/tire from Current Setup: ${tireLabel({tire:o.keepTire})}${o.keepMeasured?', measured':''}`],['typical',`Use this bike’s typical wheel/tire: ${tireLabel({tire:o.presetTire})}`]]){const label=el('label',undefined,'radio'),input=el('input');input.type='radio';input.name=id+'Pick';input.value=value;input.addEventListener('change',()=>{if(input.checked)chooseWheel(target,value);});label.append(input,el('span',text));set.append(label);}
    set.append(el('p','A larger wheel travels farther per pedal turn, so using the wrong size misstates distance, speed, and cadence.','hint'));box.replaceChildren(set);}
   const typical=sameTire(s.data.tire,o.presetTire)&&s.data.measuredM==null;for(const input of box.querySelectorAll('input'))input.checked=(input.value==='typical')===typical;
  }

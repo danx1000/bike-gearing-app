@@ -119,11 +119,11 @@ Ranges are inclusive. Imperial defaults define the same physical values in Metri
 
 **SETUP-006 [ALL]** Default the SETUP-005 choice as follows. Loading a preset into Current Setup: keep the current wheel/tire. Loading a preset into Comparison Setup: keep the current wheel/tire when the preset category matches Current Setup's category, otherwise use the preset's typical wheel/tire. When both sizes are identical, and whenever no preset has just loaded, the wheel/tire line is one line stating the size, with no radio group. Keeping a wheel also keeps any measured circumference under SETUP-004. Help text explains that a larger wheel travels farther per pedal turn, so using the wrong size misstates distance, speed, and cadence.
 
-**SETUP-007 [ALL]** The Edit dialog, for Current Setup and Comparison Setup, shows "Help me identify my gearing" (SETUP-002) beside the chainring and rear sprocket fields, and this help under the rear sprocket field, word for word, with the first sentence bold:
+**SETUP-007 [ALL]** The Edit dialog, for Current Setup and Comparison Setup, shows "Help me identify my gearing" (SETUP-002) beside the chainring and rear sprocket fields, and, under the rear sprocket field, a "Cassette (optional)" dropdown and this help, word for word, with the first sentence bold. The dropdown lists the catalog cassettes (CAT-001) with as many sprockets as the rear field holds, or every cassette grouped by speed when the field holds no valid count. Choosing one fills the rear field and is announced politely (A11Y-003); the setup is still a custom setup once applied (CAT-003):
 
 > **Not sure of every sprocket?** Most spec sheets only list the range, like "11-34." Get the smallest and largest numbers right; they set your easiest and hardest gears, and those are what matter most for climbing and for top speed. Then make sure you have the right number of sprockets (count them, or check the "speeds," like 11-speed).
 >
-> If you don't know the middle sizes, fill in your best guess. Results for your easiest and hardest gears will be exact. Results for gears in between will be close, not exact.
+> If you don't know the middle sizes, pick a cassette with the same range from the list, or fill in your best guess. Results for your easiest and hardest gears will be exact. Results for gears in between will be close, not exact.
 >
 > Want to be sure? Each sprocket has its tooth count stamped on its face.
 
@@ -164,7 +164,7 @@ Place the Easier button before the Harder button in reading order. Disable unava
 
 **CAT-005 [ALL]** When two models share endpoints and speed count but differ in intermediate sprockets, the catalog keeps separate entries and a preset names the one it represents. If a source does not say which model a bike uses, the preset is Representative.
 
-Verified catalog entries as of October 15, 2026:
+Verified catalog entries as of October 15, 2026, with the six V10-03 entries and three label updates reviewed November 29, 2026:
 
 | **Catalog ID** | **Cassette** | **Speeds** | **Sprockets** |
 | --- | --- | --- | --- |
@@ -173,16 +173,22 @@ Verified catalog entries as of October 15, 2026:
 | shimano_hg500_10_11_34 | Shimano CS-HG500-10 11–34 | 10 | 11, 13, 15, 17, 19, 21, 23, 26, 30, 34 |
 | shimano_lg300_10_11_48 | Shimano CUES LG300 and LG400 11–48 | 10 | 11, 13, 15, 17, 20, 23, 28, 34, 41, 48 |
 | shimano_hg700_11_11_34 | Shimano CS-HG700-11 11–34 | 11 | 11, 13, 15, 17, 19, 21, 23, 25, 27, 30, 34 |
-| shimano_r7100_12_11_34 | Shimano 105 CS-R7100-12 11–34 | 12 | 11, 12, 13, 14, 15, 17, 19, 21, 24, 27, 30, 34 |
+| shimano_r7100_12_11_34 | Shimano 105 CS-R7100-12 and Ultegra CS-R8101 11–34 | 12 | 11, 12, 13, 14, 15, 17, 19, 21, 24, 27, 30, 34 |
 | shimano_hg710_12_11_36 | Shimano CS-HG710-12 11–36 | 12 | 11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 32, 36 |
 | shimano_m8100_12_10_45 | Shimano XT CS-M8100-12 10–45 | 12 | 10, 12, 14, 16, 18, 21, 24, 28, 32, 36, 40, 45 |
 | shimano_m8100_12_10_51 | Shimano XT CS-M8100-12 10–51 | 12 | 10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 51 |
 | sram_pg1231_12_11_44 | SRAM Apex XPLR PG-1231 11–44 | 12 | 11, 12, 13, 15, 17, 19, 21, 24, 28, 32, 38, 44 |
-| sram_pg1210_12_11_50 | SRAM SX and NX Eagle PG-1210 11–50 | 12 | 11, 13, 15, 17, 19, 22, 25, 28, 32, 36, 42, 50 |
-| sram_xg1275_12_10_50 | SRAM GX Eagle XG-1275 10–50 | 12 | 10, 12, 14, 16, 18, 21, 24, 28, 32, 36, 42, 50 |
+| sram_pg1210_12_11_50 | SRAM SX and NX Eagle PG-1210, NX Eagle PG-1230 11–50 | 12 | 11, 13, 15, 17, 19, 22, 25, 28, 32, 36, 42, 50 |
+| sram_xg1275_12_10_50 | SRAM GX Eagle XG-1275 and X01 Eagle XG-1295 10–50 | 12 | 10, 12, 14, 16, 18, 21, 24, 28, 32, 36, 42, 50 |
 | sram_xg1275_12_10_52 | SRAM GX Eagle XG-1275 10–52 | 12 | 10, 12, 14, 16, 18, 21, 24, 28, 32, 36, 42, 52 |
 | sram_xg1270_12_10_36 | SRAM Force XG-1270 10–36 | 12 | 10, 11, 12, 13, 15, 17, 19, 21, 24, 28, 32, 36 |
 | sram_xplr_13_10_46 | SRAM XPLR 10–46 (Rival XG-1351, Force XG-1371, Red XG-1391) | 13 | 10, 11, 12, 13, 15, 17, 19, 21, 24, 28, 32, 38, 46 |
+| shimano_r8101_12_11_30 | Shimano Ultegra CS-R8101 / R8100 11–30 | 12 | 11, 12, 13, 14, 15, 16, 17, 19, 21, 24, 27, 30 |
+| sram_xg_12_10_33 | SRAM XG-1270 (Force) and XG-1290 (Red) 10–33 | 12 | 10, 11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 33 |
+| sram_xs_ttype_12_10_52 | SRAM Eagle Transmission (T-Type) XS-1270, XS-1275, XS-1295, XS-1297, XS-1299 10–52 | 12 | 10, 12, 14, 16, 18, 21, 24, 28, 32, 38, 44, 52 |
+| shimano_lg400_11_11_50 | Shimano CUES CS-LG400-11 / LG700-11 11–50 | 11 | 11, 13, 15, 17, 20, 23, 26, 30, 36, 43, 50 |
+| shimano_lg400_11_11_45 | Shimano CUES CS-LG400-11 / LG700-11 11–45 | 11 | 11, 13, 15, 17, 20, 23, 26, 30, 34, 39, 45 |
+| shimano_lg300_9_11_46 | Shimano CUES CS-LG300-9 / LG400-9 11–46 | 9 | 11, 13, 15, 17, 20, 23, 28, 36, 46 |
 
 Two entries carry limits on what was checked. The Shimano 10–51 sequence was confirmed on the XT cassette; Deore CS-M6100 and SLX CS-M7100 cassettes share the published 10–51 range but were not individually checked. The SRAM 10–36 sequence was confirmed on Force XG-1270; Rival XG-1250 shares the published 10–36 range but was not individually checked.
 
@@ -200,29 +206,48 @@ Two entries carry limits on what was checked. The Shimano 10–51 sequence was c
 | road-2x11-5034-1132 | Road · 2×11 | 50/34 | Embedded 11, 12, 13, 14, 16, 18, 20, 22, 25, 28, 32 | 28-622 | Representative | Carried from v0.7 |
 | road-2x11-5236-1128 | Road · 2×11 | 52/36 | Embedded 11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 28 | 28-622 | Representative | Carried from v0.7 |
 | road-2x11-5339-1128 | Road · 2×11 | 53/39 | Embedded 11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 28 | 25-622 | Representative | Carried from v0.7 |
+| road-2x12-5236-r8101 | Road · 2×12 | 52/36 | Catalog shimano_r8101_12_11_30 | 28-622 | Verified | Trek Madone SLR 7 Gen 8 (2025, 2026), Ultegra Di2, 700x28. Specialized Tarmac SL8 Pro and Expert Ultegra Di2 (2026) use the same gearing on 26 mm |
+| road-2x12-4835-sram1033 | Road · 2×12 | 48/35 | Catalog sram_xg_12_10_33 | 26-622 | Verified | Specialized S-Works Tarmac SL8 SRAM Red AXS (2024), XG-1290 10-33, 700x26 |
+| road-2x12-4633-sram1036 | Road · 2×12 | 46/33 | Catalog sram_xg1270_12_10_36 | 32-622 | Representative | Specialized Roubaix SL8 Expert Rival AXS (2026), 700x32; Argon 18 Krypton Rival AXS, 32-622. Both list Rival XG-1250 10-36, which v0.9 records as sharing the range with XG-1270 but not individually checked (CAT-005) |
 | gravel-1x13-40-xplr | Gravel · 1×13 | 40 | Catalog sram_xplr_13_10_46 | 40-622 | Verified | Checkpoint SL 6 AXS and SL 7 AXS (2026) |
 | gravel-1x12-40-grx1045 | Gravel · 1×12 | 40 | Catalog shimano_m8100_12_10_45 | 40-622 | Verified | Shimano GRX RX820 1×12 specification |
 | gravel-1x12-40-grx1051 | Gravel · 1×12 | 40 | Catalog shimano_m8100_12_10_51 | 40-622 | Verified | Shimano GRX RX820 1×12 specification |
 | gravel-2x12-4831-grx | Gravel · 2×12 | 48/31 | Catalog shimano_hg710_12_11_36 | 40-622 | Verified | Shimano GRX RX820 2×12 specification |
 | gravel-2x11-4630-grx | Gravel · 2×11 | 46/30 | Catalog shimano_hg700_11_11_34 | 38-622 | Verified | Shimano GRX RX600 2×11 groupset specification; no complete bike sampled |
-| gravel-2x10-4630-hg500-38 | Gravel · 2×10 | 46/30 | Catalog shimano_hg500_10_11_34 | 38-622 | Verified | Grizl 6 RAW (2025) |
 | gravel-2x10-4632-cues | Gravel · 2×10 | 46/32 | Embedded 11, 13, 15, 17, 20, 23, 26, 30, 34, 39 | 38-622 | Representative | Diverge E5 with CUES (2026); the source does not say whether the cassette is LG300 or LG400, which differ in the ninth sprocket (CAT-005) |
 | gravel-1x12-42-xplr1044 | Gravel · 1×12 | 42 | Embedded 10, 11, 12, 13, 15, 17, 19, 21, 24, 28, 36, 44 | 40-622 | Representative | SRAM XPLR 10–44 on 12-speed Rival, Force, and Red through the 2025 model year |
 | gravel-2x10-4832-1134 | Gravel · 2×10 | 48/32 | Embedded 11, 13, 15, 17, 19, 21, 24, 27, 30, 34 | 38-622 | Representative | Carried from v0.7; differs from the verified HG500 11–34 |
 | gravel-1x10-42-1142 | Gravel · 1×10 | 42 | Embedded 11, 13, 15, 18, 21, 24, 28, 32, 36, 42 | 38-622 | Representative | Carried from v0.7 |
+| gravel-1x12-40-sram1050 | Gravel · 1×12 | 40 | Catalog sram_xg1275_12_10_50 | 42-622 | Verified | Specialized S-Works Diverge STR, Red AXS with Eagle XG-1295 10-50 ("mullet"), 42 mm |
+| gravel-1x12-40-pg1230 | Gravel · 1×12 | 40 | Catalog sram_pg1210_12_11_50 | 42-622 | Verified | Specialized Diverge STR Expert, Rival AXS levers with NX Eagle PG-1230 11-50, 42 mm |
+| gravel-1x12-42-ttype | Gravel · 1×12 | 42 | Catalog sram_xs_ttype_12_10_52 | 44-622 | Verified | Cannondale Topstone Carbon 1 Lefty AXS (2026), Rival 42T with GX Eagle AXS T-Type, 44c. The page names the T-Type derailleur, not the cassette; T-Type derailleurs take only T-Type 10-52 cassettes, so the catalog match is an inference |
+| gravel-2x12-4330-sram1036 | Gravel · 2×12 | 43/30 | Catalog sram_xg1270_12_10_36 | 40-622 | Verified | Cannondale Topstone Carbon 1 RLE, Force Wide 43/30 with XG-1270 10-36, WTB Vulpine 700x40c (US spec) |
+| gravel-2x12-4831-r8101 | Gravel · 2×12 | 48/31 | Catalog shimano_r7100_12_11_34 | 40-622 | Verified | Canyon Grail CF SLX 8 Di2, GRX Di2 48/31 with CS-R8101 11-34, 40 mm |
 | mtb-1x12-32-1052 | Mountain · 1×12 | 32 | Catalog sram_xg1275_12_10_52 | 61-622 | Verified | SRAM 10–52 mountain cassettes; corrects the v0.7 sequence |
 | mtb-1x12-32-1050 | Mountain · 1×12 | 32 | Catalog sram_xg1275_12_10_50 | 60-622 | Verified | Carried from v0.7 |
 | mtb-1x12-30-1150 | Mountain · 1×12 | 30 | Catalog sram_pg1210_12_11_50 | 61-622 | Verified | Marlin 7 Gen 3 with SX Eagle (2025) |
 | mtb-1x11-30-1142 | Mountain · 1×11 | 30 | Embedded 11, 13, 15, 17, 19, 21, 24, 28, 32, 36, 42 | 57-584 | Representative | Carried from v0.7 |
 | mtb-2x10-3622-1136 | Mountain · 2×10 | 36/22 | Embedded 11, 13, 15, 17, 19, 21, 24, 28, 32, 36 | 57-584 | Representative | Carried from v0.7 |
+| mtb-1x12-30-ttype | Mountain · 1×12 | 30 | Catalog sram_xs_ttype_12_10_52 | 63-622 | Verified | Trek Fuel EX 9.8 GX AXS T-Type Gen 6 (2024, 2025), GX T-Type 30T with XS-1275 10-52, 29x2.5 |
+| mtb-1x12-34-ttype | Mountain · 1×12 | 34 | Catalog sram_xs_ttype_12_10_52 | 60-622 | Verified | Specialized Epic 8 Comp (2026, S1000 T-Type, XS-1270) and Epic 8 Expert (2026, GX T-Type, XS-1275), both 34T, 29x2.35 |
+| mtb-1x12-30-1052 | Mountain · 1×12 | 30 | Catalog sram_xg1275_12_10_52 | 63-622 | Verified | Trek Fuel EX 9.8 GX AXS Gen 6 (2023 to 2025), GX Eagle 30T with XG-1275 10-52, 29x2.5 |
+| mtb-1x12-30-1051-deore | Mountain · 1×12 | 30 | Catalog shimano_m8100_12_10_51 | 61-622 | Representative | Specialized Stumpjumper 15 Alloy (2025, 2026), Deore M6120 30T with M6100 10-51. v0.9 records M6100 as sharing the 10-51 range but not individually checked. Tire width approximate (2.3 to 2.4 in) |
 | hybrid-1x10-40-cues | Hybrid · 1×10 | 40 | Catalog shimano_lg300_10_11_48 | 38-622 | Verified | Trek FX with CUES (2026) |
 | hybrid-2x8-4630-hg200 | Hybrid · 2×8 | 46/30 | Catalog shimano_hg200_8_12_32 | 38-622 | Verified | Trek FX+ 7S (2026); Giant Escape 3 (2024) is 2×7 with a different 12–32 sequence |
+| hybrid-1x11-40-lg400-1150 | Hybrid · 1×11 | 40 | Catalog shimano_lg400_11_11_50 | 35-622 | Verified | Cannondale Quick 1 (2026), CUES 4000 40T with CUES 11-50, 35 mm |
+| hybrid-1x11-42-lg400-1150 | Hybrid · 1×11 | 42 | Catalog shimano_lg400_11_11_50 | 40-622 | Verified | Specialized Sirrus X 4.0 (2026), 42T with CS-LG400-11 11-50, 700x40 |
+| hybrid-1x11-42-lg400-1145 | Hybrid · 1×11 | 42 | Catalog shimano_lg400_11_11_45 | 40-622 | Verified | Giant FastRoad AR 1 (2026), FSA 42T with CS-LG400-11 11-45, 40 mm |
+| hybrid-1x10-42-lg-1148 | Hybrid · 1×10 | 42 | Catalog shimano_lg300_10_11_48 | 40-622 | Verified | Giant FastRoad AR Advanced 2 (2025, 2027), 42T with CS-LG400-10 11-48, 700x40c; Trek FX Sport 4 (CUES), 42T with LG300 11-48 |
+| hybrid-1x12-42-apex1144 | Hybrid · 1×12 | 42 | Catalog sram_pg1231_12_11_44 | 40-622 | Verified | Giant FastRoad AR Advanced 1 (2025), SRAM Apex 1 42T, 700x40c. Giant lists "SRAM Apex, 11x44"; the 12-speed Apex 11-44 is PG-1231, so the catalog match is an inference |
+| hybrid-1x11-42-ms1142 | Hybrid · 1×11 | 42 | Embedded 11, 13, 15, 17, 19, 21, 24, 28, 32, 36, 42 | 40-622 | Representative | Trek FX Sport SL 5 (2026), Prowheel 42T with microSHIFT XLE CS-H113 11-42, 40 mm. Only one retailer listing gave the full sequence |
+| hybrid-1x12-46-pg1230 | Hybrid · 1×12 | 46 | Catalog sram_pg1210_12_11_50 | 30-622 | Verified | Canyon Roadlite CF 8, SAMOX 46T with NX Eagle PG-1230 11-50, Schwalbe G-One Speed 30 mm (outlet listing; model year not shown) |
+| hybrid-1x9-40-lg300-1146 | Hybrid · 1×9 | 40 | Catalog shimano_lg300_9_11_46 | 35-622 | Verified | Trek FX 2 Gen 4 (2026), 40T with LINKGLIDE LG300 11-46 9-speed, 700x35 |
 
-**PRESET-003 [ALL]** The preset picker groups examples by category (SETUP-002). No two presets may share the same front array, rear sequence, and tire. Preset sequences are defined once, in PRESET-001, PRESET-002, and the catalog; no load-time code may overwrite them.
+**PRESET-003 [ALL]** The preset picker groups examples by category (SETUP-002), in the order Road, Gravel, Mountain, Hybrid. Where two options would otherwise read the same, the option text adds the cassette model, for example "Mountain · 1×12 · Front 30 · Rear 10–52 · T-Type". No two presets may share the same front array, rear sequence, and tire. Preset sequences are defined once, in PRESET-001, PRESET-002, and the catalog; no load-time code may overwrite them.
 
 **PRESET-004 [ALL]** Every preset has one or two chainrings (CFG-001). Triple-chainring examples are not offered in Phase 1. **[D-D4]**
 
-**PRESET-005 [ALL]** The baseline and example lists reflect a convenience sample of manufacturer specifications reviewed October 15, 2026, not unit sales. Do not describe any preset as the most popular setup.
+**PRESET-005 [ALL]** The baseline and example lists reflect a convenience sample of manufacturer specifications reviewed October 15, 2026, and, for the V10-03 additions, November 29, 2026, not unit sales. Do not describe any preset as the most popular setup.
 
 ## 3.4 1× chainring stepper
 
@@ -896,7 +921,9 @@ https://www.giant-bicycles.com/us/revolt-2
 
 Cassette sequences in the catalog were reviewed October 15, 2026. The Shimano and SRAM pages below reproduce manufacturer data; replacing them with Shimano and SRAM primary specification pages before public launch is decision D6. Sources by catalog entry: shimano_hg200_8_12_32 https://www.bike24.de/p1269533.html; shimano_hg31_8_11_32 https://allterraincycles.co.uk/products/shimano-cs-hg31-8-speed-cassette-11-32t; shimano_hg500_10_11_34 https://www.rabe-bike.de/en/shimano-cs-hg500-11-34; shimano_lg300_10_11_48 https://www.lecyclo.com/nl-be/products/cassette-shimano-cues-cs-lg300-10-vitesses; shimano_hg700_11_11_34 https://meinhartje.com/en/shimano-cassette-cs-hg-700-11/07373004; shimano_r7100_12_11_34 https://allterraincycles.co.uk/products/shimano-105-cs-r7100-105-12-speed-cassette-11-34t; shimano_hg710_12_11_36 https://allterraincycles.co.uk/products/shimano-cs-hg710-12-speed-cassette-11-36t; shimano_m8100_12_10_45 and shimano_m8100_12_10_51 https://meinhartje.com/en/shimano-cassette-xt-cs-m8100/07372592; sram_pg1231_12_11_44 https://www.allterraincycles.co.uk/products/sram-cassette-pg-1231-xplr-12-speed-11-44; sram_pg1210_12_11_50 https://sram.com/en/sram/models/cs-pg-1210-a1; sram_xg1275_12_10_50 and sram_xg1275_12_10_52 https://meinhartje.com/en/sram-cassette-xg-1275/03372893; sram_xg1270_12_10_36 https://www.bike24.de/p1944704.html; sram_xplr_13_10_46 https://mikesbikes.com/products/sram-red-xplr-xg-1391-cassette.
 
-Setup examples in PRESET-002 reflect a convenience sample of about 40 model-year specifications from Trek, Specialized, Giant, and Canyon pages and retailer listings reviewed October 15, 2026, plus Shimano and SRAM groupset pages. The sample is small and not weighted by sales, so it supports inclusion, not a ranking.
+Setup examples in PRESET-002 reflect a convenience sample of about 40 model-year specifications from Trek, Specialized, Giant, and Canyon pages and retailer listings reviewed October 15, 2026, plus Shimano and SRAM groupset pages. The sample is small and not weighted by sales, so it supports inclusion, not a ranking. The V10-03 additions came from a further sample of 2024 to 2026 model-year bikes from Trek, Specialized, Giant, Canyon, Cannondale, and Argon 18, reviewed November 29, 2026; docs/preset-additions-v0.10.md lists each bike and its source.
+
+The six V10-03 catalog entries and three label updates were reviewed November 29, 2026, on manufacturer pages. Sources by catalog entry: shimano_r8101_12_11_30, and the R8101 11–34 label update on shimano_r7100_12_11_34, https://bike.shimano.com/en-AU/product/component/grx-12-speed/CS-R8101-12.html; sram_xg_12_10_33 https://www.sram.com/sram/models/CS-XG-1270-E1 and https://www.sram.com/en/sram/models/cs-xg-1290-e1; sram_xs_ttype_12_10_52 https://www.sram.com/en/sram/models/cs-xs-1270-a1 and https://www.sram.com/en/sram/models/cs-xs-1295-a1; shimano_lg400_11_11_50, shimano_lg400_11_11_45, and shimano_lg300_9_11_46 https://si.shimano.com/pl/pdfs/ev/CS-LG700-11-4937/EV-CS-LG700-11-4937.pdf; the PG-1230 label update on sram_pg1210_12_11_50 https://www.sram.com/en/sram/models/cs-pg-1230-a1; the XG-1295 label update on sram_xg1275_12_10_50 https://www.sram.com/en/sram/models/cs-xg-1295-a3.
 
 **DEFER-001 [ALL]** At Phase 2 kickoff, revisit ride imports and goal-based analysis with Daniel before choosing scope. Evaluate FIT and GPX exports from services such as Ride with GPS and Strava using current official documentation and representative files. Assess elevation accuracy, gradient smoothing, sample spacing, timing, measured versus estimated cadence, and recorded electronic shifting. Do not infer engaged gear or pedaling cadence from speed alone during coasting. Revisit location privacy, file-parser security, connections, and uncertainty before implementation. These are discussion items, not Phase 1 commitments.
 
@@ -999,8 +1026,8 @@ Approved changes waiting for the v0.10 edition. Like the rest of this appendix, 
 | --- | --- | --- | --- |
 | V10-01 | Remove the separate setup chooser. Explore Gears and both Compare Bikes cards lose their "Find a setup" link; Gears Explained's "Change setup" button is replaced by the same controls as the other screens. Each of these places keeps a standard dropdown preset picker and Edit. Directly beside the preset picker, as part of the same control group, go: "Help me identify my gearing" (from SETUP-002); the wheel/tire choice (SETUP-005), with the same defaults (SETUP-006); and, on the Comparison Setup card only, "Start from Current Setup" (MATCH-003), which stays the only general setup-copy action. The "I'm exploring options" / "I know my gearing" toggle (SETUP-002) is dropped. Open question for the redesign: whether the preset picker needs filters by front chainrings, rear count, and cassette endpoints (the SETUP-002 "I know my gearing" filters), since the preset list is expected to roughly double. | SETUP-002, SETUP-003, SETUP-005, SETUP-006, MATCH-003, GX-006, FUNC-014, PRESET-003, AT-040, AT-042, AT-063, AT-072 | Approved November 29, 2026. Implemented in commit 7ca30e7, November 30, 2026; active text updated. |
 | V10-02 | Rename the screen "Explore a Gear" to "Explore Gears" in all visible and accessible text. | Section 6.4 heading and every "Explore a Gear" in Sections 1 through 11; A.4 row "Understanding Gears" | Decided November 22, 2026; already in code (commit 82bffd5). Active text not yet changed. |
-| V10-03 | Add the 20 presets and 6 catalog cassettes in docs/preset-additions-v0.10.md; update labels on three existing catalog entries. | Section 3.3: CAT-001 catalog table, PRESET-002 example table, PRESET-005 review date | Approved November 30, 2026. Active text and code not yet changed. |
-| V10-04 | Edit dialog help. The Edit dialog, for Current Setup and Comparison Setup, gets "Help me identify my gearing" beside the chainring and rear sprocket fields, and a three-paragraph help text under the rear sprocket field (new SETUP-007). The second paragraph leaves out "pick a cassette with the same range from the list, or" until the V10-03 cassette picker exists; V10-03 adds the picker and restores those words. | New SETUP-007; SETUP-002, AT-042 | Approved November 30, 2026. Implemented in commit 7ca30e7, November 30, 2026; active text updated. |
+| V10-03 | Add the 20 presets and 6 catalog cassettes in docs/preset-additions-v0.10.md; update labels on three existing catalog entries; removes gravel-2x10-4630-hg500-38, which differed only in tire. Gravel has 16 presets and the total is 50. Where two options would read the same, the option text adds the cassette model (PRESET-003). This work also implements v0.9 Section 3.3 (the CAT-001 catalog and the PRESET-001 and PRESET-002 presets), which the code never had: it still carried the v0.7 list with load-time overrides. | Section 3.3: CAT-001 catalog table, PRESET-002 example table, PRESET-003, PRESET-005 review date; Section 11 sources; SETUP-007 (Edit dialog cassette picker) | Approved November 30, 2026. Implemented November 30, 2026: v0.9 Section 3.3 in commit 31ae777, the V10-03 additions in ecb454f, and the Edit dialog cassette picker in 146b491; active text updated. |
+| V10-04 | Edit dialog help. The Edit dialog, for Current Setup and Comparison Setup, gets "Help me identify my gearing" beside the chainring and rear sprocket fields, and a three-paragraph help text under the rear sprocket field (new SETUP-007). The words "pick a cassette with the same range from the list, or" in the second paragraph came with the V10-03 cassette picker. | New SETUP-007; SETUP-002, AT-042 | Approved November 30, 2026. Implemented in commit 7ca30e7, November 30, 2026, without the cassette-list words; the picker and those words in commit 146b491. Active text updated. |
 
 # Appendix B The thirteen decisions resolved in v0.9
 

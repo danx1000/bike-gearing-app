@@ -153,13 +153,33 @@ async function load(address) {
       `V10-01: ${name} has the preset dropdown, Edit, the wheel/tire line and "Help me identify my gearing" in one group`);
   }
   check(d.getElementById("copyCurrent").closest(".setup-group") === d.getElementById("setupB").closest(".setup-group"), "MATCH-003: Start from Current Setup sits in the Comparison card's picker group");
-  // V10-04: Edit dialog help, word for word, without the cassette-list words until the picker exists (V10-03)
+  // V10-04: Edit dialog help, word for word (the cassette-list words came back with the V10-03 picker)
   const rear = d.getElementById("rearHelp"), paras = rear ? [...rear.querySelectorAll("p")].map((p) => p.textContent) : [];
   check(d.querySelector("#customEditor details.identify") && paras.length === 3 && rear.querySelector("p:first-child > strong:first-child").textContent === "Not sure of every sprocket?"
     && paras[0] === 'Not sure of every sprocket? Most spec sheets only list the range, like "11-34." Get the smallest and largest numbers right; they set your easiest and hardest gears, and those are what matter most for climbing and for top speed. Then make sure you have the right number of sprockets (count them, or check the "speeds," like 11-speed).'
-    && paras[1] === "If you don't know the middle sizes, fill in your best guess. Results for your easiest and hardest gears will be exact. Results for gears in between will be close, not exact."
+    && paras[1] === "If you don't know the middle sizes, pick a cassette with the same range from the list, or fill in your best guess. Results for your easiest and hardest gears will be exact. Results for gears in between will be close, not exact."
     && paras[2] === "Want to be sure? Each sprocket has its tooth count stamped on its face."
     && d.getElementById("customRear").closest("div").contains(rear), "V10-04: Edit dialog has the identify help and the three-paragraph rear sprocket help under the rear field");
+  // V10-03: the Edit dialog's cassette picker lists catalog cassettes with the same number of sprockets and fills the rear field
+  {
+    const rearBox = d.getElementById("customRear"), cas = d.getElementById("customCassette"), note = () => d.getElementById("cassetteNote").textContent;
+    const opts = () => [...cas.options].filter((o) => o.value).map((o) => o.value);
+    const speedsOf = (n) => Object.entries(ev("catalog")).filter(([, c]) => c.speeds === n).map(([k]) => k).sort();
+    d.getElementById("editCustom").click();
+    check(rearBox.closest("div").contains(cas) && d.querySelector('label[for="customCassette"]').textContent === "Cassette (optional)" && cas.value === "shimano_hg710_12_11_36"
+      && JSON.stringify(opts().sort()) === JSON.stringify(speedsOf(12)) && note() === "Showing 12-speed cassettes, to match the 12 sprockets entered.",
+      "V10-03: Edit dialog cassette picker sits under the rear field, lists the 12-speed cassettes and selects the one entered (HG710)");
+    rearBox.value = "11,13,15,17,19,21,23,26,30,34"; rearBox.dispatchEvent(new w.Event("input", { bubbles: true }));
+    check(JSON.stringify(opts().sort()) === JSON.stringify(speedsOf(10)) && cas.value === "shimano_hg500_10_11_34", "V10-03: typing 10 sprockets narrows the list to 10-speed cassettes");
+    cas.value = "shimano_lg300_10_11_48"; cas.dispatchEvent(new w.Event("change", { bubbles: true }));
+    check(rearBox.value === "11,13,15,17,20,23,28,34,41,48" && cas.value === "shimano_lg300_10_11_48" && /^Rear sprockets filled in from Shimano CUES LG300 and LG400 11–48/.test(d.getElementById("cassetteLive").textContent),
+      "V10-03: choosing a cassette fills the rear field and says so");
+    rearBox.value = ""; rearBox.dispatchEvent(new w.Event("input", { bubbles: true }));
+    check(opts().length === Object.keys(ev("catalog")).length && cas.querySelectorAll("optgroup").length === new Set(Object.values(ev("catalog")).map((c) => c.speeds)).size && /^Showing every cassette/.test(note()),
+      "V10-03: with no valid sprocket count the picker lists every cassette, grouped by speed");
+    d.getElementById("cancelCustom").click();
+    check(ev("current().sourceId") === "road-2x12-5034-hg710", "cancelling the Edit dialog leaves Current Setup unchanged");
+  }
   const pick = (id, value) => { const s = d.getElementById(id); s.focus(); s.value = value; s.dispatchEvent(new w.Event("change", { bubbles: true })); return s; };
   const radios = (id) => [...d.querySelectorAll(`#${id} input[type=radio]`)];
   const checkedValue = (id) => (radios(id).find((r) => r.checked) || {}).value;

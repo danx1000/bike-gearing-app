@@ -1126,7 +1126,7 @@ function updateRide(id){
  teaching=id==='desiredSpeed'?'Cadence and power changed to reflect the new speed.':id==='cadence'?'Changing your pedaling rate changes speed and power while the gear stays the same.':id==='grade'?'Changing the slope changes required power while gearing, speed, and cadence stay the same.':(id==='rider'||id==='bike')?'Changing weight can change required power while gearing, speed, and cadence stay the same.':'Changing this model setting can change power while gearing, speed, and cadence stay the same.';renderMain();renderCompare();
  }catch(error){setError(id,error.message);refreshInputNotice();}
 }
-function openEditor(target,returnFocus){if(target==='A')target='active';editorTarget=target;editorReturn=returnFocus;const setup=target==='active'?state.active:state.comparison[target],p=setup.data;$('customTitle').textContent=target==='active'?'Edit Current Setup':'Edit Comparison Setup';$('frontCount').value=p.front.length;$('customFront').value=p.front.join(',');$('customRear').value=p.rear.join(',');$('customWidth').value=p.tire[0];$('customBSD').value=p.tire[1];$('measured').value=p.measuredM?Math.round(p.measuredM*1000):'';const match=[...$('commonTire').options].find(o=>o.value===p.tire.join(','));$('commonTire').value=match?match.value:'custom';tireInputMode();for(const id of ['customFront','customRear','customWidth','customBSD','measured'])setError(id,'');$('customError').textContent='';$('editorScope').textContent=target==='active'?'Changes update Current Setup in both screens; cancelling keeps the original.':'Changes apply only to Comparison Setup; cancelling keeps the original.';$('customEditor').showModal();$('frontCount').focus();}
+function openEditor(target,returnFocus){if(target==='A')target='active';editorTarget=target;editorReturn=returnFocus;const setup=target==='active'?state.active:state.comparison[target],p=setup.data;$('customTitle').textContent=target==='active'?'Edit Current Setup':'Edit Comparison Setup';$('frontCount').value=p.front.length;$('customFront').value=p.front.join(',');$('customRear').value=p.rear.join(',');$('customWidth').value=p.tire[0];$('customBSD').value=p.tire[1];$('measured').value=p.measuredM?Math.round(p.measuredM*1000):'';const match=[...$('commonTire').options].find(o=>o.value===p.tire.join(','));$('commonTire').value=match?match.value:'custom';tireInputMode();for(const id of ['customFront','customRear','customWidth','customBSD','measured'])setError(id,'');$('customError').textContent='';$('editorScope').textContent=target==='active'?'Changes update Current Setup in both screens; cancelling keeps the original.':'Changes apply only to Comparison Setup; cancelling keeps the original.';renderCassettePicker();$('cassetteLive').textContent='';$('customEditor').showModal();$('frontCount').focus();}
 function closeEditor(){$('customEditor').close();if(editorReturn)editorReturn.focus();}
 function tireInputMode(){const custom=$('commonTire').value==='custom';$('customWidth').disabled=$('customBSD').disabled=!custom;}
 // Wire controls once. Re-rendering results never replaces the focused input or gear button.
@@ -1510,6 +1510,20 @@ function pickFromList(select,target){
  const wheel=same?'':` Wheel/tire: ${tireLabel({tire:keep?own.tire:p.tire})}${keep&&own.measuredM?', measured':''}.`;
  sayOnce(`Loaded ${p.name}${forB}.${wheel}`,()=>loadPresetFor(target,key,keep));
 }
+// ---------- V10-03: Edit dialog cassette picker (CAT-001) ----------
+// Lists catalog cassettes with as many sprockets as the rear field holds (all of them, by speed, when it holds no valid count).
+// Choosing one fills the rear field; the setup is still a custom setup once applied (CAT-003).
+function rearCount(){const n=$('customRear').value.split(',').map(s=>s.trim()).filter(Boolean);return n.length>=5&&n.length<=13&&n.every(x=>/^\d+$/.test(x))?n.length:0;}
+function renderCassettePicker(){
+ const select=$('customCassette'),count=rearCount(),entered=$('customRear').value.split(',').map(s=>Number(s.trim())).join(',');
+ const list=Object.entries(catalog).filter(([,c])=>!count||c.speeds===count).sort(([,a],[,b])=>a.speeds-b.speeds||a.teeth[0]-b.teeth[0]||a.teeth.at(-1)-b.teeth.at(-1));
+ const first=el('option',list.length?'Choose a cassette to fill in the sprockets':'No cassette in the list has that many sprockets');first.value='';select.replaceChildren(first);
+ let speeds=null,group=select;for(const [id,c] of list){if(!count&&c.speeds!==speeds){speeds=c.speeds;group=el('optgroup');group.label=speeds+'-speed';select.append(group);}const o=el('option',c.name);o.value=id;group.append(o);}
+ const match=list.find(([,c])=>c.teeth.join(',')===entered);select.value=match?match[0]:'';
+ $('cassetteNote').textContent=count?`Showing ${count}-speed cassettes, to match the ${count} sprockets entered.`:'Showing every cassette. Enter your sprockets to show only cassettes with the same number.';
+}
+$('customRear').addEventListener('input',renderCassettePicker);
+$('customCassette').addEventListener('change',()=>{const c=catalog[$('customCassette').value];if(!c)return;$('customRear').value=c.teeth.join(',');setError('customRear','');renderCassettePicker();$('cassetteLive').textContent=`Rear sprockets filled in from ${c.name}: ${c.teeth.join(', ')}.`;});
 function chooseWheel(target,value){
  const o=liveOffer(target);if(!o)return;const s=copy(targetSetup(target));
  if(value==='keep'){s.data.tire=[...o.keepTire];s.data.measuredM=o.keepMeasured;}else{s.data.tire=[...o.presetTire];s.data.measuredM=null;}

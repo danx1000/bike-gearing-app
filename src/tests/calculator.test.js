@@ -186,7 +186,8 @@ async function load(address) {
   // AT-063: a Mountain preset compared with a Road Current Setup defaults to its own 61-622 wheel
   const before = ev("current().tire.join('-')");
   pick("setupB", "mtb-1x12-32-1051");
-  check(before === "28-622" && radios("setupBWheel").length === 2 && checkedValue("setupBWheel") === "typical" && ev("state.comparison.B.data.tire.join('-')") === "61-622",
+  check(before === "28-622" && radios("setupBWheel").length === 2 && checkedValue("setupBWheel") === "typical"
+    && d.querySelector("#setupBWheel input[value=keep]").parentElement.textContent === "Keep the wheel/tire from Current Setup (700×28c (ISO 28-622))" && ev("state.comparison.B.data.tire.join('-')") === "61-622",
     "AT-063: Mountain preset as Comparison Setup with Road Current Setup shows the wheel choice, defaulting to the preset's 61-622 wheel");
   radios("setupBWheel").find((r) => r.value === "keep").click();
   check(ev("state.comparison.B.data.tire.join('-')") === "28-622" && checkedValue("setupBWheel") === "keep" && /^Wheel\/tire set to 700×28c/.test(d.getElementById("status").textContent),
@@ -235,7 +236,7 @@ async function load(address) {
 
   // QUIZ-05: the quiz's Plan a Climb links open on Plan a Climb with the right setup
   const Quiz = require("../../public/assets/js/quiz-engine.js");
-  const expected = { road: "Road · 2×12", gravel: "Gravel · 2×10", hardtail: "Mountain · 1×12", city: "Gravel · 2×10" };
+  const expected = { road: "Road · 2×12", gravel: "Gravel · 2×10", hardtail: "Mountain · 1×12", hybrid: "Hybrid · 1×10", city: "Hybrid · 1×9" };
   for (const [type, label] of Object.entries(expected)) {
     const u = new URL(Quiz.climbLink(type), "https://site.test");
     const c = await load(u.pathname + u.search + u.hash);

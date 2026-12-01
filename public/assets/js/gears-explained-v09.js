@@ -1487,7 +1487,7 @@ function renderWheelLines(){
   const o=liveOffer(target);
   if(!o){const text=`Wheel/tire: ${tireLabel(s.data)}${s.data.measuredM?', measured':''}`;if(box.dataset.offer||box.textContent!==text){delete box.dataset.offer;box.replaceChildren(el('p',text));}continue;}
   if(box.dataset.offer!==String(o.id)){box.dataset.offer=String(o.id);const set=el('fieldset',undefined,'wheel-choice');set.append(el('legend','Wheel and tire'));
-   for(const [value,text] of [['keep',`Keep my current wheel/tire (${tireLabel({tire:o.keepTire})}${o.keepMeasured?', measured':''})`],['typical',`Use this bike’s typical wheel/tire (${tireLabel({tire:o.presetTire})})`]]){const label=el('label',undefined,'radio'),input=el('input');input.type='radio';input.name=id+'Pick';input.value=value;input.addEventListener('change',()=>{if(input.checked)chooseWheel(target,value);});label.append(input,el('span',text));set.append(label);}
+   for(const [value,text] of [['keep',`Keep the wheel/tire from Current Setup (${tireLabel({tire:o.keepTire})}${o.keepMeasured?', measured':''})`],['typical',`Use this bike’s typical wheel/tire (${tireLabel({tire:o.presetTire})})`]]){const label=el('label',undefined,'radio'),input=el('input');input.type='radio';input.name=id+'Pick';input.value=value;input.addEventListener('change',()=>{if(input.checked)chooseWheel(target,value);});label.append(input,el('span',text));set.append(label);}
    set.append(el('p','A larger wheel travels farther per pedal turn, so using the wrong size misstates distance, speed, and cadence.','hint'));box.replaceChildren(set);}
   const typical=sameTire(s.data.tire,o.presetTire)&&s.data.measuredM==null;for(const input of box.querySelectorAll('input'))input.checked=(input.value==='typical')===typical;
  }

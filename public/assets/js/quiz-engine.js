@@ -76,18 +76,18 @@
 
   /* QUIZ-05 and SITE-001: the gearing note opens Plan a Climb with a setup for the top result,
      as an ordinary calculator share link (?state=, version 8). Gearing matches the calculator's
-     presets as loaded (sourceId gives the preset name); selected gear is the calculator's own
-     starting gear (closest to 75 rpm at 7 mph). The calculator takes one or two chainrings only and
-     has no hybrid preset, so Hybrid and City use the gravel setup (wide tires, low gears). Ride values
-     are its defaults. */
+     presets (spec Section 3.3; sourceId is the setup ID); selected gear is the calculator's own
+     starting gear (closest to 75 rpm at 7 mph). Ride values are its defaults. */
   var CLIMB_SETUP = {
-    road: { sourceId: 'road_current_5034', front: [34, 50], rear: [11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 32, 34], tire: [28, 622], sel: [34, 28] },
-    gravel: { sourceId: 'gravel_2x', front: [30, 46], rear: [11, 13, 15, 17, 19, 21, 24, 28, 32, 36], tire: [40, 622], sel: [30, 28] },
-    mountain: { sourceId: 'mtb_51', front: [32], rear: [10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 51], tire: [61, 622], sel: [32, 28] },
-    // Older road bike, for Buying used's Compare Bikes link. Not overridden at load, so this is the preset as defined.
-    roadOld: { sourceId: 'road_old_28', front: [34, 50], rear: [11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 28], tire: [28, 622], sel: [34, 28] }
+    road: { sourceId: 'road-2x12-5034-hg710', front: [34, 50], rear: [11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 32, 36], tire: [28, 622], sel: [34, 28] },
+    gravel: { sourceId: 'gravel-2x10-4630-hg500', front: [30, 46], rear: [11, 13, 15, 17, 19, 21, 23, 26, 30, 34], tire: [40, 622], sel: [30, 26] },
+    mountain: { sourceId: 'mtb-1x12-32-1051', front: [32], rear: [10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 51], tire: [61, 622], sel: [32, 28] },
+    hybrid: { sourceId: 'hybrid-1x10-40-cues', front: [40], rear: [11, 13, 15, 17, 20, 23, 28, 34, 41, 48], tire: [38, 622], sel: [40, 34] },
+    city: { sourceId: 'hybrid-1x9-40-lg300-1146', front: [40], rear: [11, 13, 15, 17, 20, 23, 28, 36, 46], tire: [35, 622], sel: [40, 36] },
+    // Older road bike, for Buying used's Compare Bikes link.
+    roadOld: { sourceId: 'road-2x11-5034-1128', front: [34, 50], rear: [11, 12, 13, 14, 15, 17, 19, 21, 23, 25, 28], tire: [28, 622], sel: [34, 28] }
   };
-  var CLIMB_FOR = { road: 'road', endurance: 'road', gravel: 'gravel', hardtail: 'mountain', fullsus: 'mountain', hybrid: 'gravel', city: 'gravel' };
+  var CLIMB_FOR = { road: 'road', endurance: 'road', gravel: 'gravel', hardtail: 'mountain', fullsus: 'mountain', hybrid: 'hybrid', city: 'city' };
   var SCREEN_HASH = { understanding: '#/explore', compare: '#/compare', climb: '#/climb' };
   function setupState(c, sel) {
     return { data: { front: c.front, rear: c.rear, tire: c.tire, measuredM: null, sourceId: c.sourceId }, selectedTeeth: sel, origin: 'manual' };
@@ -114,7 +114,7 @@
     'road-explore': function () { return calcLink('understanding', S.road, [50, 17]); },
     'road-climb': function () { return climbLink('road'); },
     'mountain-explore': function () { return calcLink('understanding', S.mountain, [32, 21]); },
-    'used-compare': function () { return calcLink('compare', S.roadOld, [34, 28], S.road, [34, 34]); }
+    'used-compare': function () { return calcLink('compare', S.roadOld, [34, 28], S.road, [34, 36]); }
   };
   function presetLink(name) {
     if (!PRESET_LINKS[name]) throw new Error('Unknown calculator preset link: ' + name);

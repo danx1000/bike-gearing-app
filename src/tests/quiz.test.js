@@ -78,12 +78,19 @@ t('Five questions: Q1 to Q4 and Q7; no Q5, Q6, used-bike note or position confli
   assert.ok(!Object.keys(Q.M).some(k => /^Q[56]/.test(k))); assert.ok(!('used' in Q.NOTE));
   assert.ok(/costs less than a full-suspension bike/.test(Q.NOTE.hardtailValue.text)); assert.strictEqual(Q.NOTE.hardtailValue.link, '/bikes/mountain/');
 });
+t('QUIZ-05: Hybrid and City climb links open Plan a Climb with their Hybrid presets', () => {
+  for (const [type, id, sel] of [['hybrid', 'hybrid-1x10-40-cues', [40, 34]], ['city', 'hybrid-1x9-40-lg300-1146', [40, 36]]]) {
+    const u = new URL(Q.climbLink(type), 'https://site.test'), st = JSON.parse(u.searchParams.get('state'));
+    assert.strictEqual(u.hash, '#/climb'); assert.strictEqual(st.screen, 'climb');
+    assert.strictEqual(st.active.data.sourceId, id); assert.deepStrictEqual(st.active.selectedTeeth, sel);
+  }
+});
 t('QUIZ-05: hilly answers link the gearing note to Plan a Climb with the top type\'s setup', () => {
   const r = Q.score({ Q1: ['g'], Q2: 'd', Q3: 'c', Q4: 'd' }); /* hardtail, frequent climbs */
   const u = new URL(r.noteLinks.gearing, 'https://site.test');
   assert.strictEqual(u.pathname, '/calculator/'); assert.strictEqual(u.hash, '#/climb');
   const st = JSON.parse(u.searchParams.get('state'));
-  assert.strictEqual(st.screen, 'climb'); assert.strictEqual(st.active.data.sourceId, 'mtb_51');
+  assert.strictEqual(st.screen, 'climb'); assert.strictEqual(st.active.data.sourceId, 'mtb-1x12-32-1051');
   assert.ok(!/\/gears\//.test(r.noteLinks.gearing));
   const flat = Q.score({ Q1: ['g'], Q2: 'd', Q3: 'a', Q4: 'd' });
   assert.ok(!flat.notes.includes('gearing')); assert.deepStrictEqual(flat.noteLinks, {});

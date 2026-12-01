@@ -835,35 +835,101 @@
   root.DrivetrainLinkedViews = { mount, lateral };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-const presets={
- road_current_5034:{group:'Road — Current/common',name:'Road 2× 50/34 + 11–36 (12-speed)',front:[34,50],rear:[11,12,13,14,15,17,19,21,24,28,32,36],tire:[28,622]},
- road_current_5236:{group:'Road — Current/common',name:'Road 2× 52/36 + 11–34 (12-speed)',front:[36,52],rear:[11,12,13,14,15,17,19,21,24,27,30,34],tire:[28,622]},
- road_old_28:{group:'Road — Older/common',name:'Road 2× 50/34 + 11–28 (11-speed)',front:[34,50],rear:[11,12,13,14,15,17,19,21,23,25,28],tire:[28,622]},
- road_old_32:{group:'Road — Older/common',name:'Road 2× 50/34 + 11–32 (11-speed)',front:[34,50],rear:[11,12,13,14,16,18,20,22,25,28,32],tire:[28,622]},
- road_old_5236:{group:'Road — Older/common',name:'Road 2× 52/36 + 11–28 (11-speed)',front:[36,52],rear:[11,12,13,14,15,17,19,21,23,25,28],tire:[28,622]},
- road_old_5339:{group:'Road — Older/common',name:'Road 2× 53/39 + 11–28 (11-speed)',front:[39,53],rear:[11,12,13,14,15,17,19,21,23,25,28],tire:[25,622]},
- gravel_2x:{group:'Gravel — Current/common',name:'Gravel 2× 46/30 + 11–36 (12-speed)',front:[30,46],rear:[11,12,13,15,17,19,21,24,28,32,34,36],tire:[40,622]},
- gravel_1x40:{group:'Gravel — Current/common',name:'Gravel 1× 40 + 11–44 (12-speed)',front:[40],rear:[11,12,13,15,17,19,21,24,28,32,38,44],tire:[40,622]},
- gravel_1x42:{group:'Gravel — Current/common',name:'Gravel 1× 42 + 10–44 (12-speed)',front:[42],rear:[10,11,12,13,15,17,19,21,24,28,36,44],tire:[40,622]},
- gravel_old_2x:{group:'Gravel — Older/common',name:'Gravel 2× 48/32 + 11–34 (10-speed)',front:[32,48],rear:[11,13,15,17,19,21,24,27,30,34],tire:[38,622]},
- gravel_old_4630:{group:'Gravel — Older/common',name:'Gravel 2× 46/30 + 11–36 (10-speed)',front:[30,46],rear:[11,13,15,17,19,21,24,28,32,36],tire:[38,622]},
- gravel_old_1x:{group:'Gravel — Older/common',name:'Gravel 1× 42 + 11–42 (10-speed)',front:[42],rear:[11,13,15,18,21,24,28,32,36,42],tire:[38,622]},
- hybrid_3x9:{group:'Hybrid / commuter — Older/common',name:'Hybrid 3× 48/36/26 + 11–34 (9-speed)',front:[26,36,48],rear:[11,13,15,17,20,23,26,30,34],tire:[38,622]},
- hybrid_3x7:{group:'Hybrid / commuter — Older/common',name:'Hybrid 3× 48/38/28 + 14–34 (7-speed)',front:[28,38,48],rear:[14,16,18,21,24,28,34],tire:[38,622]},
- mtb_51:{group:'Mountain — Current/common',name:'Mountain 1× 32 + 10–51 (12-speed)',front:[32],rear:[10,12,14,16,18,21,24,28,33,39,45,51],tire:[61,622]},
- mtb_52:{group:'Mountain — Current/common',name:'Mountain 1× 32 + 10–52 (12-speed)',front:[32],rear:[10,12,14,16,18,21,24,28,33,39,45,52],tire:[61,622]},
- mtb_3x8:{group:'Mountain — Older/common',name:'Mountain 3× 44/32/22 + 11–34 (8-speed)',front:[22,32,44],rear:[11,13,15,18,21,24,28,34],tire:[54,559]},
- mtb_2x10:{group:'Mountain — Older/common',name:'Mountain 2× 36/22 + 11–36 (10-speed)',front:[22,36],rear:[11,13,15,17,19,21,24,28,32,36],tire:[57,584]},
- mtb_1x11:{group:'Mountain — Older/common',name:'Mountain 1× 30 + 11–42 (11-speed)',front:[30],rear:[11,13,15,17,19,21,24,28,32,36,42],tire:[57,584]},
- mtb_1x12:{group:'Mountain — Older/common',name:'Mountain 1× 32 + 10–50 (12-speed)',front:[32],rear:[10,12,14,16,18,21,24,28,32,36,42,50],tire:[60,622]}
-};
-
-
-delete presets.hybrid_3x9;delete presets.hybrid_3x7;delete presets.mtb_3x8;
-presets.road_current_5034.rear=[11,12,13,14,15,17,19,21,24,28,32,34];
-presets.gravel_2x.rear=[11,13,15,17,19,21,24,28,32,36];
-presets.gravel_1x40.rear=[10,12,14,16,18,21,24,28,32,38,44];
-for(const p of Object.values(presets)){p.category=p.name.split(' ')[0];p.group=p.category+' examples';p.name=presetLabel(p);}
+function deepFreeze(o){for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o);}
+// Builds the preset objects from PRESET_TABLE. The option text is the SETUP-001 label. It adds the cassette model when the
+// cassette shares its speed count and endpoints with another catalog entry (CAT-005), and, as a fallback, wherever two
+// options would still read the same (the cassette model, or the tire when the cassette is the same too).
+function buildPresets(table){
+ const out={};
+ for(const [id,category,front,rear,tire,status] of table){const cassette=typeof rear==='string'?rear:null;
+  out[id]={category,group:category,front:front.split('/').map(Number).sort((a,b)=>a-b),rear:cassette?catalog[cassette].teeth:rear,tire:tire.split('-').map(Number),status,cassette};}
+ const twin=id=>{const c=catalog[id];return Object.entries(catalog).some(([k,o])=>k!==id&&o.speeds===c.speeds&&o.teeth[0]===c.teeth[0]&&o.teeth.at(-1)===c.teeth.at(-1));};
+ const byName=new Map();for(const p of Object.values(out)){p.name=presetLabel(p)+(p.cassette&&twin(p.cassette)?' · '+catalog[p.cassette].short:'');byName.set(p.name,[...(byName.get(p.name)||[]),p]);}
+ for(const same of byName.values())if(same.length>1){const shorts=same.map(p=>p.cassette?catalog[p.cassette].short:'own sequence'),distinct=new Set(shorts).size===same.length;same.forEach((p,i)=>{p.name+=' · '+(distinct?shorts[i]:`ISO ${p.tire[0]}-${p.tire[1]}`);});}
+ return deepFreeze(out);
+}
+// <generated presets>
+// ---------- Cassette catalog (CAT-001) and presets (PRESET-001, PRESET-002): spec Section 3.3, with V10-03 ----------
+// Each cassette is defined once (CAT-002). A preset names a catalog entry, or embeds its own sequence and is Representative.
+// Both tables are frozen, so nothing can change a preset after load (PRESET-003).
+const catalog=deepFreeze({
+ shimano_hg200_8_12_32:{name:'Shimano CS-HG200-8 12–32',short:'HG200',speeds:8,teeth:[12,14,16,18,21,24,28,32]},
+ shimano_hg31_8_11_32:{name:'Shimano CS-HG31-8 11–32',short:'HG31',speeds:8,teeth:[11,13,15,18,21,24,28,32]},
+ shimano_hg500_10_11_34:{name:'Shimano CS-HG500-10 11–34',short:'HG500',speeds:10,teeth:[11,13,15,17,19,21,23,26,30,34]},
+ shimano_lg300_10_11_48:{name:'Shimano CUES LG300 and LG400 11–48',short:'CUES LG300/LG400',speeds:10,teeth:[11,13,15,17,20,23,28,34,41,48]},
+ shimano_hg700_11_11_34:{name:'Shimano CS-HG700-11 11–34',short:'HG700',speeds:11,teeth:[11,13,15,17,19,21,23,25,27,30,34]},
+ shimano_r7100_12_11_34:{name:'Shimano 105 CS-R7100-12 and Ultegra CS-R8101 11–34',short:'R7100',speeds:12,teeth:[11,12,13,14,15,17,19,21,24,27,30,34]},
+ shimano_hg710_12_11_36:{name:'Shimano CS-HG710-12 11–36',short:'HG710',speeds:12,teeth:[11,12,13,14,15,17,19,21,24,28,32,36]},
+ shimano_m8100_12_10_45:{name:'Shimano XT CS-M8100-12 10–45',short:'XT M8100',speeds:12,teeth:[10,12,14,16,18,21,24,28,32,36,40,45]},
+ shimano_m8100_12_10_51:{name:'Shimano XT CS-M8100-12 10–51',short:'XT M8100',speeds:12,teeth:[10,12,14,16,18,21,24,28,33,39,45,51]},
+ sram_pg1231_12_11_44:{name:'SRAM Apex XPLR PG-1231 11–44',short:'PG-1231',speeds:12,teeth:[11,12,13,15,17,19,21,24,28,32,38,44]},
+ sram_pg1210_12_11_50:{name:'SRAM SX and NX Eagle PG-1210, NX Eagle PG-1230 11–50',short:'PG-1210',speeds:12,teeth:[11,13,15,17,19,22,25,28,32,36,42,50]},
+ sram_xg1275_12_10_50:{name:'SRAM GX Eagle XG-1275 and X01 Eagle XG-1295 10–50',short:'XG-1275',speeds:12,teeth:[10,12,14,16,18,21,24,28,32,36,42,50]},
+ sram_xg1275_12_10_52:{name:'SRAM GX Eagle XG-1275 10–52',short:'XG-1275',speeds:12,teeth:[10,12,14,16,18,21,24,28,32,36,42,52]},
+ sram_xg1270_12_10_36:{name:'SRAM Force XG-1270 10–36',short:'XG-1270',speeds:12,teeth:[10,11,12,13,15,17,19,21,24,28,32,36]},
+ sram_xplr_13_10_46:{name:'SRAM XPLR 10–46 (Rival XG-1351, Force XG-1371, Red XG-1391)',short:'XPLR',speeds:13,teeth:[10,11,12,13,15,17,19,21,24,28,32,38,46]},
+ shimano_r8101_12_11_30:{name:'Shimano Ultegra CS-R8101 / R8100 11–30',short:'R8101',speeds:12,teeth:[11,12,13,14,15,16,17,19,21,24,27,30]},
+ sram_xg_12_10_33:{name:'SRAM XG-1270 (Force) and XG-1290 (Red) 10–33',short:'XG-1270/XG-1290',speeds:12,teeth:[10,11,12,13,14,15,17,19,21,24,28,33]},
+ sram_xs_ttype_12_10_52:{name:'SRAM Eagle Transmission (T-Type) XS-1270, XS-1275, XS-1295, XS-1297, XS-1299 10–52',short:'T-Type',speeds:12,teeth:[10,12,14,16,18,21,24,28,32,38,44,52]},
+ shimano_lg400_11_11_50:{name:'Shimano CUES CS-LG400-11 / LG700-11 11–50',short:'CUES 11-speed',speeds:11,teeth:[11,13,15,17,20,23,26,30,36,43,50]},
+ shimano_lg400_11_11_45:{name:'Shimano CUES CS-LG400-11 / LG700-11 11–45',short:'CUES 11-speed',speeds:11,teeth:[11,13,15,17,20,23,26,30,34,39,45]},
+ shimano_lg300_9_11_46:{name:'Shimano CUES CS-LG300-9 / LG400-9 11–46',short:'CUES 9-speed',speeds:9,teeth:[11,13,15,17,20,23,28,36,46]}
+});
+// Setup ID, category, front as labeled (large ring first), rear (catalog ID or embedded sequence), ISO tire, status. Spec order.
+const PRESET_TABLE=[
+ ['road-2x12-5034-hg710','Road','50/34','shimano_hg710_12_11_36','28-622','Verified'],
+ ['gravel-2x10-4630-hg500','Gravel','46/30','shimano_hg500_10_11_34','40-622','Verified'],
+ ['gravel-1x12-40-apex','Gravel','40','sram_pg1231_12_11_44','40-622','Verified'],
+ ['mtb-1x12-32-1051','Mountain','32','shimano_m8100_12_10_51','61-622','Verified'],
+ ['road-2x12-5236-r7100','Road','52/36','shimano_r7100_12_11_34','28-622','Verified'],
+ ['road-2x12-5034-r7100','Road','50/34','shimano_r7100_12_11_34','28-622','Verified'],
+ ['road-2x12-4835-sram','Road','48/35','sram_xg1270_12_10_36','28-622','Verified'],
+ ['road-2x11-5034-hg700','Road','50/34','shimano_hg700_11_11_34','28-622','Verified'],
+ ['road-2x10-5034-hg500','Road','50/34','shimano_hg500_10_11_34','28-622','Verified'],
+ ['road-2x8-5034-hg31','Road','50/34','shimano_hg31_8_11_32','28-622','Verified'],
+ ['road-2x11-5034-1128','Road','50/34',[11,12,13,14,15,17,19,21,23,25,28],'28-622','Representative'],
+ ['road-2x11-5034-1132','Road','50/34',[11,12,13,14,16,18,20,22,25,28,32],'28-622','Representative'],
+ ['road-2x11-5236-1128','Road','52/36',[11,12,13,14,15,17,19,21,23,25,28],'28-622','Representative'],
+ ['road-2x11-5339-1128','Road','53/39',[11,12,13,14,15,17,19,21,23,25,28],'25-622','Representative'],
+ ['gravel-1x13-40-xplr','Gravel','40','sram_xplr_13_10_46','40-622','Verified'],
+ ['gravel-1x12-40-grx1045','Gravel','40','shimano_m8100_12_10_45','40-622','Verified'],
+ ['gravel-1x12-40-grx1051','Gravel','40','shimano_m8100_12_10_51','40-622','Verified'],
+ ['gravel-2x12-4831-grx','Gravel','48/31','shimano_hg710_12_11_36','40-622','Verified'],
+ ['gravel-2x11-4630-grx','Gravel','46/30','shimano_hg700_11_11_34','38-622','Verified'],
+ ['gravel-2x10-4632-cues','Gravel','46/32',[11,13,15,17,20,23,26,30,34,39],'38-622','Representative'],
+ ['gravel-1x12-42-xplr1044','Gravel','42',[10,11,12,13,15,17,19,21,24,28,36,44],'40-622','Representative'],
+ ['gravel-2x10-4832-1134','Gravel','48/32',[11,13,15,17,19,21,24,27,30,34],'38-622','Representative'],
+ ['gravel-1x10-42-1142','Gravel','42',[11,13,15,18,21,24,28,32,36,42],'38-622','Representative'],
+ ['mtb-1x12-32-1052','Mountain','32','sram_xg1275_12_10_52','61-622','Verified'],
+ ['mtb-1x12-32-1050','Mountain','32','sram_xg1275_12_10_50','60-622','Verified'],
+ ['mtb-1x12-30-1150','Mountain','30','sram_pg1210_12_11_50','61-622','Verified'],
+ ['mtb-1x11-30-1142','Mountain','30',[11,13,15,17,19,21,24,28,32,36,42],'57-584','Representative'],
+ ['mtb-2x10-3622-1136','Mountain','36/22',[11,13,15,17,19,21,24,28,32,36],'57-584','Representative'],
+ ['hybrid-1x10-40-cues','Hybrid','40','shimano_lg300_10_11_48','38-622','Verified'],
+ ['hybrid-2x8-4630-hg200','Hybrid','46/30','shimano_hg200_8_12_32','38-622','Verified'],
+ ['road-2x12-5236-r8101','Road','52/36','shimano_r8101_12_11_30','28-622','Verified'],
+ ['road-2x12-4835-sram1033','Road','48/35','sram_xg_12_10_33','26-622','Verified'],
+ ['road-2x12-4633-sram1036','Road','46/33','sram_xg1270_12_10_36','32-622','Representative'],
+ ['gravel-1x12-40-sram1050','Gravel','40','sram_xg1275_12_10_50','42-622','Verified'],
+ ['gravel-1x12-40-pg1230','Gravel','40','sram_pg1210_12_11_50','42-622','Verified'],
+ ['gravel-1x12-42-ttype','Gravel','42','sram_xs_ttype_12_10_52','44-622','Verified'],
+ ['gravel-2x12-4330-sram1036','Gravel','43/30','sram_xg1270_12_10_36','40-622','Verified'],
+ ['gravel-2x12-4831-r8101','Gravel','48/31','shimano_r7100_12_11_34','40-622','Verified'],
+ ['mtb-1x12-30-ttype','Mountain','30','sram_xs_ttype_12_10_52','63-622','Verified'],
+ ['mtb-1x12-34-ttype','Mountain','34','sram_xs_ttype_12_10_52','60-622','Verified'],
+ ['mtb-1x12-30-1052','Mountain','30','sram_xg1275_12_10_52','63-622','Verified'],
+ ['mtb-1x12-30-1051-deore','Mountain','30','shimano_m8100_12_10_51','61-622','Representative'],
+ ['hybrid-1x11-40-lg400-1150','Hybrid','40','shimano_lg400_11_11_50','35-622','Verified'],
+ ['hybrid-1x11-42-lg400-1150','Hybrid','42','shimano_lg400_11_11_50','40-622','Verified'],
+ ['hybrid-1x11-42-lg400-1145','Hybrid','42','shimano_lg400_11_11_45','40-622','Verified'],
+ ['hybrid-1x10-42-lg-1148','Hybrid','42','shimano_lg300_10_11_48','40-622','Verified'],
+ ['hybrid-1x12-42-apex1144','Hybrid','42','sram_pg1231_12_11_44','40-622','Verified'],
+ ['hybrid-1x11-42-ms1142','Hybrid','42',[11,13,15,17,19,21,24,28,32,36,42],'40-622','Representative'],
+ ['hybrid-1x12-46-pg1230','Hybrid','46','sram_pg1210_12_11_50','30-622','Verified'],
+ ['hybrid-1x9-40-lg300-1146','Hybrid','40','shimano_lg300_9_11_46','35-622','Verified']
+];
+const presets=buildPresets(PRESET_TABLE);
+// </generated presets>
 
 'use strict';
 const DEFAULT_SPEED=7*.44704,START_RPM=75;
@@ -897,9 +963,11 @@ function strictNumber(raw,min,max,integer=false){
  if(!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw.trim()))throw new Error('Enter a number. Blank, exponent, and malformed values are not accepted.');
  const n=Number(raw);if(!Number.isFinite(n)||n<min||n>max||(integer&&!Number.isInteger(n)))throw new Error(`Enter ${integer?'a whole number':'a number'} from ${min} to ${max}.`);return n;
 }
-let state={elevation:'sea',ride:defaultRide(),units:'imperial',mode:'understanding',active:makePreset('road_current_5034'),baseline:makePreset('road_current_5034'),comparison:null};
+let state={elevation:'sea',ride:defaultRide(),units:'imperial',mode:'understanding',active:makePreset('road-2x12-5034-hg710'),baseline:makePreset('road-2x12-5034-hg710'),comparison:null};
 let teaching='';
 let editorTarget='active',editorReturn=null,announceTimer=null;
+// V10-01: the last custom setup a preset replaced, per target, and the wheel/tire choice offered after a preset loads.
+const lastCustom={active:null,B:null},wheelOffer={active:null,B:null},quieted=new Map();let offerSeq=0,quietTimer=null;
 const current=()=>state.active.data;
 const DENSITY_FACTOR=.3048**3/LB_KG, AREA_FACTOR=1/.09290304, MAX_SPEED=60*.44704;
 const elevationPresets={sea:{rho:1.225,imperial:'Sea level',metric:'Sea level'},ft3000:{rho:1.121033254824899,imperial:'3,000 ft',metric:'914 m'},ft5000:{rho:1.0555847775465552,imperial:'5,000 ft',metric:'1,524 m'},ft10000:{rho:.9047733717124179,imperial:'10,000 ft',metric:'3,048 m'}};
@@ -945,7 +1013,7 @@ const distance=m=>state.units==='imperial'?(m/.3048).toFixed(1)+' ft':m.toFixed(
 const roadSpeed=v=>state.units==='imperial'?(v/.44704).toFixed(1)+' mph':(v*3.6).toFixed(1)+' km/h';
 const weight=kg=>state.units==='imperial'?(kg/LB_KG).toFixed(0):kg.toFixed(1);
 function tireLabel(p){
- const [w,b]=p.tire;const named={'61,622':'29×2.4 in','60,622':'29×2.35 in','61,584':'27.5×2.4 in','57,584':'27.5×2.25 in','50,559':'26×2.0 in','54,559':'26×2.1 in'};
+ const [w,b]=p.tire;const named={'63,622':'29×2.5 in','61,622':'29×2.4 in','60,622':'29×2.35 in','61,584':'27.5×2.4 in','57,584':'27.5×2.25 in','50,559':'26×2.0 in','54,559':'26×2.1 in'};
  let name=named[p.tire.join(',')]||(b===622&&w<=50?`700×${w}c`:b===584&&w<=50?`650B×${w}`:'Custom tire');
  return `${name} (ISO ${w}-${b})`;
 }
@@ -956,7 +1024,9 @@ function refreshInputNotice(){ $('inputNotice').textContent=pendingErrors().leng
 function announce(){clearTimeout(announceTimer);announceTimer=setTimeout(()=>{const c=calculate(current(),state.active.fi,state.active.ri,state.ride);$('liveResults').textContent=`${$('selected').textContent}. Gear ratio ${c.ratio.toFixed(2)}. Distance per pedal turn ${distance(c.dev)}. Speed ${roadSpeed(c.v)}. Required cadence ${c.cadence.toFixed(1)} revolutions per minute. Power ${Math.round(c.pedal)} watts. ${$('cadenceGuidance').textContent} ${$('advisory').textContent}`;},180);}
 function fillPresetPicker(select,setup){
  const groups=new Map();select.replaceChildren();Object.entries(presets).forEach(([key,p])=>{if(!groups.has(p.group)){const group=el('optgroup');group.label=p.group;groups.set(p.group,group);select.append(group);}const option=el('option',p.name);option.value=key;groups.get(p.group).append(option);});
- if(!setup.data.sourceId){const option=el('option',setup.data.name);option.value='saved-custom';select.append(option);}
+ const target=state.comparison&&setup===state.comparison.B?'B':'active';
+ if(!setup.data.sourceId){const option=el('option',customLabel(setup.data));option.value='saved-custom';select.append(option);}
+ else if(lastCustom[target]){const option=el('option',customLabel(lastCustom[target].data));option.value='last-custom';select.append(option);}
  const custom=el('option','Custom drivetrain…');custom.value='edit-custom';select.append(custom);select.value=setup.data.sourceId||'saved-custom';
 }
 function createGearControls(){
@@ -998,7 +1068,7 @@ function explainShift(prev,next){
  return easier?`Easier gear: at the same pedaling pace, you go slower${zero?'.':' and need less power.'}`:`Harder gear: at the same pedaling pace, you go faster${zero?'.':' and need more power.'}`;
 }
 function shift(fi,ri){const p=current();if(fi<0||fi>=p.front.length||ri<0||ri>=p.rear.length)return;const previous=calculate(p,state.active.fi,state.active.ri,state.ride);state.active.fi=fi;state.active.ri=ri;teaching=explainShift(previous,calculate(p,fi,ri,state.ride));renderMain();renderCompare();keepGearInView();}
-function installActive(setup,resetBaseline=true){state.active=copy(setup);if(resetBaseline)state.baseline=copy(setup);if(state.comparison)state.comparison.A=state.active;fillPresetPicker($('preset'),state.active);createGearControls();renderMain();renderCompare();keepGearInView();}
+function installActive(setup,resetBaseline=true){state.active=copy(setup);if(resetBaseline)state.baseline=copy(setup);if(state.comparison)state.comparison.A=state.active;fillPresetPicker($('preset'),state.active);if($('gxPreset'))fillPresetPicker($('gxPreset'),state.active);renderWheelLines();createGearControls();renderMain();renderCompare();keepGearInView();}
 function renderRange(id,label,s,max){const container=$(id);container.replaceChildren();container.append(el('p',`${label}: ${distance(s.minDev)} to ${distance(s.maxDev)} per pedal turn`,'range-caption'));const track=el('div',undefined,'range-track'),segment=el('div',undefined,'range-segment');track.setAttribute('aria-hidden','true');segment.style.left=s.minDev/max*100+'%';segment.style.width=(s.maxDev-s.minDev)/max*100+'%';track.append(segment);container.append(track);}
 function renderCombined(A,B){
  const ga=numberedGears(A.data),gb=numberedGears(B.data),body=$('combinedBody');body.replaceChildren();
@@ -1016,7 +1086,7 @@ function renderCombined(A,B){
 }
 function renderCompare(){if(!state.comparison)return;state.comparison.A=state.active;
  const {A,B}=state.comparison,a=A.data,b=B.data,sa=summarize(a),sb=summarize(b);
- fillPresetPicker($('setupA'),A);fillPresetPicker($('setupB'),B);$('setupADetail').textContent=describe(a);$('setupBDetail').textContent=describe(b);
+ fillPresetPicker($('setupA'),A);fillPresetPicker($('setupB'),B);renderWheelLines();$('setupADetail').textContent=describe(a);$('setupBDetail').textContent=describe(b);
  const rows=[['Lowest distance per pedal turn',distance(sa.minDev),distance(sb.minDev)],['Highest distance per pedal turn',distance(sa.maxDev),distance(sb.maxDev)],['Gear range',Math.round(sa.range)+'%',Math.round(sb.range)+'%'],['Lowest gear ratio',sa.min.toFixed(2),sb.min.toFixed(2)]];
  $('compareBody').replaceChildren();rows.forEach(values=>{const tr=el('tr'),th=el('th',values[0]);th.scope='row';tr.append(th,el('td',values[1]),el('td',values[2]));$('compareBody').append(tr);});
  const near=Math.abs(sa.minDev-sb.minDev)<.001,lower=sa.minDev<sb.minDev?'Current Setup':'Comparison Setup',percent=Math.abs(sa.minDev-sb.minDev)/Math.max(sa.minDev,sb.minDev)*100;
@@ -1058,7 +1128,7 @@ function updateRide(id){
  teaching=id==='desiredSpeed'?'Cadence and power changed to reflect the new speed.':id==='cadence'?'Changing your pedaling rate changes speed and power while the gear stays the same.':id==='grade'?'Changing the slope changes required power while gearing, speed, and cadence stay the same.':(id==='rider'||id==='bike')?'Changing weight can change required power while gearing, speed, and cadence stay the same.':'Changing this model setting can change power while gearing, speed, and cadence stay the same.';renderMain();renderCompare();
  }catch(error){setError(id,error.message);refreshInputNotice();}
 }
-function openEditor(target,returnFocus){if(target==='A')target='active';editorTarget=target;editorReturn=returnFocus;const setup=target==='active'?state.active:state.comparison[target],p=setup.data;$('customTitle').textContent=target==='active'?'Edit Current Setup':'Edit Comparison Setup';$('frontCount').value=p.front.length;$('customFront').value=p.front.join(',');$('customRear').value=p.rear.join(',');$('customWidth').value=p.tire[0];$('customBSD').value=p.tire[1];$('measured').value=p.measuredM?Math.round(p.measuredM*1000):'';const match=[...$('commonTire').options].find(o=>o.value===p.tire.join(','));$('commonTire').value=match?match.value:'custom';tireInputMode();for(const id of ['customFront','customRear','customWidth','customBSD','measured'])setError(id,'');$('customError').textContent='';$('editorScope').textContent=target==='active'?'Changes update Current Setup in both screens; cancelling keeps the original.':'Changes apply only to Comparison Setup; cancelling keeps the original.';$('customEditor').showModal();$('frontCount').focus();}
+function openEditor(target,returnFocus){if(target==='A')target='active';editorTarget=target;editorReturn=returnFocus;const setup=target==='active'?state.active:state.comparison[target],p=setup.data;$('customTitle').textContent=target==='active'?'Edit Current Setup':'Edit Comparison Setup';$('frontCount').value=p.front.length;$('customFront').value=p.front.join(',');$('customRear').value=p.rear.join(',');$('customWidth').value=p.tire[0];$('customBSD').value=p.tire[1];$('measured').value=p.measuredM?Math.round(p.measuredM*1000):'';const match=[...$('commonTire').options].find(o=>o.value===p.tire.join(','));$('commonTire').value=match?match.value:'custom';tireInputMode();for(const id of ['customFront','customRear','customWidth','customBSD','measured'])setError(id,'');$('customError').textContent='';$('editorScope').textContent=target==='active'?'Changes update Current Setup in both screens; cancelling keeps the original.':'Changes apply only to Comparison Setup; cancelling keeps the original.';renderCassettePicker();$('cassetteLive').textContent='';$('customEditor').showModal();$('frontCount').focus();}
 function closeEditor(){$('customEditor').close();if(editorReturn)editorReturn.focus();}
 function tireInputMode(){const custom=$('commonTire').value==='custom';$('customWidth').disabled=$('customBSD').disabled=!custom;}
 // Wire controls once. Re-rendering results never replaces the focused input or gear button.
@@ -1091,7 +1161,9 @@ function closestGear(p,target){const rows=numberedGears(p),best=Math.min(...rows
 function startingGear(p,speed){const v=speed>0?speed:DEFAULT_SPEED,rows=numberedGears(p),best=Math.min(...rows.map(g=>Math.abs(60*v/g.dev-START_RPM)));return rows.filter(g=>Math.abs(60*v/g.dev-START_RPM)<=best+1e-6).sort((a,b)=>Number(crossChain(p,a.fi,a.ri))-Number(crossChain(p,b.fi,b.ri))||a.n-b.n)[0];}
 function makePreset(key){const p=copy(presets[key]);p.sourceId=key;const g=startingGear(p,DEFAULT_SPEED);return {data:p,fi:g.fi,ri:g.ri};}
 function startSpeedInput(){state.ride.inputMode='speed';state.ride.speedMps=DEFAULT_SPEED;const g=startingGear(current(),state.ride.speedMps);state.active.fi=g.fi;state.active.ri=g.ri;}
-function describe(p){return `Front: ${[...p.front].reverse().join('/')} teeth · Rear: ${p.rear[0]}–${p.rear.at(-1)} teeth · ${p.rear.length} rear sprockets. ${tireLabel(p)}; ${p.measuredM?'measured':'estimated'} circumference ${(circumference(p)*1000).toFixed(0)} mm. ${p.sourceId?'Representative sequence; confirm your components.':'Custom sequence; component fit is not assessed.'}`;}
+// SETUP-003: status, and the cassette model when the preset names a catalog entry.
+function presetStatus(p){const q=p.sourceId&&presets[p.sourceId];if(!q)return 'Custom sequence; component fit is not assessed.';return `${q.status} sequence${q.cassette?` (${catalog[q.cassette].name})`:''}; confirm your components.`;}
+function describe(p){return `Front: ${[...p.front].reverse().join('/')} teeth · Rear: ${p.rear[0]}–${p.rear.at(-1)} teeth · ${p.rear.length} rear sprockets. ${tireLabel(p)}; ${p.measuredM?'measured':'estimated'} circumference ${(circumference(p)*1000).toFixed(0)} mm. ${presetStatus(p)}`;}
 function cadenceAdvice(c,setup,mode){
  if(c.v===0||c.wheel<=0)return {level:'none',text:''};
  const input=mode||state.ride.inputMode,st=setup||state.active,s=summarize(st.data),low=c.cadence<50,high=c.cadence>100;
@@ -1122,11 +1194,12 @@ function solveClimb(ride,target,cadence,candidates){
  const speed=(lo+hi)/2,dev=speed*60/cadence;
  return {speed,dev,matches:candidates.map(item=>{const p=item.p||item,s=summarize(p),rec=recommendGear(p,speed,cadence);return {name:presetLabel(p,true),p,key:item.key||null,min:s.min,minDev:s.minDev,cadence:60*speed/s.minDev,satisfied:s.minDev<=dev,rec};})};
 }
-function seedComparison(){if(!state.comparison){state.comparison={B:makePreset('mtb_51'),bikeKg:state.ride.bikeKg};matchComparison();}if(state.comparison.bikeKg==null)state.comparison.bikeKg=state.ride.bikeKg;state.comparison.A=state.active;}
+function seedComparison(){if(!state.comparison){state.comparison={B:makePreset('mtb-1x12-32-1051'),bikeKg:state.ride.bikeKg};matchComparison();}if(state.comparison.bikeKg==null)state.comparison.bikeKg=state.ride.bikeKg;state.comparison.A=state.active;}
 function matchComparison(){const B=state.comparison.B,g=closestGear(B.data,activeCalculation().dev);B.fi=g.fi;B.ri=g.ri;B.origin='match';}
 function setMode(mode){if(!SCREENS.includes(mode))return;const leaving=state.mode;if(leaving==='explained'&&mode!=='explained')leaveGX();state.mode=mode;for(const m of SCREENS)$(m).hidden=mode!==m;document.querySelectorAll('nav a[data-mode]').forEach(b=>{if(b.dataset.mode===mode)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});document.title=TITLES[mode];if(sideView)syncDrivetrain(activeCalculation());syncGXMotion();$('status').textContent='';if(mode==='compare'){seedComparison();renderCompare();}if(mode==='climb')renderClimb();if(mode==='explained')renderGX();scrollTabIntoView();}
 function resetActive(){
- state.ride=defaultRide();state.elevation='sea';transferredCadence=false;transferredSpeed=false;state.active=makePreset('road_current_5034');state.baseline=copy(state.active);climbTarget=180;climbCadence=75;targetEnabled=false;$('targetContext').checked=false;
+ wheelOffer.active=wheelOffer.B=null;lastCustom.active=lastCustom.B=null;
+ state.ride=defaultRide();state.elevation='sea';transferredCadence=false;transferredSpeed=false;state.active=makePreset('road-2x12-5034-hg710');state.baseline=copy(state.active);climbTarget=180;climbCadence=75;targetEnabled=false;$('targetContext').checked=false;
  startSpeedInput();teaching=initialLesson();
  for(const input of document.querySelectorAll('input[aria-invalid="true"]')){input.setAttribute('aria-invalid','false');const e=$(input.id+'Error');if(e)e.textContent='';}
  for(const detail of document.querySelectorAll('details'))detail.open=false;
@@ -1148,7 +1221,7 @@ function applyCustom(event){
 }
 
 // Runtime additions, installed after the original controls are wired.
-let climbTarget=180,climbCadence=75,targetEnabled=false,chooserTarget='active',chooserReturn=null,chooserPath='explore',wheelConfirmed=false;
+let climbTarget=180,climbCadence=75,targetEnabled=false;
 const baseRenderMain=renderMain,baseRenderCompare=renderCompare,baseSyncDrive=syncDriveInputs,baseSyncRide=syncRideInputs,baseOpenEditor=openEditor;
 renderMain=function(){baseRenderMain();if(!teaching)$('explainText').textContent=initialLesson();$('frontGears').hidden=$('frontLabel').hidden=current().front.length===1;const c=activeCalculation();$('cadenceResult').textContent=Math.round(c.cadence)+' RPM';$('powerFlag').textContent='';const guidance=powerGuidance(c,state.ride,climbTarget,targetEnabled);$('powerFlag').textContent=guidance.flag;$('powerFlag').dataset.flag=guidance.id;$('powerBand').textContent=guidance.band;
  $('pedalingState').textContent=c.v===0?'Stopped':c.wheel<=0?'Coasting or braking':'Pedaling at the selected speed';
@@ -1216,12 +1289,6 @@ function renderClimb(){if(!$('climb'))return;const active=document.activeElement
  }catch(e){$('climbResult').hidden=true;$('climbError').textContent=e.message;}
 }
 function updateClimb(id){try{const n=strictNumber($(id).value,...(id==='climbGrade'?[0,20]:id==='climbPower'?[50,500]:[60,90]));if(id==='climbGrade'){state.ride.grade=n;writeValue('grade',n);setError('grade','');}if(id==='climbPower')climbTarget=n;if(id==='climbCadence')climbCadence=n;$(id).setAttribute('aria-invalid','false');$('climbError').textContent='';renderMain();renderCompare();renderClimb();}catch(e){$(id).setAttribute('aria-invalid','true');$('climbError').textContent=e.message+' Results retain the last valid settings.';}}
-function openChooser(target,returnFocus,selected){chooserTarget=target==='A'?'active':target;chooserReturn=returnFocus;chooserPath='explore';$('chooserTitle').textContent=chooserTarget==='active'?'Choose Current Setup':'Choose Comparison Setup';$('knownFields').hidden=true;$('exploreFields').hidden=false;$('knowGearing').setAttribute('aria-pressed','false');$('exploreGearing').setAttribute('aria-pressed','true');for(const id of ['filterFront','filterCount','filterRange'])$(id).value='';$('filterCategory').value='';renderChooser(selected);$('chooserError').textContent='';$('setupChooser').showModal();$('exploreGearing').focus();}
-function renderChooser(selected){const select=$('chooserResults'),prior=selected||select.value;select.replaceChildren();const front=$('filterFront').value.replace(/\s/g,'').split(/[\/,]/).filter(Boolean).map(Number).sort((a,b)=>a-b),count=$('filterCount').value,range=$('filterRange').value.replace(/[–—]/g,'-').replace(/\s/g,''),category=$('filterCategory').value;
- for(const [key,p] of Object.entries(presets)){if(chooserPath==='known'&&((front.length&&front.join()!==p.front.join())||(count&&Number(count)!==p.rear.length)||(range&&range!==`${p.rear[0]}-${p.rear.at(-1)}`)))continue;if(chooserPath==='explore'&&category&&p.category!==category)continue;const o=el('option',presetLabel(p));o.value=key;select.append(o);}
- if([...select.options].some(o=>o.value===prior))select.value=prior;renderChooserDetail();}
-function renderChooserDetail(){const p=presets[$('chooserResults').value];$('chooserDetails').textContent=p?describe(p)+' Full rear sequence: '+p.rear.join(', ')+'.':'No example matches these details. Use Enter components to provide your full sequence.';$('applyChooser').disabled=!p;renderWheelChoice(p);}
-function closeChooser(){$('setupChooser').close();chooserReturn?.focus();}
 function nearOverlap(rows,i){return (i>0&&rows[i].ratio/rows[i-1].ratio-1<=.03)||(i<rows.length-1&&rows[i+1].ratio/rows[i].ratio-1<=.03);}
 
 // Validated URL sharing. State remains local and is never uploaded by this file.
@@ -1232,19 +1299,14 @@ function loadShared(){const raw=new URLSearchParams(location.search).get('state'
 
 function installV07(){
  // Replace preset listeners rather than letting the prior arbitrary selection run.
- for(const [id,target] of [['preset','active'],['setupA','active'],['setupB','B']]){const old=$(id),select=old.cloneNode(true);old.replaceWith(select);select.addEventListener('change',()=>{if(select.value==='edit-custom'){fillPresetPicker(select,target==='active'?state.active:state.comparison.B);openEditor(target,select);}else if(presets[select.value]){const key=select.value;fillPresetPicker(select,target==='active'?state.active:state.comparison.B);openChooser(target,select,key);}});}
+ for(const [id,target] of [['preset','active'],['setupA','active'],['setupB','B'],['gxPreset','active']]){const old=$(id),select=old.cloneNode(true);old.replaceWith(select);select.addEventListener('change',()=>pickFromList(select,target));}
  for(const side of ['A','B']){const old=$('compareGear'+side),select=old.cloneNode(true);old.replaceWith(select);select.addEventListener('change',()=>{const [fi,ri]=select.value.split(':').map(Number);if(side==='A')shift(fi,ri);else{state.comparison.B.fi=fi;state.comparison.B.ri=ri;state.comparison.B.origin='manual';renderCompare();}});}
  $('rideSlider').addEventListener('input',()=>{const id=state.ride.inputMode==='speed'?'desiredSpeed':'cadence',sl=$('rideSlider'),v=Number(sl.value),max=Number(sl.max);$(id).value=String(id==='desiredSpeed'?(v>=max-.25?max:Math.round(v*2)/2):v);updateRide(id);});
  $('rideSlider').addEventListener('keydown',e=>{if(state.ride.inputMode!=='speed'||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();const sl=$('rideSlider'),max=Number(sl.max),v=Number(sl.value);$('desiredSpeed').value=String(e.key==='Home'?0:e.key==='End'?max:Math.max(0,Math.min(max,v+(['ArrowLeft','ArrowDown'].includes(e.key)?-.5:.5))));updateRide('desiredSpeed');});
  $('gradeSlider').addEventListener('input',()=>{$('grade').value=$('gradeSlider').value;updateRide('grade');});
- $('matchCurrent').addEventListener('click',()=>{matchComparison();renderCompare();});$('copyCurrent').addEventListener('click',()=>{seedComparison();state.comparison.B=copy(state.active);state.comparison.B.origin='copy';state.comparison.bikeKg=state.ride.bikeKg;renderCompare();$('status').textContent='Current Setup copied. You can now edit Comparison Setup independently.';});
- for(const [id,target] of [['findSetup','active'],['findA','active'],['findB','B']])$(id).addEventListener('click',()=>openChooser(target,$(id)));
+ $('matchCurrent').addEventListener('click',()=>{matchComparison();renderCompare();});$('copyCurrent').addEventListener('click',()=>{wheelOffer.B=null;seedComparison();state.comparison.B=copy(state.active);state.comparison.B.origin='copy';state.comparison.bikeKg=state.ride.bikeKg;renderCompare();$('status').textContent='Current Setup copied. You can now edit Comparison Setup independently.';});
  for(const id of ['climbGrade','climbPower','climbCadence'])$(id).addEventListener('input',()=>updateClimb(id));
  $('climbConditionsButton').addEventListener('click',()=>{navigate('understanding');$('grade').focus();});$('targetContext').addEventListener('change',()=>{targetEnabled=$('targetContext').checked;renderMain();renderCompare();});$('editTarget').addEventListener('click',()=>{navigate('climb');$('climbPower').focus();});
- $('knowGearing').addEventListener('click',()=>{chooserPath='known';$('knownFields').hidden=false;$('exploreFields').hidden=true;$('knowGearing').setAttribute('aria-pressed','true');$('exploreGearing').setAttribute('aria-pressed','false');renderChooser();});
- $('exploreGearing').addEventListener('click',()=>{chooserPath='explore';$('knownFields').hidden=true;$('exploreFields').hidden=false;$('knowGearing').setAttribute('aria-pressed','false');$('exploreGearing').setAttribute('aria-pressed','true');renderChooser();});
- for(const id of ['filterFront','filterCount','filterRange','filterCategory'])$(id).addEventListener('input',()=>renderChooser());$('chooserResults').addEventListener('change',renderChooserDetail);$('closeChooser').addEventListener('click',closeChooser);$('setupChooser').addEventListener('cancel',e=>{e.preventDefault();closeChooser();});
- $('applyChooser').addEventListener('click',()=>{loadPresetFor(chooserTarget,$('chooserResults').value,wheelKeepChosen());closeChooser();});$('chooserCustom').addEventListener('click',()=>{closeChooser();openEditor(chooserTarget,chooserReturn);});
  // Share settings removed from the header (interim; FUNC-011 deferred to the redesign). ?state= links still load (loadShared).
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>syncDrivetrain(activeCalculation()));
  $('motionToggle').addEventListener('click',()=>{motionPaused=!motionPaused;syncDrivetrain(activeCalculation());});
@@ -1414,17 +1476,61 @@ function renderClimbTarget(){
  $('climbPowerMsg').replaceChildren();if(t)$('climbPowerMsg').append(el('span',`${climbTarget} W is ${t.phrase}.`,'pwr pwr-'+t.level));
 }
 
-// ---------- setup chooser wheel choice (SETUP-005, SETUP-006) ----------
-function renderWheelChoice(p){
- const box=$('wheelChoice');if(!p){box.hidden=true;return;}box.hidden=false;
- const own=current(),ownLabel=tireLabel(own),presetTire=tireLabel({tire:p.tire}),same=own.tire.join(',')===p.tire.join(',')&&!own.measuredM;
- $('wheelKeepText').textContent=`Keep my current wheel/tire (${ownLabel}${own.measuredM?', measured':''})`;
- $('wheelTypicalText').textContent=`Use this bike’s typical wheel/tire (${presetTire})`;
- $('wheelRadios').hidden=same;$('wheelSame').hidden=!same;$('wheelSame').textContent=`Wheel/tire: ${ownLabel}`;
- const keep=chooserTarget==='active'?true:p.category===own.category;
- $('wheelKeep').checked=keep;$('wheelTypical').checked=!keep;
+// ---------- V10-01: preset picker control group (SETUP-002, SETUP-005, SETUP-006, A11Y-003) ----------
+// Picking a preset loads it at once. Focus stays on the dropdown, and one polite status message says what changed.
+const WHEEL_LINES=[['presetWheel','active'],['setupAWheel','active'],['gxPresetWheel','active'],['setupBWheel','B']];
+function targetSetup(target){return target==='active'?state.active:state.comparison&&state.comparison.B;}
+function customLabel(d){return presetLabel({...d,category:'Custom'});}
+function sameTire(a,b){return a[0]===b[0]&&a[1]===b[1];}
+// The offer stays while the target still holds that preset with one of the two offered wheels.
+function liveOffer(target){const o=wheelOffer[target],s=targetSetup(target),p=o&&presets[o.key];if(!o||!s||!p||s.data.sourceId!==o.key)return null;if(s.data.front.join()!==p.front.join()||s.data.rear.join()!==p.rear.join())return null;return sameTire(s.data.tire,o.keepTire)||sameTire(s.data.tire,o.presetTire)?o:null;}
+function renderWheelLines(){
+ for(const [id,target] of WHEEL_LINES){const box=$(id);if(!box)continue;const s=targetSetup(target);if(!s){box.replaceChildren();delete box.dataset.offer;continue;}
+  const o=liveOffer(target);
+  if(!o){const text=`Wheel/tire: ${tireLabel(s.data)}${s.data.measuredM?', measured':''}`;if(box.dataset.offer||box.textContent!==text){delete box.dataset.offer;box.replaceChildren(el('p',text));}continue;}
+  if(box.dataset.offer!==String(o.id)){box.dataset.offer=String(o.id);const set=el('fieldset',undefined,'wheel-choice');set.append(el('legend','Wheel and tire'));
+   for(const [value,text] of [['keep',`Keep the wheel/tire from Current Setup: ${tireLabel({tire:o.keepTire})}${o.keepMeasured?', measured':''}`],['typical',`Use this bike’s typical wheel/tire: ${tireLabel({tire:o.presetTire})}`]]){const label=el('label',undefined,'radio'),input=el('input');input.type='radio';input.name=id+'Pick';input.value=value;input.addEventListener('change',()=>{if(input.checked)chooseWheel(target,value);});label.append(input,el('span',text));set.append(label);}
+   set.append(el('p','A larger wheel travels farther per pedal turn, so using the wrong size misstates distance, speed, and cadence.','hint'));box.replaceChildren(set);}
+  const typical=sameTire(s.data.tire,o.presetTire)&&s.data.measuredM==null;for(const input of box.querySelectorAll('input'))input.checked=(input.value==='typical')===typical;
+ }
 }
-function wheelKeepChosen(){return $('wheelRadios').hidden?false:$('wheelKeep').checked;}
+// One announcement per change (A11Y-003): the other live regions are muted while the change renders.
+function sayOnce(message,fn){
+ for(const r of document.querySelectorAll('[aria-live]')){if(r.id==='status'||quieted.has(r))continue;quieted.set(r,r.getAttribute('aria-live'));r.setAttribute('aria-live','off');}
+ try{fn();}finally{clearTimeout(announceTimer);$('status').textContent=message;clearTimeout(quietTimer);quietTimer=setTimeout(()=>{for(const [r,v] of quieted)r.setAttribute('aria-live',v);quieted.clear();},600);}
+}
+function showSetup(target,setup){if(target==='active')installActive(setup);else{state.comparison.B=setup;renderCompare();}renderGX();renderClimb();}
+function pickFromList(select,target){
+ const key=select.value;if(target==='B')seedComparison();const setup=targetSetup(target);
+ if(key==='edit-custom'){fillPresetPicker(select,setup);openEditor(target,select);return;}
+ const forB=target==='B'?' as Comparison Setup':'';
+ if(key==='last-custom'&&lastCustom[target]){const saved=lastCustom[target];lastCustom[target]=null;sayOnce(`Loaded ${customLabel(saved.data)}${forB}.`,()=>showSetup(target,saved));return;}
+ const p=presets[key];if(!p)return;
+ if(!setup.data.sourceId)lastCustom[target]=copy(setup);
+ const own=current(),same=sameTire(own.tire,p.tire)&&!own.measuredM,keep=!same&&(target==='active'||p.category===own.category);
+ wheelOffer[target]=same?null:{id:++offerSeq,key,keepTire:[...own.tire],keepMeasured:own.measuredM??null,presetTire:[...p.tire]};
+ const wheel=same?'':` Wheel/tire: ${tireLabel({tire:keep?own.tire:p.tire})}${keep&&own.measuredM?', measured':''}.`;
+ sayOnce(`Loaded ${p.name}${forB}.${wheel}`,()=>loadPresetFor(target,key,keep));
+}
+// ---------- V10-03: Edit dialog cassette picker (CAT-001) ----------
+// Lists catalog cassettes with as many sprockets as the rear field holds (all of them, by speed, when it holds no valid count).
+// Choosing one fills the rear field; the setup is still a custom setup once applied (CAT-003).
+function rearCount(){const n=$('customRear').value.split(',').map(s=>s.trim()).filter(Boolean);return n.length>=5&&n.length<=13&&n.every(x=>/^\d+$/.test(x))?n.length:0;}
+function renderCassettePicker(){
+ const select=$('customCassette'),count=rearCount(),entered=$('customRear').value.split(',').map(s=>Number(s.trim())).join(',');
+ const list=Object.entries(catalog).filter(([,c])=>!count||c.speeds===count).sort(([,a],[,b])=>a.speeds-b.speeds||a.teeth[0]-b.teeth[0]||a.teeth.at(-1)-b.teeth.at(-1));
+ const first=el('option',list.length?'Choose a cassette to fill in the sprockets':'No cassette in the list has that many sprockets');first.value='';select.replaceChildren(first);
+ let speeds=null,group=select;for(const [id,c] of list){if(!count&&c.speeds!==speeds){speeds=c.speeds;group=el('optgroup');group.label=speeds+'-speed';select.append(group);}const o=el('option',c.name);o.value=id;group.append(o);}
+ const match=list.find(([,c])=>c.teeth.join(',')===entered);select.value=match?match[0]:'';
+ $('cassetteNote').textContent=count?`Showing ${count}-speed cassettes, to match the ${count} sprockets entered.`:'Showing every cassette. Enter your sprockets to show only cassettes with the same number.';
+}
+$('customRear').addEventListener('input',renderCassettePicker);
+$('customCassette').addEventListener('change',()=>{const c=catalog[$('customCassette').value];if(!c)return;$('customRear').value=c.teeth.join(',');setError('customRear','');renderCassettePicker();$('cassetteLive').textContent=`Rear sprockets filled in from ${c.name}: ${c.teeth.join(', ')}.`;});
+function chooseWheel(target,value){
+ const o=liveOffer(target);if(!o)return;const s=copy(targetSetup(target));
+ if(value==='keep'){s.data.tire=[...o.keepTire];s.data.measuredM=o.keepMeasured;}else{s.data.tire=[...o.presetTire];s.data.measuredM=null;}
+ sayOnce(`Wheel/tire set to ${tireLabel(s.data)}${s.data.measuredM?', measured':''}.`,()=>showSetup(target,s));
+}
 
 // ---------- theme (THEME-001, FUNC-012) ----------
 function applyTheme(t){document.documentElement.dataset.theme=t;const b=$('themeToggle');b.textContent=t==='dark'?'Light theme':'Dark theme';b.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');}
@@ -1478,7 +1584,7 @@ function gxExplain(b,a,info){
 function renderGX(){
  if(!$('explained'))return;
  const p=current(),a=state.active,c=activeCalculation(),rows=numberedGears(p);
- $('gxSetupName').textContent=presetLabel(p,true)+' · '+tireLabel(p);
+ fillPresetPicker($('gxPreset'),state.active);renderWheelLines();
  $('gxGearChip').textContent=gearId(p,a.fi,a.ri);
  if(state.mode!=='explained'&&!gxView)return;
  ensureGX();
@@ -1541,7 +1647,6 @@ function installV09(){
  $('gxPedal').addEventListener('click',()=>{gxGoalsPedal=true;gxView&&gxView.pedal(1);});
  $('gxPlay').addEventListener('click',()=>{ensureGX();if(gxView.isPlaying()){gxView.pause();$('gxPlay').textContent='Play';gxWasPlaying=false;}else{gxView.play();$('gxPlay').textContent='Pause';gxWasPlaying=true;}});
  $('gxSpeed').addEventListener('input',e=>{gxView&&gxView.setCadence(+e.target.value);});
- $('gxChange').addEventListener('click',()=>openChooser('active',$('gxChange')));
  $('gxEdit').addEventListener('click',()=>openEditor('active',$('gxEdit')));
  document.addEventListener('visibilitychange',syncGXMotion);
  gxSay('<p>Press a shifter. Watch three things: the chain moving to a new sprocket, the rear wheel speeding up or slowing down, and the derailleur cage swinging.</p>');

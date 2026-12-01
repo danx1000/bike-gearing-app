@@ -10,6 +10,13 @@ const vm = require("vm");
 const { JSDOM, ResourceLoader, VirtualConsole } = require("jsdom");
 
 const PUBLIC = path.join(__dirname, "../../public");
+// Catalog and preset counts: spec Section 3.3 with V10-03. 21 cassettes; 4 baselines plus 46 examples
+// (v0.9 had 27; V10-03 adds 20 and removes gravel-2x10-4630-hg500-38).
+const EXPECT = {
+  catalog: 21,
+  byCategory: { Road: 14, Gravel: 16, Mountain: 10, Hybrid: 10 },
+  order: ["road-2x12-5034-hg710", "gravel-2x10-4630-hg500", "gravel-1x12-40-apex", "mtb-1x12-32-1051"],
+};
 // The page is an Eleventy template, so build the site once into a temporary folder and load from it.
 const { buildSite } = require("./site-lib");
 const site = buildSite();
@@ -48,6 +55,73 @@ async function load(address) {
   const d = a.dom.window.document;
   check(a.errors.length === 0, "loads at /calculator/ with no script errors" + (a.errors.length ? ": " + a.errors.join(" | ") : ""));
   check(d.querySelectorAll("#preset option").length > 0, "preset list fills");
+
+  // AT-077: catalog and preset integrity (CAT-001 to CAT-003, CAT-005, PRESET-001 to PRESET-004), read from the served calculator
+  {
+    const w0 = a.dom.window, ev0 = (x) => w0.eval(x);
+    const cat = ev0("catalog"), pre = ev0("presets"), ids = Object.keys(pre), list = Object.values(pre);
+    const asc = (s) => s.every((x, i) => Number.isInteger(x) && (i === 0 || x > s[i - 1]));
+    const ends = (name) => { const m = [...name.matchAll(/(\d+)–(\d+)/g)].at(-1); return m && [+m[1], +m[2]]; };
+    const badCat = Object.entries(cat).filter(([, c]) => !asc(c.teeth) || c.teeth.length !== c.speeds || !ends(c.name) || ends(c.name)[0] !== c.teeth[0] || ends(c.name)[1] !== c.teeth.at(-1));
+    check(Object.keys(cat).length === EXPECT.catalog && badCat.length === 0,
+      `AT-077/CAT-001: ${Object.keys(cat).length} catalog entries, each ascending and unique, length equal to its speed count, endpoints equal to its name` + (badCat.length ? " (bad: " + badCat.map((x) => x[0]) + ")" : ""));
+    const by = {}; for (const p of list) by[p.category] = (by[p.category] || 0) + 1;
+    check(JSON.stringify(by) === JSON.stringify(EXPECT.byCategory), `presets by category ${JSON.stringify(by)}`);
+    const badPre = list.filter((p) => !(p.front.length >= 1 && p.front.length <= 2 && asc(p.front) && p.front.every((f) => f >= 20 && f <= 60) && asc(p.rear) && p.rear.length >= 5 && p.rear.length <= 13));
+    check(badPre.length === 0, "AT-077/PRESET-004: every preset has one or two chainrings (20 to 60) and 5 to 13 ascending, unique sprockets");
+    const keys = list.map((p) => p.front.join("/") + "|" + p.rear.join(",") + "|" + p.tire.join("-"));
+    check(new Set(keys).size === keys.length, "AT-077/PRESET-003: no two presets share front, rear sequence and tire");
+    check(list.every((p) => p.cassette ? cat[p.cassette] && p.rear === cat[p.cassette].teeth : p.status === "Representative"),
+      "AT-077/CAT-002: catalog presets use the catalog's own sequence (no second copy); embedded sequences are Representative");
+    check(["road-2x12-5034-hg710", "gravel-2x10-4630-hg500", "gravel-1x12-40-apex", "mtb-1x12-32-1051"].every((k) => pre[k] && pre[k].status === "Verified" && pre[k].cassette),
+      "AT-077/PRESET-001: all four baselines are present and Verified, from the catalog");
+    const frozen = ev0("Object.isFrozen(catalog)&&Object.isFrozen(presets)&&Object.values(presets).every(p=>Object.isFrozen(p)&&Object.isFrozen(p.rear)&&Object.isFrozen(p.front))");
+    const src = fs.readFileSync(path.join(PUBLIC, "assets/js/gears-explained-v09.js"), "utf8");
+    check(frozen && !/delete\s+presets|presets(\.[\w$]+|\[[^\]]+\])\.(rear|front|tire|name)\s*=/.test(src), "AT-077/PRESET-003: no load-time overrides (tables frozen; no code assigns to a preset)");
+    const names = list.map((p) => p.name);
+    check(new Set(names).size === names.length && list.every((p) => p.name.includes(`Rear ${p.rear[0]}–${p.rear.at(-1)}`)), "SETUP-001: every dropdown entry reads differently and shows its rear endpoints");
+    const sram1052 = list.filter((p) => ["sram_xs_ttype_12_10_52", "sram_xg1275_12_10_52"].includes(p.cassette));
+    check(sram1052.length === 5 && sram1052.every((p) => p.name.endsWith(p.cassette === "sram_xs_ttype_12_10_52" ? " · T-Type" : " · XG-1275"))
+      && list.filter((p) => / · (T-Type|XG-1275)$/.test(p.name)).length === 5 && pre["mtb-1x12-32-1052"].name === "Mountain · 1×12 · Front 32 · Rear 10–52 · XG-1275",
+      "PRESET-003/CAT-005: every SRAM 10–52 option, and only those, ends in its cassette (T-Type or XG-1275)");
+    check(EXPECT.order.every((k, i) => ids[i] === k), "presets in spec order, baselines first");
+    // V10-03: the two SRAM 10–52 cassettes read differently; the tire-only near-duplicate is gone; three catalog labels name more models
+    check(pre["mtb-1x12-30-ttype"].name === "Mountain · 1×12 · Front 30 · Rear 10–52 · T-Type" && pre["mtb-1x12-30-1052"].name === "Mountain · 1×12 · Front 30 · Rear 10–52 · XG-1275"
+      && pre["mtb-1x12-30-ttype"].rear.join() === "10,12,14,16,18,21,24,28,32,38,44,52" && pre["mtb-1x12-30-1052"].rear.join() === "10,12,14,16,18,21,24,28,32,36,42,52",
+      "V10-03: the T-Type and XG-1275 10–52 presets show their cassette in the dropdown and keep their own sequences");
+    check(!pre["gravel-2x10-4630-hg500-38"] && pre["gravel-2x10-4630-hg500"], "V10-03: gravel-2x10-4630-hg500-38 (tire-only duplicate) removed; the 40 mm baseline stays");
+    check(/CS-R8101/.test(cat.shimano_r7100_12_11_34.name) && /PG-1230/.test(cat.sram_pg1210_12_11_50.name) && /XG-1295/.test(cat.sram_xg1275_12_10_50.name),
+      "V10-03: R7100 11–34, PG-1210 11–50 and XG-1275 10–50 labels add R8101, PG-1230 and XG-1295");
+
+    // Section 10.1 fixtures that depend on the baselines, computed by the served calculator (TOL-001 to TOL-007)
+    const near = (x, y, tol) => Math.abs(x - y) <= tol, MPH = 0.44704, LB = 0.45359237;
+    const s3 = ev0("(()=>{const a=state.active,c=activeCalculation(),p=current(),easier=numberedGears(p).filter(g=>g.fi===a.fi&&g.dev<c.dev-1e-12).length;return {id:p.sourceId,gear:gearId(p,a.fi,a.ri),cad:c.cadence,pw:c.pedal,easier,mph:state.ride.speedMps/0.44704,grade:state.ride.grade}})()");
+    check(s3.id === "road-2x12-5034-hg710" && near(s3.mph, 7, 1e-9) && s3.grade === 5 && s3.gear === "Small ring, gear 3 · 34 × 28" && near(s3.cad, 72.59, 0.01) && near(s3.pw, 163, 0.5) && s3.easier === 2,
+      `S3/FUNC-006/AT-027: fresh load is Road · 2×12 (HG710 11–36) at 7 mph, 5%, ${s3.gear} at ${s3.cad.toFixed(2)} RPM, ${s3.pw.toFixed(1)} W, ${s3.easier} easier gears on that ring`);
+    const pt = ev0("[0,3,4,5,6,8].map(g=>{const a=state.active,r={...state.ride,grade:g},c=calculate(current(),a.fi,a.ri,r);return [c.pedal,c.pedal/r.riderKg]})");
+    const PT = [[22, 0.28], [107, 1.34], [135, 1.70], [163, 2.05], [191, 2.41], [247, 3.12]];
+    check(pt.every(([pw, wkg], i) => near(pw, PT[i][0], 0.5) && near(wkg, PT[i][1], 0.005)), `PT1–PT6: S3 power at 0, 3, 4, 5, 6, 8% is ${pt.map((x) => x[0].toFixed(1)).join(", ")} W`);
+    const cw = ev0("(()=>{const a=state.active,c1=calculate(current(),a.fi,a.ri,state.ride),c2=calculate(current(),a.fi,a.ri,{...state.ride,bikeKg:27*0.45359237});return [c2.pedal-c1.pedal,(c2.pedal/c1.pedal-1)*100]})()");
+    check(near(cw[0], 3.9, 0.05) && near(cw[1], 2.4, 0.05), `CW1: Comparison bike 27 lb needs ${cw[0].toFixed(2)} W more (${cw[1].toFixed(2)}%)`);
+    const gn = ev0("[['road-2x12-5034-hg710',34,36],['road-2x12-5034-hg710',34,28],['road-2x12-5034-hg710',50,11],['gravel-2x10-4630-hg500',46,11],['mtb-1x12-32-1051',32,28]].map(([k,f,r])=>{const p=presets[k];return gearId(p,p.front.indexOf(f),p.rear.indexOf(r))})");
+    const GN = ["Small ring, gear 1 · 34 × 36", "Small ring, gear 3 · 34 × 28", "Large ring, gear 12 · 50 × 11", "Large ring, gear 10 · 46 × 11", "Gear 5 · 32 × 28"];
+    check(JSON.stringify(gn) === JSON.stringify(GN), `GN1–GN5: gear identifiers ${gn.join("; ")}`);
+    const gr = ev0("['road-2x12-5034-hg710','gravel-1x12-40-apex','mtb-1x12-32-1051','gravel-2x10-4630-hg500'].map(k=>{const s=summarize(presets[k]);return [s.min,s.max,s.range]})");
+    const GR = [[0.944, 4.545, 481], [0.909, 3.636, 400], [0.627, 3.200, 510], [0.882, 4.182, 474]];
+    check(gr.every((g, i) => near(g[0], GR[i][0], 0.001) && near(g[1], GR[i][1], 0.001) && near(g[2], GR[i][2], 1)), `GR1, GR3, GR4, GR9: baseline ranges ${gr.map((g) => g.map((x) => x.toFixed(3)).join("/")).join("; ")}`);
+    const climb = ev0(`[8,10,12,15,5,6].map(g=>{const r={...defaultRide(),grade:g,riderKg:190*${LB}},k=['road-2x12-5034-hg710','gravel-2x10-4630-hg500','gravel-1x12-40-apex','mtb-1x12-32-1051'],x=solveClimb(r,180,75,k.map(key=>({p:makePreset(key).data,key})));return {mph:x.speed/${MPH},dev:x.dev,ok:x.matches.map(m=>m.satisfied),low:x.matches[3].cadence,rec:x.matches.map(m=>[gearId(m.p,m.rec.fi,m.rec.ri),m.rec.cadence,m.rec.easier])}})`);
+    const I = [[4.8, 1.72, [0, 0, 0, 1], 0], [3.9, 1.41, [0, 0, 0, 0], 72], [3.3, 1.19, [0, 0, 0, 0], 61], [2.7, 0.96, [0, 0, 0, 0], 49], [7.2, 2.57, [1, 1, 1, 1], 0], [6.2, 2.21, [1, 1, 1, 1], 0]];
+    check(climb.every((c, i) => near(c.mph, I[i][0], 0.05) && near(c.dev, I[i][1], 0.005) && c.ok.map(Number).join() === I[i][2].join() && (!I[i][3] || near(c.low, I[i][3], 0.5))),
+      `I1–I6: climbing speed, required development and matching baselines (${climb.map((c) => c.mph.toFixed(2) + " mph/" + c.dev.toFixed(3) + " m/" + c.ok.map(Number).join("")).join("; ")})`);
+    const RG = [ // I1, I5, I6 for Road 2×12, Gravel 2×10, Gravel 1×12, Mountain 1×12
+      [["Small ring, gear 1 · 34 × 36", 64.3, 0], ["Small ring, gear 1 · 30 × 34", 66.4, 0], ["Gear 1 · 40 × 44", 64.5, 0], ["Gear 2 · 32 × 45", 77.8, 1]],
+      [["Small ring, gear 3 · 34 × 28", 74.5, 2], ["Small ring, gear 3 · 30 × 26", 75.8, 2], ["Gear 3 · 40 × 32", 69.9, 2], ["Gear 5 · 32 × 28", 72.2, 4]],
+      [["Small ring, gear 2 · 34 × 32", 73.4, 1], ["Small ring, gear 2 · 30 × 30", 75.3, 1], ["Gear 2 · 40 × 38", 71.6, 1], ["Gear 4 · 32 × 33", 73.3, 3]]];
+    [0, 4, 5].forEach((v, j) => RG[j].forEach((e, b) => {
+      const got = climb[v].rec[b], n = j * 4 + b + 1;
+      check(got[0] === e[0] && near(got[1], e[1], 0.05) && got[2] === e[2], `RG${n}: ${got[0]} at ${got[1].toFixed(2)} RPM, ${got[2]} easier (spec ${e[0]}, ${e[1]}, ${e[2]})`);
+    }));
+  }
   check(d.querySelector("a.brand") && d.querySelector("a.brand").getAttribute("href") === "/", "logo links to the site home (/)");
   check(!d.querySelector("a.brand[data-nav]"), "logo is not captured by the calculator's screen navigation");
   check(d.documentElement.dataset.theme === "dark", "starts in the dark theme with no saved choice");
@@ -69,8 +143,93 @@ async function load(address) {
   check(note && note.textContent.trim() === "Your numbers stay in your browser. Nothing you enter is sent to us. Privacy" && note.querySelector("a[href='/privacy/']"),
     "privacy note in the footer, word for word, with a Privacy link");
   check(!/Privacy: this site remembers/.test(d.body.innerHTML), "old privacy wording is gone");
-  // A share link the way the old Share button made it, on the Compare screen
+  // V10-01: no separate setup chooser; each preset picker has its own control group
   d.querySelector('a[data-mode="compare"]').click();
+  const w = a.dom.window, ev = (x) => w.eval(x), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  check(!d.getElementById("setupChooser") && !["findSetup", "findA", "findB", "gxChange", "exploreGearing", "knowGearing"].some((id) => d.getElementById(id))
+    && !/Find a setup|Change setup|I know my gearing|exploring options/.test(d.body.textContent), "V10-01: no setup chooser, Find a setup, Change setup, or exploring/know-my-gearing toggle");
+  for (const [sel, edit, wheel, name] of [["preset", "editCustom", "presetWheel", "Explore Gears"], ["setupA", "editA", "setupAWheel", "Current Setup card"],
+    ["setupB", "editB", "setupBWheel", "Comparison Setup card"], ["gxPreset", "gxEdit", "gxPresetWheel", "Gears Explained"]]) {
+    const s = d.getElementById(sel), g = s && s.closest(".setup-choice, .setup-group, .gx-setup");
+    const help = g && g.querySelector("details.identify summary");
+    check(g && s.options.length > 0 && g.contains(d.getElementById(edit)) && g.contains(d.getElementById(wheel)) && help && help.textContent === "Help me identify my gearing"
+      && /^Wheel\/tire: /.test(d.getElementById(wheel).textContent),
+      `V10-01: ${name} has the preset dropdown, Edit, the wheel/tire line and "Help me identify my gearing" in one group`);
+  }
+  check([...d.querySelectorAll("details.identify")].length === 5 && [...d.querySelectorAll("details.identify")].every((x) => [...x.querySelectorAll("p")].some((p) => p.textContent === "Got a SRAM 10-52 cassette? There are two kinds. Count the teeth on the second-largest sprocket: 44 means Eagle Transmission (T-Type), 42 means the older Eagle. The model number on the cassette tells you too: XS-12xx is T-Type, XG-12xx is the older Eagle." && p.firstElementChild && p.firstElementChild.tagName === "STRONG" && p.firstElementChild.textContent === "Got a SRAM 10-52 cassette?")),
+    "SETUP-002: \"Help me identify my gearing\" has the SRAM 10-52 paragraph, word for word, in all five places");
+  check(d.getElementById("copyCurrent").closest(".setup-group") === d.getElementById("setupB").closest(".setup-group"), "MATCH-003: Start from Current Setup sits in the Comparison card's picker group");
+  // V10-04: Edit dialog help, word for word (the cassette-list words came back with the V10-03 picker)
+  const rear = d.getElementById("rearHelp"), paras = rear ? [...rear.querySelectorAll("p")].map((p) => p.textContent) : [];
+  check(d.querySelector("#customEditor details.identify") && paras.length === 3 && rear.querySelector("p:first-child > strong:first-child").textContent === "Not sure of every sprocket?"
+    && paras[0] === 'Not sure of every sprocket? Most spec sheets only list the range, like "11-34." Get the smallest and largest numbers right; they set your easiest and hardest gears, and those are what matter most for climbing and for top speed. Then make sure you have the right number of sprockets (count them, or check the "speeds," like 11-speed).'
+    && paras[1] === "If you don't know the middle sizes, pick a cassette with the same range from the list, or fill in your best guess. Results for your easiest and hardest gears will be exact. Results for gears in between will be close, not exact."
+    && paras[2] === "Want to be sure? Each sprocket has its tooth count stamped on its face."
+    && d.getElementById("customRear").closest("div").contains(rear), "V10-04: Edit dialog has the identify help and the three-paragraph rear sprocket help under the rear field");
+  // V10-03: the Edit dialog's cassette picker lists catalog cassettes with the same number of sprockets and fills the rear field
+  {
+    const rearBox = d.getElementById("customRear"), cas = d.getElementById("customCassette"), note = () => d.getElementById("cassetteNote").textContent;
+    const opts = () => [...cas.options].filter((o) => o.value).map((o) => o.value);
+    const speedsOf = (n) => Object.entries(ev("catalog")).filter(([, c]) => c.speeds === n).map(([k]) => k).sort();
+    d.getElementById("editCustom").click();
+    check(rearBox.closest("div").contains(cas) && d.querySelector('label[for="customCassette"]').textContent === "Cassette (optional)" && cas.value === "shimano_hg710_12_11_36"
+      && JSON.stringify(opts().sort()) === JSON.stringify(speedsOf(12)) && note() === "Showing 12-speed cassettes, to match the 12 sprockets entered.",
+      "V10-03: Edit dialog cassette picker sits under the rear field, lists the 12-speed cassettes and selects the one entered (HG710)");
+    rearBox.value = "11,13,15,17,19,21,23,26,30,34"; rearBox.dispatchEvent(new w.Event("input", { bubbles: true }));
+    check(JSON.stringify(opts().sort()) === JSON.stringify(speedsOf(10)) && cas.value === "shimano_hg500_10_11_34", "V10-03: typing 10 sprockets narrows the list to 10-speed cassettes");
+    cas.value = "shimano_lg300_10_11_48"; cas.dispatchEvent(new w.Event("change", { bubbles: true }));
+    check(rearBox.value === "11,13,15,17,20,23,28,34,41,48" && cas.value === "shimano_lg300_10_11_48" && /^Rear sprockets filled in from Shimano CUES LG300 and LG400 11–48/.test(d.getElementById("cassetteLive").textContent),
+      "V10-03: choosing a cassette fills the rear field and says so");
+    rearBox.value = ""; rearBox.dispatchEvent(new w.Event("input", { bubbles: true }));
+    check(opts().length === Object.keys(ev("catalog")).length && cas.querySelectorAll("optgroup").length === new Set(Object.values(ev("catalog")).map((c) => c.speeds)).size && /^Showing every cassette/.test(note()),
+      "V10-03: with no valid sprocket count the picker lists every cassette, grouped by speed");
+    d.getElementById("cancelCustom").click();
+    check(ev("current().sourceId") === "road-2x12-5034-hg710", "cancelling the Edit dialog leaves Current Setup unchanged");
+  }
+  const pick = (id, value) => { const s = d.getElementById(id); s.focus(); s.value = value; s.dispatchEvent(new w.Event("change", { bubbles: true })); return s; };
+  const radios = (id) => [...d.querySelectorAll(`#${id} input[type=radio]`)];
+  const checkedValue = (id) => (radios(id).find((r) => r.checked) || {}).value;
+  // AT-063: a Mountain preset compared with a Road Current Setup defaults to its own 61-622 wheel
+  const before = ev("current().tire.join('-')");
+  pick("setupB", "mtb-1x12-32-1051");
+  check(before === "28-622" && radios("setupBWheel").length === 2 && checkedValue("setupBWheel") === "typical"
+    && d.querySelector("#setupBWheel input[value=keep]").parentElement.textContent === "Keep the wheel/tire from Current Setup: 700×28c (ISO 28-622)"
+    && d.querySelector("#setupBWheel input[value=typical]").parentElement.textContent === "Use this bike’s typical wheel/tire: 29×2.4 in (ISO 61-622)" && ev("state.comparison.B.data.tire.join('-')") === "61-622",
+    "AT-063: Mountain preset as Comparison Setup with Road Current Setup shows the wheel choice, defaulting to the preset's 61-622 wheel");
+  radios("setupBWheel").find((r) => r.value === "keep").click();
+  check(ev("state.comparison.B.data.tire.join('-')") === "28-622" && checkedValue("setupBWheel") === "keep" && /^Wheel\/tire set to 700×28c/.test(d.getElementById("status").textContent),
+    "SETUP-005: switching the radio applies the kept wheel at once and says so");
+  // SETUP-006: choosing Current Setup keeps the current wheel by default, on every Current Setup picker
+  pick("preset", "mtb-1x12-32-1052");
+  check(["presetWheel", "setupAWheel", "gxPresetWheel"].every((id) => radios(id).length === 2 && checkedValue(id) === "keep") && ev("current().tire.join('-')") === "28-622",
+    "SETUP-006: a Mountain preset for Current Setup keeps the current wheel by default, shown beside all three Current Setup pickers");
+  // Identical sizes: one line, no radios
+  pick("preset", "road-2x11-5034-1128");
+  check(radios("presetWheel").length === 0 && d.getElementById("presetWheel").textContent === "Wheel/tire: 700×28c (ISO 28-622)", "SETUP-006: identical sizes show one line and no radio group");
+  // A11Y-003: focus stays on the dropdown and one polite message says what changed
+  const liveBefore = d.getElementById("liveResults").textContent;
+  const s = pick("preset", "gravel-1x12-40-apex");
+  const others = [...d.querySelectorAll("[aria-live]")];
+  check(d.activeElement === s && d.getElementById("status").textContent === "Loaded Gravel · 1×12 · Front 40 · Rear 11–44. Wheel/tire: 700×28c (ISO 28-622)."
+    && others.length > 0 && others.every((r) => r.getAttribute("aria-live") === "off"),
+    `A11Y-003: loading a preset keeps focus on the dropdown and announces once ("${d.getElementById("status").textContent}"), other live regions muted`);
+  await wait(800);
+  check(others.every((r) => r.getAttribute("aria-live") === "polite") && d.getElementById("liveResults").textContent === liveBefore, "A11Y-003: no second results announcement follows, and the live regions are restored");
+  // A custom setup a preset replaces stays in the dropdown as "Custom · …"
+  d.getElementById("editCustom").click();
+  d.getElementById("frontCount").value = "2"; d.getElementById("customFront").value = "34,50"; d.getElementById("customRear").value = "11,12,13,14,15,16,17,19,21,24,28";
+  d.getElementById("customForm").dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+  const customName = ev("customLabel(current())");
+  check(ev("current().sourceId") === null && /Custom sequence/.test(d.getElementById("setupDetails").textContent) && !/Verified/.test(d.getElementById("setupDetails").textContent),
+    "AT-077/CAT-003: after an edit the setup is custom and the Verified label is gone");
+  pick("preset", "road-2x11-5034-1128");
+  const saved = [...d.getElementById("preset").options].find((o) => o.value === "last-custom");
+  check(ev("current().sourceId") === "road-2x11-5034-1128" && saved && saved.textContent === customName && /^Custom · 2×11/.test(customName), `after a preset replaces a custom setup, the dropdown keeps "${customName}"`);
+  pick("preset", "last-custom");
+  check(ev("current().sourceId") === null && ev("current().rear.join()") === "11,12,13,14,15,16,17,19,21,24,28" && d.getElementById("status").textContent === `Loaded ${customName}.`,
+    "choosing the kept custom setup restores it");
+
+  // A share link the way the old Share button made it, on the Compare screen
   const shared = new URL("https://site.test/calculator/");
   shared.searchParams.set("state", a.dom.window.eval("JSON.stringify(serializeState())"));
   shared.hash = "#/compare";
@@ -84,7 +243,7 @@ async function load(address) {
 
   // QUIZ-05: the quiz's Plan a Climb links open on Plan a Climb with the right setup
   const Quiz = require("../../public/assets/js/quiz-engine.js");
-  const expected = { road: "Road · 2×12", gravel: "Gravel · 2×10", hardtail: "Mountain · 1×12", city: "Gravel · 2×10" };
+  const expected = { road: "Road · 2×12", gravel: "Gravel · 2×10", hardtail: "Mountain · 1×12", hybrid: "Hybrid · 1×10", city: "Hybrid · 1×9" };
   for (const [type, label] of Object.entries(expected)) {
     const u = new URL(Quiz.climbLink(type), "https://site.test");
     const c = await load(u.pathname + u.search + u.hash);
@@ -101,7 +260,7 @@ async function load(address) {
     ["bikes/road/index.html", "Explore a road bike's gears", "understanding", "Road · 2×12", [50, 17], null],
     ["bikes/road/index.html", "Check yours against your hills", "climb", "Road · 2×12", [34, 28], null],
     ["bikes/mountain/index.html", "Explore a mountain bike's gears", "understanding", "Mountain · 1×12", [32, 21], null],
-    ["choose/used/index.html", "Compare two bikes", "compare", "Road · 2×11", [34, 28], [34, 34]],
+    ["choose/used/index.html", "Compare two bikes", "compare", "Road · 2×11", [34, 28], [34, 36]],
   ];
   for (const [page, text, screen, label, sel, selB] of presetLinks) {
     const html = fs.readFileSync(path.join(site.dir, page), "utf8");
@@ -114,7 +273,7 @@ async function load(address) {
     const opt = cd.getElementById("preset").selectedOptions[0];
     const ok = c.errors.length === 0 && /Shared setup loaded/.test(st) && !cd.getElementById(screen).hidden && s.screen === screen
       && opt && opt.textContent.startsWith(label) && JSON.stringify(s.active.selectedTeeth) === JSON.stringify(sel)
-      && (selB ? s.comparison && JSON.stringify(s.comparison.selectedTeeth) === JSON.stringify(selB) && s.comparison.data.sourceId === "road_current_5034" : !s.comparison);
+      && (selB ? s.comparison && JSON.stringify(s.comparison.selectedTeeth) === JSON.stringify(selB) && s.comparison.data.sourceId === "road-2x12-5034-hg710" : !s.comparison);
     check(ok, `${page}: "${text}" opens ${screen} with ${label} in ${sel.join("×")}${selB ? " vs Road · 2×12 in " + selB.join("×") : ""} (status: ${st.trim()}; setup: ${opt ? opt.textContent : "none"}; gear: ${s.active.selectedTeeth})`);
     c.dom.window.close();
   }

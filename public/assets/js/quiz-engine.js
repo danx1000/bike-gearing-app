@@ -77,8 +77,8 @@
   /* QUIZ-05 and SITE-001: the gearing note opens Plan a Climb with a setup for the top result,
      as an ordinary calculator share link (?state=, version 8). Gearing matches the calculator's
      presets (spec Section 3.3; sourceId is the setup ID); selected gear is the calculator's own
-     starting gear (closest to 75 rpm at 7 mph). The calculator takes one or two chainrings only and
-     has no hybrid preset, so Hybrid and City use the gravel setup (wide tires, low gears). Ride values
+     starting gear (closest to 75 rpm at 7 mph). Hybrid and City use the gravel setup (wide tires, low
+     gears). Ride values
      are its defaults. */
   var CLIMB_SETUP = {
     road: { sourceId: 'road-2x12-5034-hg710', front: [34, 50], rear: [11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 32, 36], tire: [28, 622], sel: [34, 28] },

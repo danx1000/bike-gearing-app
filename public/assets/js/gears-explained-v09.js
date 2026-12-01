@@ -847,7 +847,7 @@ function buildPresets(table){
  return deepFreeze(out);
 }
 // <generated presets>
-// ---------- Cassette catalog (CAT-001) and presets (PRESET-001, PRESET-002): spec Section 3.3 ----------
+// ---------- Cassette catalog (CAT-001) and presets (PRESET-001, PRESET-002): spec Section 3.3, with V10-03 ----------
 // Each cassette is defined once (CAT-002). A preset names a catalog entry, or embeds its own sequence and is Representative.
 // Both tables are frozen, so nothing can change a preset after load (PRESET-003).
 const catalog=deepFreeze({
@@ -856,16 +856,22 @@ const catalog=deepFreeze({
  shimano_hg500_10_11_34:{name:'Shimano CS-HG500-10 11–34',short:'HG500',speeds:10,teeth:[11,13,15,17,19,21,23,26,30,34]},
  shimano_lg300_10_11_48:{name:'Shimano CUES LG300 and LG400 11–48',short:'CUES LG300/LG400',speeds:10,teeth:[11,13,15,17,20,23,28,34,41,48]},
  shimano_hg700_11_11_34:{name:'Shimano CS-HG700-11 11–34',short:'HG700',speeds:11,teeth:[11,13,15,17,19,21,23,25,27,30,34]},
- shimano_r7100_12_11_34:{name:'Shimano 105 CS-R7100-12 11–34',short:'R7100',speeds:12,teeth:[11,12,13,14,15,17,19,21,24,27,30,34]},
+ shimano_r7100_12_11_34:{name:'Shimano 105 CS-R7100-12 and Ultegra CS-R8101 11–34',short:'R7100',speeds:12,teeth:[11,12,13,14,15,17,19,21,24,27,30,34]},
  shimano_hg710_12_11_36:{name:'Shimano CS-HG710-12 11–36',short:'HG710',speeds:12,teeth:[11,12,13,14,15,17,19,21,24,28,32,36]},
  shimano_m8100_12_10_45:{name:'Shimano XT CS-M8100-12 10–45',short:'XT M8100',speeds:12,teeth:[10,12,14,16,18,21,24,28,32,36,40,45]},
  shimano_m8100_12_10_51:{name:'Shimano XT CS-M8100-12 10–51',short:'XT M8100',speeds:12,teeth:[10,12,14,16,18,21,24,28,33,39,45,51]},
  sram_pg1231_12_11_44:{name:'SRAM Apex XPLR PG-1231 11–44',short:'PG-1231',speeds:12,teeth:[11,12,13,15,17,19,21,24,28,32,38,44]},
- sram_pg1210_12_11_50:{name:'SRAM SX and NX Eagle PG-1210 11–50',short:'PG-1210',speeds:12,teeth:[11,13,15,17,19,22,25,28,32,36,42,50]},
- sram_xg1275_12_10_50:{name:'SRAM GX Eagle XG-1275 10–50',short:'XG-1275',speeds:12,teeth:[10,12,14,16,18,21,24,28,32,36,42,50]},
+ sram_pg1210_12_11_50:{name:'SRAM SX and NX Eagle PG-1210, NX Eagle PG-1230 11–50',short:'PG-1210',speeds:12,teeth:[11,13,15,17,19,22,25,28,32,36,42,50]},
+ sram_xg1275_12_10_50:{name:'SRAM GX Eagle XG-1275 and X01 Eagle XG-1295 10–50',short:'XG-1275',speeds:12,teeth:[10,12,14,16,18,21,24,28,32,36,42,50]},
  sram_xg1275_12_10_52:{name:'SRAM GX Eagle XG-1275 10–52',short:'XG-1275',speeds:12,teeth:[10,12,14,16,18,21,24,28,32,36,42,52]},
  sram_xg1270_12_10_36:{name:'SRAM Force XG-1270 10–36',short:'XG-1270',speeds:12,teeth:[10,11,12,13,15,17,19,21,24,28,32,36]},
- sram_xplr_13_10_46:{name:'SRAM XPLR 10–46 (Rival XG-1351, Force XG-1371, Red XG-1391)',short:'XPLR',speeds:13,teeth:[10,11,12,13,15,17,19,21,24,28,32,38,46]}
+ sram_xplr_13_10_46:{name:'SRAM XPLR 10–46 (Rival XG-1351, Force XG-1371, Red XG-1391)',short:'XPLR',speeds:13,teeth:[10,11,12,13,15,17,19,21,24,28,32,38,46]},
+ shimano_r8101_12_11_30:{name:'Shimano Ultegra CS-R8101 / R8100 11–30',short:'R8101',speeds:12,teeth:[11,12,13,14,15,16,17,19,21,24,27,30]},
+ sram_xg_12_10_33:{name:'SRAM XG-1270 (Force) and XG-1290 (Red) 10–33',short:'XG-1270/XG-1290',speeds:12,teeth:[10,11,12,13,14,15,17,19,21,24,28,33]},
+ sram_xs_ttype_12_10_52:{name:'SRAM Eagle Transmission (T-Type) XS-1270, XS-1275, XS-1295, XS-1297, XS-1299 10–52',short:'T-Type',speeds:12,teeth:[10,12,14,16,18,21,24,28,32,38,44,52]},
+ shimano_lg400_11_11_50:{name:'Shimano CUES CS-LG400-11 / LG700-11 11–50',short:'CUES 11-speed',speeds:11,teeth:[11,13,15,17,20,23,26,30,36,43,50]},
+ shimano_lg400_11_11_45:{name:'Shimano CUES CS-LG400-11 / LG700-11 11–45',short:'CUES 11-speed',speeds:11,teeth:[11,13,15,17,20,23,26,30,34,39,45]},
+ shimano_lg300_9_11_46:{name:'Shimano CUES CS-LG300-9 / LG400-9 11–46',short:'CUES 9-speed',speeds:9,teeth:[11,13,15,17,20,23,28,36,46]}
 });
 // Setup ID, category, front as labeled (large ring first), rear (catalog ID or embedded sequence), ISO tire, status. Spec order.
 const PRESET_TABLE=[
@@ -888,7 +894,6 @@ const PRESET_TABLE=[
  ['gravel-1x12-40-grx1051','Gravel','40','shimano_m8100_12_10_51','40-622','Verified'],
  ['gravel-2x12-4831-grx','Gravel','48/31','shimano_hg710_12_11_36','40-622','Verified'],
  ['gravel-2x11-4630-grx','Gravel','46/30','shimano_hg700_11_11_34','38-622','Verified'],
- ['gravel-2x10-4630-hg500-38','Gravel','46/30','shimano_hg500_10_11_34','38-622','Verified'],
  ['gravel-2x10-4632-cues','Gravel','46/32',[11,13,15,17,20,23,26,30,34,39],'38-622','Representative'],
  ['gravel-1x12-42-xplr1044','Gravel','42',[10,11,12,13,15,17,19,21,24,28,36,44],'40-622','Representative'],
  ['gravel-2x10-4832-1134','Gravel','48/32',[11,13,15,17,19,21,24,27,30,34],'38-622','Representative'],
@@ -899,7 +904,27 @@ const PRESET_TABLE=[
  ['mtb-1x11-30-1142','Mountain','30',[11,13,15,17,19,21,24,28,32,36,42],'57-584','Representative'],
  ['mtb-2x10-3622-1136','Mountain','36/22',[11,13,15,17,19,21,24,28,32,36],'57-584','Representative'],
  ['hybrid-1x10-40-cues','Hybrid','40','shimano_lg300_10_11_48','38-622','Verified'],
- ['hybrid-2x8-4630-hg200','Hybrid','46/30','shimano_hg200_8_12_32','38-622','Verified']
+ ['hybrid-2x8-4630-hg200','Hybrid','46/30','shimano_hg200_8_12_32','38-622','Verified'],
+ ['road-2x12-5236-r8101','Road','52/36','shimano_r8101_12_11_30','28-622','Verified'],
+ ['road-2x12-4835-sram1033','Road','48/35','sram_xg_12_10_33','26-622','Verified'],
+ ['road-2x12-4633-sram1036','Road','46/33','sram_xg1270_12_10_36','32-622','Representative'],
+ ['gravel-1x12-40-sram1050','Gravel','40','sram_xg1275_12_10_50','42-622','Verified'],
+ ['gravel-1x12-40-pg1230','Gravel','40','sram_pg1210_12_11_50','42-622','Verified'],
+ ['gravel-1x12-42-ttype','Gravel','42','sram_xs_ttype_12_10_52','44-622','Verified'],
+ ['gravel-2x12-4330-sram1036','Gravel','43/30','sram_xg1270_12_10_36','40-622','Verified'],
+ ['gravel-2x12-4831-r8101','Gravel','48/31','shimano_r7100_12_11_34','40-622','Verified'],
+ ['mtb-1x12-30-ttype','Mountain','30','sram_xs_ttype_12_10_52','63-622','Verified'],
+ ['mtb-1x12-34-ttype','Mountain','34','sram_xs_ttype_12_10_52','60-622','Verified'],
+ ['mtb-1x12-30-1052','Mountain','30','sram_xg1275_12_10_52','63-622','Verified'],
+ ['mtb-1x12-30-1051-deore','Mountain','30','shimano_m8100_12_10_51','61-622','Representative'],
+ ['hybrid-1x11-40-lg400-1150','Hybrid','40','shimano_lg400_11_11_50','35-622','Verified'],
+ ['hybrid-1x11-42-lg400-1150','Hybrid','42','shimano_lg400_11_11_50','40-622','Verified'],
+ ['hybrid-1x11-42-lg400-1145','Hybrid','42','shimano_lg400_11_11_45','40-622','Verified'],
+ ['hybrid-1x10-42-lg-1148','Hybrid','42','shimano_lg300_10_11_48','40-622','Verified'],
+ ['hybrid-1x12-42-apex1144','Hybrid','42','sram_pg1231_12_11_44','40-622','Verified'],
+ ['hybrid-1x11-42-ms1142','Hybrid','42',[11,13,15,17,19,21,24,28,32,36,42],'40-622','Representative'],
+ ['hybrid-1x12-46-pg1230','Hybrid','46','sram_pg1210_12_11_50','30-622','Verified'],
+ ['hybrid-1x9-40-lg300-1146','Hybrid','40','shimano_lg300_9_11_46','35-622','Verified']
 ];
 const presets=buildPresets(PRESET_TABLE);
 // </generated presets>
@@ -986,7 +1011,7 @@ const distance=m=>state.units==='imperial'?(m/.3048).toFixed(1)+' ft':m.toFixed(
 const roadSpeed=v=>state.units==='imperial'?(v/.44704).toFixed(1)+' mph':(v*3.6).toFixed(1)+' km/h';
 const weight=kg=>state.units==='imperial'?(kg/LB_KG).toFixed(0):kg.toFixed(1);
 function tireLabel(p){
- const [w,b]=p.tire;const named={'61,622':'29×2.4 in','60,622':'29×2.35 in','61,584':'27.5×2.4 in','57,584':'27.5×2.25 in','50,559':'26×2.0 in','54,559':'26×2.1 in'};
+ const [w,b]=p.tire;const named={'63,622':'29×2.5 in','61,622':'29×2.4 in','60,622':'29×2.35 in','61,584':'27.5×2.4 in','57,584':'27.5×2.25 in','50,559':'26×2.0 in','54,559':'26×2.1 in'};
  let name=named[p.tire.join(',')]||(b===622&&w<=50?`700×${w}c`:b===584&&w<=50?`650B×${w}`:'Custom tire');
  return `${name} (ISO ${w}-${b})`;
 }

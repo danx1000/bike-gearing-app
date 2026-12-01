@@ -10,10 +10,11 @@ const vm = require("vm");
 const { JSDOM, ResourceLoader, VirtualConsole } = require("jsdom");
 
 const PUBLIC = path.join(__dirname, "../../public");
-// Catalog and preset counts (spec Section 3.3): 15 cassettes; 4 baselines plus 27 examples.
+// Catalog and preset counts: spec Section 3.3 with V10-03. 21 cassettes; 4 baselines plus 46 examples
+// (v0.9 had 27; V10-03 adds 20 and removes gravel-2x10-4630-hg500-38).
 const EXPECT = {
-  catalog: 15,
-  byCategory: { Road: 11, Gravel: 12, Mountain: 6, Hybrid: 2 },
+  catalog: 21,
+  byCategory: { Road: 14, Gravel: 16, Mountain: 10, Hybrid: 10 },
   order: ["road-2x12-5034-hg710", "gravel-2x10-4630-hg500", "gravel-1x12-40-apex", "mtb-1x12-32-1051"],
 };
 // The page is an Eleventy template, so build the site once into a temporary folder and load from it.
@@ -80,6 +81,13 @@ async function load(address) {
     const names = list.map((p) => p.name);
     check(new Set(names).size === names.length && list.every((p) => p.name.includes(`Rear ${p.rear[0]}–${p.rear.at(-1)}`)), "SETUP-001: every dropdown entry reads differently and shows its rear endpoints");
     check(EXPECT.order.every((k, i) => ids[i] === k), "presets in spec order, baselines first");
+    // V10-03: the two SRAM 10–52 cassettes read differently; the tire-only near-duplicate is gone; three catalog labels name more models
+    check(pre["mtb-1x12-30-ttype"].name === "Mountain · 1×12 · Front 30 · Rear 10–52 · T-Type" && pre["mtb-1x12-30-1052"].name === "Mountain · 1×12 · Front 30 · Rear 10–52 · XG-1275"
+      && pre["mtb-1x12-30-ttype"].rear.join() === "10,12,14,16,18,21,24,28,32,38,44,52" && pre["mtb-1x12-30-1052"].rear.join() === "10,12,14,16,18,21,24,28,32,36,42,52",
+      "V10-03: the T-Type and XG-1275 10–52 presets show their cassette in the dropdown and keep their own sequences");
+    check(!pre["gravel-2x10-4630-hg500-38"] && pre["gravel-2x10-4630-hg500"], "V10-03: gravel-2x10-4630-hg500-38 (tire-only duplicate) removed; the 40 mm baseline stays");
+    check(/CS-R8101/.test(cat.shimano_r7100_12_11_34.name) && /PG-1230/.test(cat.sram_pg1210_12_11_50.name) && /XG-1295/.test(cat.sram_xg1275_12_10_50.name),
+      "V10-03: R7100 11–34, PG-1210 11–50 and XG-1275 10–50 labels add R8101, PG-1230 and XG-1295");
 
     // Section 10.1 fixtures that depend on the baselines, computed by the served calculator (TOL-001 to TOL-007)
     const near = (x, y, tol) => Math.abs(x - y) <= tol, MPH = 0.44704, LB = 0.45359237;

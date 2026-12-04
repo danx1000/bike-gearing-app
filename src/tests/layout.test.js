@@ -1,0 +1,48 @@
+/**
+ * Calculator layout on a phone (calculator spec v0.10 BIKE-004, AT-079): at 390 × 844 CSS px, with the
+ * Your bike bar in its default state, each task's first input sits inside the first screenful.
+ * Also reports, without failing, how tall the bar is when expanded with its full control group
+ * (and with the wheel/tire choice open), since a user who expands it chooses to push the screen down.
+ * Builds the site fresh and serves it like preview:cf, in the installed headless Chrome.
+ */
+const { buildSite, createSiteServer } = require("./site-lib");
+const { browserProblem, startChrome } = require("./chrome-lib");
+
+const W = 390, H = 844;
+// Task route and the first input that task asks for (TASK-003).
+const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "setupB", "Compare Bikes"], ["#/climb", "climbGrade", "Plan a Climb"]];
+
+(async () => {
+  const problem = browserProblem();
+  if (problem) { console.log("✗ " + problem + "\n\nPassed: 0  Failed: 1"); process.exit(1); }
+  const site = buildSite();
+  let pass = 0, fail = 0, chrome, server;
+  const check = (ok, msg) => { ok ? pass++ : fail++; console.log((ok ? "✓ " : "✗ ") + msg); };
+  try {
+    server = createSiteServer(site.dir).listen(0, "127.0.0.1");
+    await new Promise((r) => server.on("listening", r));
+    const base = `http://127.0.0.1:${server.address().port}/calculator/`;
+    chrome = await startChrome();
+    await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: true });
+    for (const [hash, input, name] of TASKS) {
+      await chrome.open(base + hash);
+      const r = await chrome.evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(input)}),b=e.getBoundingClientRect(),bar=document.getElementById('yourBike').getBoundingClientRect();
+        return {bottom:Math.round(b.bottom+scrollY),bar:Math.round(bar.height),collapsed:document.getElementById('bikeBody').hidden}})()`);
+      check(r.collapsed && r.bottom <= H, `BIKE-004: ${name} at ${W} × ${H}: bar collapsed (${r.bar} px), first input #${input} ends at ${r.bottom} px, inside the first ${H} px`);
+    }
+    // Informational: the expanded bar with the full control group, and with the wheel/tire radios open.
+    await chrome.open(base + "#/explore");
+    const sizes = await chrome.evaluate(`(()=>{const h=()=>Math.round(document.getElementById('yourBike').getBoundingClientRect().height),first=()=>Math.round(document.getElementById('desiredSpeed').getBoundingClientRect().bottom+scrollY);
+      document.getElementById('bikeToggle').click();const a=[h(),first()];
+      const s=document.getElementById('preset');s.value='mtb-1x12-32-1051';s.dispatchEvent(new Event('change'));return [a,[h(),first()]]})()`);
+    console.log(`  (info) expanded bar: ${sizes[0][0]} px, first Explore input ends at ${sizes[0][1]} px; with the wheel/tire choice open: ${sizes[1][0]} px and ${sizes[1][1]} px`);
+  } catch (e) {
+    check(false, "layout check could not run: " + e.message);
+  } finally {
+    if (chrome) await chrome.close();
+    if (server) server.close();
+    site.cleanup();
+  }
+  console.log(`\nPassed: ${pass}  Failed: ${fail}`);
+  process.exit(fail ? 1 : 0);
+})();

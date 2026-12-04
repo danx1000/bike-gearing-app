@@ -148,16 +148,25 @@ async function load(address) {
   const w = a.dom.window, ev = (x) => w.eval(x), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check(!d.getElementById("setupChooser") && !["findSetup", "findA", "findB", "gxChange", "exploreGearing", "knowGearing"].some((id) => d.getElementById(id))
     && !/Find a setup|Change setup|I know my gearing|exploring options/.test(d.body.textContent), "V10-01: no setup chooser, Find a setup, Change setup, or exploring/know-my-gearing toggle");
-  for (const [sel, edit, wheel, name] of [["preset", "editCustom", "presetWheel", "Explore Gears"], ["setupA", "editA", "setupAWheel", "Current Setup card"],
-    ["setupB", "editB", "setupBWheel", "Comparison Setup card"], ["gxPreset", "gxEdit", "gxPresetWheel", "Gears Explained"]]) {
+  for (const [sel, edit, wheel, name] of [["preset", "editCustom", "presetWheel", "the Your bike bar"], ["setupB", "editB", "setupBWheel", "Comparison Setup card"]]) {
     const s = d.getElementById(sel), g = s && s.closest(".setup-choice, .setup-group, .gx-setup");
     const help = g && g.querySelector("details.identify summary");
     check(g && s.options.length > 0 && g.contains(d.getElementById(edit)) && g.contains(d.getElementById(wheel)) && help && help.textContent === "Help me identify my gearing"
       && /^Wheel\/tire: /.test(d.getElementById(wheel).textContent),
       `V10-01: ${name} has the preset dropdown, Edit, the wheel/tire line and "Help me identify my gearing" in one group`);
   }
-  check([...d.querySelectorAll("details.identify")].length === 5 && [...d.querySelectorAll("details.identify")].every((x) => [...x.querySelectorAll("p")].some((p) => p.textContent === "Got a SRAM 10-52 cassette? There are two kinds. Count the teeth on the second-largest sprocket: 44 means Eagle Transmission (T-Type), 42 means the older Eagle. The model number on the cassette tells you too: XS-12xx is T-Type, XG-12xx is the older Eagle." && p.firstElementChild && p.firstElementChild.tagName === "STRONG" && p.firstElementChild.textContent === "Got a SRAM 10-52 cassette?")),
-    "SETUP-002: \"Help me identify my gearing\" has the SRAM 10-52 paragraph, word for word, in all five places");
+  // AT-079, BIKE-001 and BIKE-002: one bar, outside the screens, holds the bike; the screens have no setup controls of their own
+  const bar = d.getElementById("yourBike");
+  check(bar && d.querySelectorAll("#yourBike").length === 1 && bar.parentElement.id === "main" && !bar.parentElement.closest("section") &&["preset", "editCustom", "presetWheel", "bikeDetail", "rider", "bike", "thisIsMyBike"].every((id) => bar.contains(d.getElementById(id)))
+    && bar.querySelector("details.identify") && !["setupA", "editA", "gxPreset", "gxEdit"].some((id) => d.getElementById(id))
+    && !d.querySelector("#explained select") && d.getElementById("bikeShort").textContent === "Road · 2×12 · 700×28c (ISO 28-622)",
+    "AT-079/BIKE-001: the Your bike bar holds the label, setup control group, detail, and weights; Explore, Gears Explained and the Compare card for Current Setup have no setup controls");
+  check(d.getElementById("bikeToggle").getAttribute("aria-expanded") === "true" && !d.getElementById("bikeBody").hidden && !d.getElementById("bikeNotice").hidden,
+    "BIKE-003: with the example bike on a wide screen the bar starts expanded, with the example notice");
+  check(ev("Object.defineProperty(window,'innerWidth',{value:390,configurable:true});bikeExpanded=null;renderBikeBar();const r=[bikeExpanded,$('bikeBody').hidden,$('bikeToggle').getAttribute('aria-label'),$('bikeToggle').getAttribute('aria-expanded')].join('|');Object.defineProperty(window,'innerWidth',{value:1024,configurable:true});bikeExpanded=null;renderBikeBar();r")
+    === "false|true|Set up your bike|false", 'BIKE-004: below 600 px the bar starts collapsed to one line, with "Set up your bike"');
+  check([...d.querySelectorAll("details.identify")].length === 3 &&[...d.querySelectorAll("details.identify")].every((x) => [...x.querySelectorAll("p")].some((p) => p.textContent === "Got a SRAM 10-52 cassette? There are two kinds. Count the teeth on the second-largest sprocket: 44 means Eagle Transmission (T-Type), 42 means the older Eagle. The model number on the cassette tells you too: XS-12xx is T-Type, XG-12xx is the older Eagle." && p.firstElementChild && p.firstElementChild.tagName === "STRONG" && p.firstElementChild.textContent === "Got a SRAM 10-52 cassette?")),
+    "SETUP-002: \"Help me identify my gearing\" has the SRAM 10-52 paragraph, word for word, in all three places (the bar, the Comparison Setup card, the Edit dialog)");
   check(d.getElementById("copyCurrent").closest(".setup-group") === d.getElementById("setupB").closest(".setup-group"), "MATCH-003: Start from Current Setup sits in the Comparison card's picker group");
   // V10-04: Edit dialog help, word for word (the cassette-list words came back with the V10-03 picker)
   const rear = d.getElementById("rearHelp"), paras = rear ? [...rear.querySelectorAll("p")].map((p) => p.textContent) : [];
@@ -201,8 +210,8 @@ async function load(address) {
     "SETUP-005: switching the radio applies the kept wheel at once and says so");
   // SETUP-006: choosing Current Setup keeps the current wheel by default, on every Current Setup picker
   pick("preset", "mtb-1x12-32-1052");
-  check(["presetWheel", "setupAWheel", "gxPresetWheel"].every((id) => radios(id).length === 2 && checkedValue(id) === "keep") && ev("current().tire.join('-')") === "28-622",
-    "SETUP-006: a Mountain preset for Current Setup keeps the current wheel by default, shown beside all three Current Setup pickers");
+  check(["presetWheel"].every((id) => radios(id).length === 2 && checkedValue(id) === "keep") && ev("current().tire.join('-')") === "28-622",
+    "SETUP-006: a Mountain preset for Current Setup keeps the current wheel by default, shown in the Your bike bar");
   // Identical sizes: one line, no radios
   pick("preset", "road-2x11-5034-1128");
   check(radios("presetWheel").length === 0 && d.getElementById("presetWheel").textContent === "Wheel/tire: 700×28c (ISO 28-622)", "SETUP-006: identical sizes show one line and no radio group");
@@ -288,7 +297,7 @@ async function load(address) {
       && ld.getElementById("copyCurrent").textContent === `Start from ${label}` && ld.getElementById("matchCurrent").textContent === "Match gear"
       && ld.getElementById("matchCurrent").getAttribute("aria-label") === `Match the gear selected on ${label}`
       && ld.getElementById("matchBadge").textContent === `Closest match to the gear on ${label}`
-      && ld.getElementById("editA").getAttribute("aria-label") === `Edit ${label}` && ld.querySelector(".compare-table thead th:nth-child(2)").textContent === label;
+      && ld.querySelector(".compare-table thead th:nth-child(2)").textContent === label;
     check(lev("state.labelOrigin") === "example" && shows("Example Road Bike") && noOldName(),
       'AT-080/LABEL-001: fresh load says "Example Road Bike" on Explore, the Compare card, table, Start from and Match gear; "Current Setup" appears nowhere');
     const pickL = (id, v) => { const s = ld.getElementById(id); s.value = v; s.dispatchEvent(new lw.Event("change", { bubbles: true })); };
@@ -298,15 +307,21 @@ async function load(address) {
     check(lev("state.labelOrigin") === "example" && shows("Example Road Bike"), "AT-080/LABEL-002: shifting, grade, rider weight and a Comparison Setup change keep the example label");
     pickL("preset", "road-2x12-5236-r7100");
     check(lev("state.labelOrigin") === "user" && shows("Your Bike") && noOldName(), 'AT-080/LABEL-002: choosing a preset for the bike switches to "Your Bike"');
+    lev("renderGX()");
+    check(/52\/36/.test(ld.getElementById("setupADetail").textContent) && ld.getElementById("gxSetupName").textContent === "Setup shown: Your Bike · Road · 2×12 · 700×28c (ISO 28-622)"
+      && ld.getElementById("bikeShort").textContent === "Road · 2×12 · 700×28c (ISO 28-622)" && !ld.getElementById("bikeBody").hidden,
+      "AT-079: a bike chosen in the bar shows on the Compare card and Gears Explained; the bar stays open while you work in it");
+    ld.querySelector('a[data-mode="understanding"]').click();
+    check(ld.getElementById("bikeBody").hidden && ld.getElementById("bikeToggle").getAttribute("aria-label") === "Show bike details" && ld.getElementById("bikeToggle").textContent === "Details", "BIKE-003: once the bike is the user's, the bar collapses when you move to another screen");
     ld.getElementById("reset").click();
     check(lev("state.labelOrigin") === "example" && shows("Example Road Bike"), "AT-080: Reset returns to the example label");
     const notice = ld.getElementById("bikeNotice");
     check(!notice.hidden && ld.getElementById("bikeNoticeText").textContent === "We’re using an example road bike. Set up your bike to get answers about yours."
       && ld.getElementById("thisIsMyBike").textContent === "This is my bike", "BIKE-003: the example notice and its \"This is my bike\" button show while the label is the example");
     ld.getElementById("thisIsMyBike").focus(); ld.getElementById("thisIsMyBike").click();
-    check(lev("state.labelOrigin") === "user" && shows("Your Bike") && notice.hidden && ld.activeElement === ld.getElementById("setupA")
+    check(lev("state.labelOrigin") === "user" && shows("Your Bike") && notice.hidden && ld.getElementById("bikeBody").hidden && ld.getElementById("bikeToggle").getAttribute("aria-expanded") === "false" && ld.activeElement === ld.getElementById("bikeToggle")
       && ld.getElementById("status").textContent === "This bike is now Your Bike." && lev("current().sourceId") === "road-2x12-5034-hg710",
-      'LABEL-002: "This is my bike" makes it "Your Bike" without changing the setup, hides the notice, and moves focus to the screen\'s picker');
+      'LABEL-002: "This is my bike" makes it "Your Bike" without changing the setup, collapses the bar, and moves focus to the bar toggle');
     ld.getElementById("reset").click();
     check(!notice.hidden && lev("state.labelOrigin") === "example", "Reset shows the example notice again");
     check(/^Put your bike next to another bike or an upgrade\./.test(ld.querySelector("#compare .intro").textContent), "Compare Bikes intro: \"Put your bike next to another bike or an upgrade.\"");

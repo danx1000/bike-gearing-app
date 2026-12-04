@@ -8,6 +8,7 @@ Notable changes to the BikesExplained site and calculator, newest first. Dates a
 - README rewritten for the current repo.
 - **Bike label (v0.10 LABEL-001 to LABEL-003).** The calculator never says "Current Setup". The bike is "Example {Category} Bike" until the user picks a preset, applies the Edit dialog, changes the wheel/tire, or presses "This is my bike" in the example notice; then "Your Bike". Reset goes back to the example label, and links carry it. "Match current gear" is now "Match gear".
 - The Compare Bikes intro reads "Put your bike next to another bike or an upgrade."
+- **Your bike bar (v0.10 BIKE-001 to BIKE-004).** One bar above every screen holds the bike: its label, the preset dropdown and Edit, the wheel/tire line, the help, the setup detail, and rider and bike weight. Explore Gears, Gears Explained and the Compare card for the bike no longer have setup controls. While the bike is an example the bar opens with "This is my bike"; below 600 px it starts as one line. A phone layout check (390 × 844) joins `npm run test:site`.
 
 ## November 30, 2026
 

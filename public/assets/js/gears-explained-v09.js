@@ -835,6 +835,9 @@
   root.DrivetrainLinkedViews = { mount, lateral };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+// Pure calculation functions live in calc-engine.js (ARCH-001). solveClimb adds each match's display name here.
+const {circumference,numberedGears,crossChain,summarize,recommendGear}=CalcEngine;
+function solveClimb(ride,target,cadence,candidates){const r=CalcEngine.solveClimb(ride,target,cadence,candidates);for(const m of r.matches)m.name=presetLabel(m.p,true);return r;}
 function deepFreeze(o){for(const v of Object.values(o))if(v&&typeof v==='object')deepFreeze(v);return Object.freeze(o);}
 // Builds the preset objects from PRESET_TABLE. The option text is the SETUP-001 label. It adds the cassette model when the
 // cassette shares its speed count and endpoints with another catalog entry (CAT-005), and, as a fallback, wherever two
@@ -939,7 +942,6 @@ const $ = id => document.getElementById(id);
 const copy = value => JSON.parse(JSON.stringify(value));
 const defaultRide = () => ({cadence:80,grade:5,riderKg:175*LB_KG,bikeKg:22*LB_KG,cda:.4,crr:.005,eff:.97,rho:1.225});
 // Pure calculation functions: no document, state, storage, or network dependency.
-function circumference(p){return p.measuredM ?? Math.PI*(p.tire[1]+2*p.tire[0])/1000;}
 function calculate(p,fi,ri,ride){
  const f=p.front[fi],r=p.rear[ri],ratio=f/r,c=circumference(p),dev=c*ratio,v=ride.inputMode==='speed'?ride.speedMps:dev*ride.cadence/60,cadence=ride.inputMode==='speed'?60*v/dev:ride.cadence;
  const theta=Math.atan(ride.grade/100),m=ride.riderKg+ride.bikeKg;
@@ -948,7 +950,6 @@ function calculate(p,fi,ri,ride){
  if(![ratio,c,dev,v,wheel,pedal].every(Number.isFinite))throw new Error('Unable to calculate with these settings.');
  return {f,r,ratio,dev,v,cadence,pedal,wheel,aero,rolling,gravity,gearInches:c/Math.PI/.0254*ratio,wheelRpm:v/c*60};
 }
-function summarize(p){const min=Math.min(...p.front)/Math.max(...p.rear),max=Math.max(...p.front)/Math.min(...p.rear);return {min,max,range:max/min*100,minDev:circumference(p)*min,maxDev:circumference(p)*max};}
 function parseTeeth(raw,minCount,maxCount,min,max){
  const parts=raw.split(',').map(x=>x.trim());
  if(!raw.trim()||parts.some(x=>!/^\d+$/.test(x)))throw new Error('Use comma-separated whole tooth counts only. Do not leave empty entries.');
@@ -1157,8 +1158,6 @@ for(const side of ['A','B'].filter(s=>$('setup'+s))){
 }
 // v0.7 behavior additions. All numerical helpers are pure and operate on arguments.
 function presetLabel(p,compact=false){const cat=p.category||p.name.split(' ')[0]||'Custom';return `${cat} · ${p.front.length}×${p.rear.length}${compact?'':` · Front ${[...p.front].reverse().join('/')} · Rear ${p.rear[0]}–${p.rear.at(-1)}`}`;}
-function numberedGears(p){return p.front.flatMap((f,fi)=>p.rear.map((r,ri)=>({f,r,fi,ri,ratio:f/r,dev:circumference(p)*f/r}))).sort((a,b)=>a.ratio-b.ratio||a.f-b.f||a.r-b.r).map((g,i)=>({...g,n:i+1}));}
-function crossChain(p,fi,ri){return p.front.length===2&&((fi===1&&ri>=p.rear.length-2)||(fi===0&&ri<=1));}
 function closestGear(p,target){const rows=numberedGears(p),best=Math.min(...rows.map(g=>Math.abs(g.dev-target)));return rows.filter(g=>Math.abs(g.dev-target)<=best+1e-6).sort((a,b)=>Number(crossChain(p,a.fi,a.ri))-Number(crossChain(p,b.fi,b.ri))||a.n-b.n)[0];}
 function startingGear(p,speed){const v=speed>0?speed:DEFAULT_SPEED,rows=numberedGears(p),best=Math.min(...rows.map(g=>Math.abs(60*v/g.dev-START_RPM)));return rows.filter(g=>Math.abs(60*v/g.dev-START_RPM)<=best+1e-6).sort((a,b)=>Number(crossChain(p,a.fi,a.ri))-Number(crossChain(p,b.fi,b.ri))||a.n-b.n)[0];}
 function makePreset(key){const p=copy(presets[key]);p.sourceId=key;const g=startingGear(p,DEFAULT_SPEED);return {data:p,fi:g.fi,ri:g.ri};}
@@ -1185,16 +1184,6 @@ function powerGuidance(c,ride,target,enabled){
  if(ride.grade>3&&c.pedal<40)return {band,id:'FLAG-003',flag:ride.inputMode==='speed'?'Your selected speed gives a low estimated climbing power. Check that the speed matches the climb you want to explore.':'This gear at your entered cadence gives a low estimated climbing speed and power. Check that the cadence matches the climb you want to explore.'};
  if(ride.inputMode==='cadence'&&ride.grade===0&&c.v<8*.44704)return {band,id:'FLAG-001',flag:'At your entered cadence, this gear produces a low road speed. Select a harder gear or increase cadence if you want to go faster.'};
  return {band,flag:'',id:''};
-}
-function solveClimb(ride,target,cadence,candidates){
- if(ride.grade<0||ride.grade>20||target<50||target>500||cadence<60||cadence>90)throw new Error('Choose a grade from 0% to 20% and valid climbing targets.');
- const theta=Math.atan(ride.grade/100),m=ride.riderKg+ride.bikeKg;
- const power=v=>(.5*ride.rho*ride.cda*v**3+ride.crr*m*G*Math.cos(theta)*v+m*G*Math.sin(theta)*v)/ride.eff;
- let lo=0,hi=5;while(power(hi)<target&&hi<30)hi=Math.min(30,hi*2);
- if(power(hi)<target)throw new Error('Unable to calculate with these settings.');
- for(let i=0;i<100&&hi-lo>.000001;i++){const mid=(lo+hi)/2;if(power(mid)<target)lo=mid;else hi=mid;}
- const speed=(lo+hi)/2,dev=speed*60/cadence;
- return {speed,dev,matches:candidates.map(item=>{const p=item.p||item,s=summarize(p),rec=recommendGear(p,speed,cadence);return {name:presetLabel(p,true),p,key:item.key||null,min:s.min,minDev:s.minDev,cadence:60*speed/s.minDev,satisfied:s.minDev<=dev,rec};})};
 }
 function seedComparison(){if(!state.comparison){state.comparison={B:makePreset('mtb-1x12-32-1051'),bikeKg:state.ride.bikeKg};matchComparison();}if(state.comparison.bikeKg==null)state.comparison.bikeKg=state.ride.bikeKg;state.comparison.A=state.active;}
 function matchComparison(){const B=state.comparison.B,g=closestGear(B.data,activeCalculation().dev);B.fi=g.fi;B.ri=g.ri;B.origin='match';}
@@ -1446,12 +1435,6 @@ function updateCompBike(){
 }
 
 // ---------- Plan a Climb (CALC-I06, CALC-I07, CLIMB-001..003) ----------
-function recommendGear(p,speed,target){
- const rows=numberedGears(p),pool=rows.filter(g=>!crossChain(p,g.fi,g.ri)),use=pool.length?pool:rows,cad=g=>60*speed/g.dev;
- const best=Math.min(...use.map(g=>Math.abs(cad(g)-target)));
- const g=use.filter(x=>Math.abs(cad(x)-target)<=best+1e-6).sort((a,b)=>cad(b)-cad(a)||a.n-b.n)[0];
- return {fi:g.fi,ri:g.ri,cadence:cad(g),dev:g.dev,easier:pool.filter(x=>x.dev<g.dev-1e-12).length};
-}
 function climbRow(m,i,r){
  const tr=el('tr'),th=el('th',`${i===0?bikeLabel()+' · ':''}${m.name}`);th.scope='row';
  th.append(el('small',`${tireLabel(m.p)} · Front ${[...m.p.front].reverse().join('/')} · Rear ${m.p.rear[0]}–${m.p.rear.at(-1)}`));

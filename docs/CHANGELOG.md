@@ -1,0 +1,41 @@
+# Changelog
+
+Notable changes to the BikesExplained site and calculator, newest first. Dates are commit dates on the `preview` branch. Requirement IDs refer to the calculator spec.
+
+## December 4, 2026
+
+- The calculator page no longer shows the "About this v0.9 review" notes. Delivered pages carry no development notes; the still-useful parts are below under October 14.
+- README rewritten for the current repo.
+
+## November 30, 2026
+
+- **Setup chooser removed (V10-01).** Explore Gears, both Compare Bikes cards, and Gears Explained each have one control group: preset dropdown and Edit, the wheel/tire line, and "Help me identify my gearing". Picking a preset loads it at once, keeps focus on the dropdown, and makes one polite announcement. A custom setup that a preset replaces stays in the dropdown as "Custom · …".
+- **Edit dialog help (V10-04).** "Help me identify my gearing" and a three-paragraph rear sprocket help text in the Edit dialog.
+- **Catalog and presets (V10-03).** The calculator gets the cassette catalog and presets it never had (v0.9 Section 3.3), then the V10-03 additions: 21 cassettes and 50 presets. The default Road setup is now Shimano HG710 11–36. The Edit dialog has a cassette picker filtered by sprocket count.
+- SRAM 10–52 options name their cassette (T-Type or XG-1275); the help explains how to tell them apart.
+- Wheel/tire options read "Keep the wheel/tire from Current Setup: [size]" and "Use this bike's typical wheel/tire: [size]".
+- Quiz: Hybrid and City climb links open Hybrid presets.
+- Tests: catalog and preset integrity (AT-077) and the Section 10 fixtures that depend on the baselines run against the served calculator.
+- Line endings normalized to LF in the repository.
+
+## November 29, 2026
+
+- `npm run check` runs unit tests, built-site checks (links, routes, CSP, accessibility), the build, and a link check of `_site`. A pre-push hook runs it and blocks a failing push.
+- Accessibility scan (axe-core) of every page in light and dark themes at phone and desktop widths.
+- Every page is loaded under the production Content Security Policy in Chrome.
+- `npm run preview:cf` serves `_site` with `_headers` and `_redirects` applied.
+
+## November 28, 2026
+
+- Wider desktop layout with an "On this page" sidebar.
+- Gears diagram labels work at every size.
+
+## November 22, 2026
+
+- "Explore a Gear" renamed "Explore Gears".
+
+## October 14, 2026: calculator v0.9 build
+
+Built against Calculation and Functional Specification v0.8: BikesExplained header and four screens, Gears Explained first; dark default theme; chainring-based gear numbers; easier and harder shift labels; Side and Behind views; comparison bike weight with power difference; climbing gear recommendations; generic power messages; and climbing-oriented defaults of 7 mph on a 5% grade.
+
+Checked in headless Chromium only. Screen-reader and physical-device checks are still outstanding.

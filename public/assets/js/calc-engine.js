@@ -37,5 +37,110 @@ function solveClimb(ride,target,cadence,candidates){
  const speed=(lo+hi)/2,dev=speed*60/cadence;
  return {speed,dev,matches:candidates.map(item=>{const p=item.p||item,s=summarize(p),rec=recommendGear(p,speed,cadence);return {p,key:item.key||null,min:s.min,minDev:s.minDev,cadence:60*speed/s.minDev,satisfied:s.minDev<=dev,rec};})};
 }
-return { G, circumference, numberedGears, crossChain, summarize, recommendGear, solveClimb };
+
+// ---------- Plan a Climb: effort, verdicts, and card selection (v0.10 CALC-I00, CALC-I05 to CALC-I10, CLIMB-005) ----------
+
+/** Watts per kilogram of rider for each effort level (RIDE-009, D-10.2). */
+const EFFORT_WKG = Object.freeze({ easy: 1.0, steady: 1.4, hard: 1.9 });
+
+/**
+ * CALC-I00: selected climbing power in W.
+ * @param {'easy'|'steady'|'hard'|'watts'} effort
+ * @param {number} riderKg rider mass in kg
+ * @param {number} [watts] the entered target, used only for 'watts' (RIDE-005)
+ * @returns {number}
+ */
+function effortPower(effort, riderKg, watts) {
+  if (effort === 'watts') return watts;
+  if (!(effort in EFFORT_WKG)) throw new Error('Unknown effort: ' + effort);
+  return EFFORT_WKG[effort] * riderKg;
+}
+
+/** Verdict labels (CALC-I09). */
+const VERDICTS = Object.freeze({ low: 'Low enough', workable: 'Workable', tooHard: 'Too hard' });
+
+/**
+ * CALC-I09: climb verdict from the cadence in the lowest gear. Low enough at or above the target cadence;
+ * Workable from 50 RPM up to the target; Too hard below 50 RPM (D-10.3, matching CAD-001).
+ * @param {number} lowestGearCadence RPM
+ * @param {number} targetCadence RPM (RIDE-006)
+ * @returns {'low'|'workable'|'tooHard'}
+ */
+function climbVerdict(lowestGearCadence, targetCadence) {
+  if (lowestGearCadence >= targetCadence) return 'low';
+  return lowestGearCadence >= 50 ? 'workable' : 'tooHard';
+}
+
+/**
+ * CALC-I05 to CALC-I07 and CALC-I09 for one setup at a solved climbing speed.
+ * @param {object} p setup
+ * @param {number} speed solved climbing speed, m/s (CALC-I02)
+ * @param {number} dev required development, m per pedal turn (CALC-I03)
+ * @param {number} targetCadence RPM
+ * @returns {{minDev:number, meets:boolean, lowCadence:number, verdict:'low'|'workable'|'tooHard', rec:{fi:number,ri:number,cadence:number,dev:number,easier:number}}}
+ */
+function evaluateCandidate(p, speed, dev, targetCadence) {
+  const s = summarize(p), lowCadence = 60 * speed / s.minDev;
+  return { minDev: s.minDev, meets: s.minDev <= dev, lowCadence, verdict: climbVerdict(lowCadence, targetCadence), rec: recommendGear(p, speed, targetCadence) };
+}
+
+/**
+ * How many teeth the changed part differs by, for the CLIMB-005 tie-break: for a cassette, the change in the
+ * largest sprocket; for chainrings, the sum of the ring changes (rings compared in ascending order).
+ * @param {object} current Current Setup
+ * @param {object} candidate the candidate setup
+ * @param {'cassette'|'chainring'} type
+ * @returns {number}
+ */
+function changedTeeth(current, candidate, type) {
+  if (type === 'cassette') return Math.abs(Math.max(...candidate.rear) - Math.max(...current.rear));
+  return candidate.front.reduce((sum, f, i) => sum + Math.abs(f - (current.front[i] ?? current.front[current.front.length - 1])), 0);
+}
+
+const TIE = 0.000001; // m per pedal turn (CLIMB-005)
+
+/**
+ * Order candidates by minimum development (descending for 'largest', ascending for 'lowest'). Within TIE:
+ * cassette before chainring, then the smaller changedTeeth, then table order.
+ */
+function byMinDev(direction) {
+  const sign = direction === 'largest' ? -1 : 1;
+  return (a, b) => {
+    if (Math.abs(a.minDev - b.minDev) > TIE) return sign * (a.minDev - b.minDev);
+    if (a.type !== b.type) return a.type === 'cassette' ? -1 : 1;
+    return (a.teethChange - b.teethChange) || (a.order - b.order);
+  };
+}
+const first = (list, direction) => (list.length ? [...list].sort(byMinDev(direction))[0] : null);
+
+/**
+ * CLIMB-005 and CALC-I10: which alternative cards Plan a Climb shows, in order.
+ * @param {{verdict:'low'|'workable'|'tooHard'}} current CALC-I09 result for Current Setup
+ * @param {Array<{type:'cassette'|'chainring', teethChange:number, order:number, minDev:number, meets:boolean}>} candidates
+ *   evaluated CALC-I08 candidates (each may carry any other fields, which are passed through)
+ * @returns {{case:'lowEnough'|'meets'|'closest'|'none', cards:Array<{slot:'A'|'B'|'C'|'closest', candidate:object}>, easier:object[], explain:boolean}}
+ *   easier: the "See easier options" pair (lowEnough only); explain: show EXPL-008 below the cards (closest only)
+ */
+function selectCards(current, candidates) {
+  if (current.verdict === 'low') {
+    return { case: 'lowEnough', cards: [], easier: candidates.filter((c) => c.meets).sort(byMinDev('lowest')).slice(0, 2), explain: false };
+  }
+  if (!candidates.length) return { case: 'none', cards: [], easier: [], explain: false };
+  const meeting = candidates.filter((c) => c.meets);
+  if (meeting.length) {
+    const a = first(meeting, 'largest'), others = candidates.filter((c) => c.type !== a.type);
+    const othersMeeting = others.filter((c) => c.meets);
+    const b = othersMeeting.length ? first(othersMeeting, 'largest') : first(others, 'lowest');
+    const c = first(meeting, 'lowest');
+    const cards = [{ slot: 'A', candidate: a }];
+    if (b) cards.push({ slot: 'B', candidate: b });
+    if (c !== a && c !== b) cards.push({ slot: 'C', candidate: c });
+    return { case: 'meets', cards, easier: [], explain: false };
+  }
+  const cards = ['cassette', 'chainring'].map((type) => first(candidates.filter((c) => c.type === type), 'lowest')).filter(Boolean).map((candidate) => ({ slot: 'closest', candidate }));
+  return { case: 'closest', cards, easier: [], explain: true };
+}
+
+return { G, circumference, numberedGears, crossChain, summarize, recommendGear, solveClimb,
+  EFFORT_WKG, effortPower, VERDICTS, climbVerdict, evaluateCandidate, changedTeeth, selectCards };
 });

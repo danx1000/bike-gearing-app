@@ -5,6 +5,7 @@
 (function () {
   var hash = window.location.hash, search = window.location.search;
   if (hash.indexOf('#/') === 0 || /[?&]state=/.test(search)) {
-    window.location.replace('/calculator/' + search + hash);
+    // The old app opened Gears Explained at #/, which is now #/gears; #/ is the calculator's start screen.
+    window.location.replace('/calculator/' + search + (hash === '#/' ? '#/gears' : hash));
   }
 })();

@@ -30,6 +30,16 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
         return {bottom:Math.round(b.bottom+scrollY),bar:Math.round(bar.height),collapsed:document.getElementById('bikeBody').hidden}})()`);
       check(r.collapsed && r.bottom <= H, `BIKE-004: ${name} at ${W} × ${H}: bar collapsed (${r.bar} px), first input #${input} ends at ${r.bottom} px, inside the first ${H} px`);
     }
+    // AT-059, NAV-004: at 320 and 390 px the task selector is one row that scrolls sideways, the selected task is fully in view, and targets are 44 px.
+    for (const w of [320, 390]) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: H, deviceScaleFactor: 1, mobile: true });
+      await chrome.open(base + "#/explore");
+      const s = await chrome.evaluate(`(()=>{const nav=document.querySelector('header nav'),a=[...nav.querySelectorAll('a')],tops=new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))),cur=nav.querySelector('a[aria-current="page"]').getBoundingClientRect(),n=nav.getBoundingClientRect();
+        return {rows:tops.size,minH:Math.min(...a.map(x=>x.getBoundingClientRect().height)),visible:cur.left>=n.left-1&&cur.right<=n.right+1,scrolls:getComputedStyle(nav).overflowX,pageScroll:document.documentElement.scrollWidth>innerWidth}})()`);
+      check(s.rows === 1 && s.minH >= 44 && s.visible && /auto|scroll/.test(s.scrolls) && !s.pageScroll,
+        `AT-059: at ${w} px the task selector is one row (${s.rows}), scrolls sideways, keeps the selected task in view, and its targets are at least 44 px (${Math.round(s.minH)} px); the page itself doesn't scroll sideways`);
+    }
+    await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: true });
     // Informational: the expanded bar with the full control group, and with the wheel/tire radios open.
     await chrome.open(base + "#/explore");
     const sizes = await chrome.evaluate(`(()=>{const h=()=>Math.round(document.getElementById('yourBike').getBoundingClientRect().height),first=()=>Math.round(document.getElementById('desiredSpeed').getBoundingClientRect().bottom+scrollY);

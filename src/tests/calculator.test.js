@@ -42,6 +42,7 @@ async function load(address) {
       w.TextEncoder = TextEncoder;
       w.scrollTo = () => {};
       w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+      w.HTMLDialogElement.prototype.close = function () { this.open = false; };
     },
   });
   await new Promise((r) => dom.window.addEventListener("load", r));
@@ -339,6 +340,55 @@ async function load(address) {
     M.dom.window.close();
   }
 
+  // Start screen, task selector and routes (TASK-001 to TASK-006, NAV-001 to NAV-003, ERR-009)
+  {
+    const S = await load("/calculator/"), sd = S.dom.window.document, sw = S.dom.window;
+    const shown = () => [...sd.querySelectorAll("main > section[id]")].filter((s) => s.id !== "yourBike" && !s.hidden).map((s) => s.id);
+    check(JSON.stringify(shown()) === '["start"]' && sd.title === "Calculator | BikesExplained" && sd.getElementById("startTitle").textContent === "What do you want to figure out?",
+      `AT-027/NAV-002: a fresh visit opens the start screen (${shown()}, "${sd.title}")`);
+    const cards = [...sd.querySelectorAll(".task-card")].map((c) => [c.querySelector("h2").textContent, c.querySelector("p").textContent, c.querySelector("a").getAttribute("href")]);
+    check(JSON.stringify(cards) === JSON.stringify([["Make climbing easier", "See if your gears are low enough for a hill, and what change would help.", "#/climb"],
+      ["Compare two setups", "Put your bike next to another bike or an upgrade.", "#/compare"], ["Explore my gears", "Shift through your gears and see speed, cadence, and effort.", "#/explore"]])
+      && sd.querySelector(".start-gears a").textContent === "New to gears? See how they work" && sd.querySelector(".start-gears a").getAttribute("href") === "#/gears"
+      && sd.getElementById("yourBike").compareDocumentPosition(sd.getElementById("start")) & 4,
+      "AT-078/TASK-001: start screen heading, three task cards in order with exact titles, descriptions and destinations, the Gears Explained link, and the Your bike bar above");
+    const nav = [...sd.querySelectorAll("header nav a")].map((a) => [a.textContent, a.getAttribute("href"), a.className]);
+    check(JSON.stringify(nav) === JSON.stringify([["Make climbing easier", "#/climb", "task"], ["Compare two setups", "#/compare", "task"], ["Explore my gears", "#/explore", "task"], ["All tasks", "#/", "text-link"], ["How gears work", "#/gears", "text-link"]]),
+      "AT-031/TASK-002: task selector in TASK-001 order, then All tasks and How gears work as links");
+    const go = (mode) => { sd.querySelector(`header nav a[data-mode="${mode}"]`).click(); return [shown().join(), sd.title, (sd.querySelector('header nav a[aria-current="page"]') || {}).textContent || "", (sd.querySelector(`#${mode} h1`) || {}).textContent]; };
+    const expect = { climb: ["climb", "Make Climbing Easier | BikesExplained", "Make climbing easier", "Make climbing easier"], compare: ["compare", "Compare Two Setups | BikesExplained", "Compare two setups", "Compare two setups"],
+      understanding: ["understanding", "Explore My Gears | BikesExplained", "Explore my gears", "Explore my gears"], explained: ["explained", "How Gears Work | BikesExplained", "", "Gears Explained"], start: ["start", "Calculator | BikesExplained", "", "What do you want to figure out?"] };
+    for (const [mode, e] of Object.entries(expect)) {
+      const got = go(mode);
+      check(JSON.stringify(got) === JSON.stringify(e), `NAV-003/TASK-003: ${mode} shows its screen, title "${got[1]}", selected task "${got[2]}", H1 "${got[3]}"`);
+    }
+    check(["understanding", "compare", "climb"].every((m) => { const end = sd.querySelector(`#${m} .task-end`); return end && end.querySelectorAll(".next-row a").length === 2 && ![...end.querySelectorAll(".next-row a")].some((a) => a.getAttribute("href") === { understanding: "#/explore", compare: "#/compare", climb: "#/climb" }[m]); }),
+      "TASK-006: each task ends with a Next row linking to the other two tasks");
+    const html = fs.readFileSync(path.join(site.dir, "calculator/index.html"), "utf8");
+    check(["What do you want to figure out?", "Make climbing easier", "Compare two setups", "Explore my gears", "Gears Explained", "Put your bike next to another bike or an upgrade."].every((t) => html.includes(t))
+      && !/href="#\/" data-(nav|mode)="explained"/.test(html), "NAV-003: the delivered HTML holds the start screen and every screen heading; no link sends #/ to Gears Explained");
+    // TASK-004 and INPUT-003: one Advanced Settings dialog, opened from every task's summary line
+    go("compare");
+    const change = sd.querySelector("#compare .open-advanced"), dlg = sd.getElementById("advancedDialog");
+    check(sd.querySelectorAll("#advancedDialog").length === 1 && dlg.tagName === "DIALOG" && dlg.contains(sd.getElementById("aero")) && dlg.contains(sd.getElementById("elevation")) && !sd.getElementById("advancedDetails")
+      && [...sd.querySelectorAll("[data-settings]")].every((e) => e.textContent === "Sea level · Typical road · Typical road position") && sd.querySelectorAll(".open-advanced").length === 3,
+      'TASK-004: each task has the summary "Sea level · Typical road · Typical road position · Change", and the settings live in one <dialog>');
+    change.focus(); change.click();
+    const opened = dlg.open && sd.activeElement === sd.getElementById("closeAdvanced");
+    sd.getElementById("elevation").value = "ft5000"; sd.getElementById("elevation").dispatchEvent(new sw.Event("change", { bubbles: true }));
+    dlg.dispatchEvent(new sw.Event("cancel", { cancelable: true }));
+    check(opened && !dlg.open && sd.activeElement === change && sd.querySelector("#climb [data-settings]").textContent.startsWith("5,000 ft"),
+      "INPUT-003: Change opens the dialog with focus inside; Escape closes it, returns focus to Change, and every summary line updates");
+    sw.close();
+    const U = await load("/calculator/#/nowhere"), ud = U.dom.window.document;
+    check(![...ud.querySelectorAll("main > section[id]")].some((s) => s.id !== "start" && s.id !== "yourBike" && !s.hidden) && !ud.getElementById("start").hidden && /start screen is shown/.test(ud.getElementById("status").textContent),
+      "ERR-009: an unknown hash opens the start screen with a notice");
+    U.dom.window.close();
+    const G = await load("/calculator/#/gears");
+    check(!G.dom.window.document.getElementById("explained").hidden && G.dom.window.document.title === "How Gears Work | BikesExplained", "NAV-002: #/gears opens Gears Explained");
+    G.dom.window.close();
+  }
+
   // Home forwarding script
   const code = fs.readFileSync(path.join(PUBLIC, "assets/js/forward-calculator.js"), "utf8");
   const forward = (search, hash) => {
@@ -347,7 +397,7 @@ async function load(address) {
     return to;
   };
   check(forward("", "#/explore") === "/calculator/#/explore", "/#/explore forwards to /calculator/#/explore");
-  check(forward("", "#/") === "/calculator/#/", "/#/ forwards to /calculator/#/");
+  check(forward("", "#/") === "/calculator/#/gears", "/#/ (the old app's Gears Explained) forwards to /calculator/#/gears");
   check(forward("?state=%7B%7D", "#/compare") === "/calculator/?state=%7B%7D#/compare", "/?state=...#/compare forwards with state and screen");
   check(forward("?state=%7B%7D", "") === "/calculator/?state=%7B%7D", "/?state=... with no screen forwards");
   check(forward("", "") === null, "plain / stays on Home");

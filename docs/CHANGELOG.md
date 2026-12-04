@@ -6,6 +6,7 @@ Notable changes to the BikesExplained site and calculator, newest first. Dates a
 
 - The calculator page no longer shows the "About this v0.9 review" notes. Delivered pages carry no development notes; the still-useful parts are below under October 14.
 - README rewritten for the current repo.
+- **Bike label (v0.10 LABEL-001 to LABEL-003).** The calculator never says "Current Setup". The bike is "Example {Category} Bike" until the user picks a preset (even the one already loaded), applies the Edit dialog, or changes the wheel/tire; then "Your Bike". Reset goes back to the example label, and links carry it. "Match current gear" is now "Match gear".
 
 ## November 30, 2026
 

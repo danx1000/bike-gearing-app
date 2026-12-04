@@ -193,7 +193,7 @@ async function load(address) {
   const before = ev("current().tire.join('-')");
   pick("setupB", "mtb-1x12-32-1051");
   check(before === "28-622" && radios("setupBWheel").length === 2 && checkedValue("setupBWheel") === "typical"
-    && d.querySelector("#setupBWheel input[value=keep]").parentElement.textContent === "Keep the wheel/tire from Current Setup: 700×28c (ISO 28-622)"
+    && d.querySelector("#setupBWheel input[value=keep]").parentElement.textContent === "Keep the wheel/tire from Example Road Bike: 700×28c (ISO 28-622)"
     && d.querySelector("#setupBWheel input[value=typical]").parentElement.textContent === "Use this bike’s typical wheel/tire: 29×2.4 in (ISO 61-622)" && ev("state.comparison.B.data.tire.join('-')") === "61-622",
     "AT-063: Mountain preset as Comparison Setup with Road Current Setup shows the wheel choice, defaulting to the preset's 61-622 wheel");
   radios("setupBWheel").find((r) => r.value === "keep").click();
@@ -276,6 +276,42 @@ async function load(address) {
       && (selB ? s.comparison && JSON.stringify(s.comparison.selectedTeeth) === JSON.stringify(selB) && s.comparison.data.sourceId === "road-2x12-5034-hg710" : !s.comparison);
     check(ok, `${page}: "${text}" opens ${screen} with ${label} in ${sel.join("×")}${selB ? " vs Road · 2×12 in " + selB.join("×") : ""} (status: ${st.trim()}; setup: ${opt ? opt.textContent : "none"}; gear: ${s.active.selectedTeeth})`);
     c.dom.window.close();
+  }
+
+  // AT-080: the labeling rule (LABEL-001 to LABEL-003, STATE-016)
+  {
+    const L = await load("/calculator/"), ld = L.dom.window.document, lw = L.dom.window, lev = (x) => lw.eval(x);
+    ld.querySelector('a[data-mode="compare"]').click();
+    const visible = () => ld.body.textContent + " " + [...ld.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")).join(" ");
+    const noOldName = () => !/current setup/i.test(visible());
+    const shows = (label) => ld.getElementById("setupTitle").textContent === label && ld.getElementById("setupAHead").textContent === label
+      && ld.getElementById("copyCurrent").textContent === `Start from ${label}` && ld.getElementById("matchCurrent").textContent === "Match gear"
+      && ld.getElementById("matchCurrent").getAttribute("aria-label") === `Match the gear selected on ${label}`
+      && ld.getElementById("matchBadge").textContent === `Closest match to the gear on ${label}`
+      && ld.getElementById("editA").getAttribute("aria-label") === `Edit ${label}` && ld.querySelector(".compare-table thead th:nth-child(2)").textContent === label;
+    check(lev("state.labelOrigin") === "example" && shows("Example Road Bike") && noOldName(),
+      'AT-080/LABEL-001: fresh load says "Example Road Bike" on Explore, the Compare card, table, Start from and Match gear; "Current Setup" appears nowhere');
+    const pickL = (id, v) => { const s = ld.getElementById(id); s.value = v; s.dispatchEvent(new lw.Event("change", { bubbles: true })); };
+    ld.getElementById("frontLarger").click(); ld.getElementById("grade").value = "8"; ld.getElementById("grade").dispatchEvent(new lw.Event("input", { bubbles: true }));
+    ld.getElementById("rider").value = "190"; ld.getElementById("rider").dispatchEvent(new lw.Event("input", { bubbles: true }));
+    pickL("setupB", "gravel-1x12-40-apex");
+    check(lev("state.labelOrigin") === "example" && shows("Example Road Bike"), "AT-080/LABEL-002: shifting, grade, rider weight and a Comparison Setup change keep the example label");
+    pickL("preset", "road-2x12-5034-hg710");
+    check(lev("state.labelOrigin") === "user" && shows("Your Bike") && noOldName(), 'AT-080/LABEL-002: choosing the preset already loaded switches to "Your Bike"');
+    ld.getElementById("reset").click();
+    check(lev("state.labelOrigin") === "example" && shows("Example Road Bike"), "AT-080: Reset returns to the example label");
+    ld.getElementById("editCustom").click();
+    ld.getElementById("customForm").dispatchEvent(new lw.Event("submit", { bubbles: true, cancelable: true }));
+    check(lev("state.labelOrigin") === "user" && shows("Your Bike"), 'AT-080/LABEL-002: applying the Edit dialog switches to "Your Bike"');
+    const keep = new URL("https://site.test/calculator/"); keep.searchParams.set("state", lev("JSON.stringify(serializeState())")); keep.hash = "#/compare";
+    lw.close();
+    const K = await load(keep.pathname + keep.search + keep.hash);
+    check(K.dom.window.eval("state.labelOrigin") === "user" && K.dom.window.document.getElementById("setupAHead").textContent === "Your Bike", "AT-080/FUNC-011: a link carries the label");
+    K.dom.window.close();
+    const mtb = new URL(Quiz.presetLink("mountain-explore"), "https://site.test"), M = await load(mtb.pathname + mtb.search + mtb.hash);
+    check(M.dom.window.eval("state.labelOrigin") === "example" && M.dom.window.document.getElementById("setupTitle").textContent === "Example Mountain Bike",
+      'AT-080: a Mountain content-site link shows "Example Mountain Bike"');
+    M.dom.window.close();
   }
 
   // Home forwarding script

@@ -1484,7 +1484,11 @@ function targetSetup(target){return target==='active'?state.active:state.compari
 // LABEL-001 to LABEL-003, STATE-016: the interface never says "Current Setup". Until the user picks or edits the bike it is
 // "Example {Category} Bike"; after that, "Your Bike".
 function bikeLabel(){if(state.labelOrigin==='user')return 'Your Bike';const p=presets[current().sourceId];return `Example ${p?p.category:'Road'} Bike`;}
-function renderLabels(){const label=bikeLabel();for(const e of document.querySelectorAll('[data-label]')){const t=e.dataset.label.replace('{label}',label);if(e.textContent!==t)e.textContent=t;}for(const e of document.querySelectorAll('[data-label-aria]'))e.setAttribute('aria-label',e.dataset.labelAria.replace('{label}',label));}
+function renderLabels(){const label=bikeLabel();if($('bikeNotice')){$('bikeNotice').hidden=state.labelOrigin==='user';const p=presets[current().sourceId];$('bikeNoticeText').textContent=`We’re using an example ${(p?p.category:'Road').toLowerCase()} bike. Set up your bike to get answers about yours.`;}for(const e of document.querySelectorAll('[data-label]')){const t=e.dataset.label.replace('{label}',label);if(e.textContent!==t)e.textContent=t;}for(const e of document.querySelectorAll('[data-label-aria]'))e.setAttribute('aria-label',e.dataset.labelAria.replace('{label}',label));}
+// LABEL-002: "This is my bike" makes the example the user's bike. The button then hides, so focus moves to this screen's picker or heading.
+function claimBike(){state.labelOrigin='user';sayOnce('This bike is now Your Bike.',()=>{renderWheelLines();renderCompare();renderClimb();});
+ const pick={understanding:'preset',compare:'setupA',explained:'gxPreset'}[state.mode],to=pick?$(pick):document.querySelector('#'+state.mode+' h1');if(to){if(!pick)to.tabIndex=-1;to.focus();}}
+if($('thisIsMyBike'))$('thisIsMyBike').addEventListener('click',claimBike);
 function customLabel(d){return presetLabel({...d,category:'Custom'});}
 function sameTire(a,b){return a[0]===b[0]&&a[1]===b[1];}
 // The offer stays while the target still holds that preset with one of the two offered wheels.
@@ -1509,7 +1513,7 @@ function showSetup(target,setup){if(target==='active')installActive(setup);else{
 function pickFromList(select,target){
  const key=select.value;if(target==='B')seedComparison();const setup=targetSetup(target);
  if(key==='edit-custom'){fillPresetPicker(select,setup);openEditor(target,select);return;}
- if(target==='active'&&(key==='last-custom'||presets[key]))state.labelOrigin='user'; // LABEL-002, including the preset already loaded
+ if(target==='active'&&(key==='last-custom'||presets[key]))state.labelOrigin='user'; // LABEL-002
  const forB=target==='B'?' as Comparison Setup':'';
  if(key==='last-custom'&&lastCustom[target]){const saved=lastCustom[target];lastCustom[target]=null;sayOnce(`Loaded ${customLabel(saved.data)}${forB}.`,()=>showSetup(target,saved));return;}
  const p=presets[key];if(!p)return;

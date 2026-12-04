@@ -296,10 +296,20 @@ async function load(address) {
     ld.getElementById("rider").value = "190"; ld.getElementById("rider").dispatchEvent(new lw.Event("input", { bubbles: true }));
     pickL("setupB", "gravel-1x12-40-apex");
     check(lev("state.labelOrigin") === "example" && shows("Example Road Bike"), "AT-080/LABEL-002: shifting, grade, rider weight and a Comparison Setup change keep the example label");
-    pickL("preset", "road-2x12-5034-hg710");
-    check(lev("state.labelOrigin") === "user" && shows("Your Bike") && noOldName(), 'AT-080/LABEL-002: choosing the preset already loaded switches to "Your Bike"');
+    pickL("preset", "road-2x12-5236-r7100");
+    check(lev("state.labelOrigin") === "user" && shows("Your Bike") && noOldName(), 'AT-080/LABEL-002: choosing a preset for the bike switches to "Your Bike"');
     ld.getElementById("reset").click();
     check(lev("state.labelOrigin") === "example" && shows("Example Road Bike"), "AT-080: Reset returns to the example label");
+    const notice = ld.getElementById("bikeNotice");
+    check(!notice.hidden && ld.getElementById("bikeNoticeText").textContent === "We’re using an example road bike. Set up your bike to get answers about yours."
+      && ld.getElementById("thisIsMyBike").textContent === "This is my bike", "BIKE-003: the example notice and its \"This is my bike\" button show while the label is the example");
+    ld.getElementById("thisIsMyBike").focus(); ld.getElementById("thisIsMyBike").click();
+    check(lev("state.labelOrigin") === "user" && shows("Your Bike") && notice.hidden && ld.activeElement === ld.getElementById("setupA")
+      && ld.getElementById("status").textContent === "This bike is now Your Bike." && lev("current().sourceId") === "road-2x12-5034-hg710",
+      'LABEL-002: "This is my bike" makes it "Your Bike" without changing the setup, hides the notice, and moves focus to the screen\'s picker');
+    ld.getElementById("reset").click();
+    check(!notice.hidden && lev("state.labelOrigin") === "example", "Reset shows the example notice again");
+    check(/^Put your bike next to another bike or an upgrade\./.test(ld.querySelector("#compare .intro").textContent), "Compare Bikes intro: \"Put your bike next to another bike or an upgrade.\"");
     ld.getElementById("editCustom").click();
     ld.getElementById("customForm").dispatchEvent(new lw.Event("submit", { bubbles: true, cancelable: true }));
     check(lev("state.labelOrigin") === "user" && shows("Your Bike"), 'AT-080/LABEL-002: applying the Edit dialog switches to "Your Bike"');

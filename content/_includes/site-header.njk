@@ -1,0 +1,22 @@
+{#- The site header: logo and site menu (site spec; calculator spec v0.10 NAV-001). Used by base.njk and the calculator.
+    The calculator sets calculatorHeader: its own row carries the theme toggle, so the site one is left out. -#}
+{%- import "macros.njk" as ui -%}
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="{{ site.name }} home">
+      <img class="logo-light" src="/assets/brand/logo-horizontal-color-on-light.svg" alt="" width="150">
+      <img class="logo-dark" src="/assets/brand/logo-horizontal-color-on-dark.svg" alt="" width="150">
+    </a>
+    <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">{{ ui.icon("menu") | safe }}<span>Menu</span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+      {%- for item in site.nav %}{% if item.url | linkExists %}
+        <li><a href="{{ item.url }}"{% if section == item.url %} aria-current="true"{% endif %}>{{ item.label }}</a></li>
+      {%- endif %}{% endfor %}
+      </ul>
+    </nav>
+    {%- if not calculatorHeader %}
+    <button class="icon-button" id="theme-toggle" type="button">{{ ui.icon("theme") | safe }}<span class="label">Dark</span></button>
+    {%- endif %}
+  </div>
+</header>

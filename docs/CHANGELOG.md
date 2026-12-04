@@ -4,6 +4,7 @@ Notable changes to the BikesExplained site and calculator, newest first. Dates a
 
 ## December 4, 2026
 
+- **Site header on the calculator (v0.10 NAV-001).** The calculator now shows the site header with the logo and the site menu, from one shared include (`content/_includes/site-header.njk`), with its CSS in `public/assets/css/header.css` and the menu script in `public/assets/js/menu.js`, both loaded by every page. Below it, the calculator row holds the task strip, How gears work, Home, Units, Theme and Reset. The calculator no longer has its own logo or a separate Gears link (the site menu has Gears). On a 390 px phone the two rows are 192 px tall, down from 222 px. The layout check adds a 375 × 667 viewport: Explore Gears and Plan a Climb must fit their first input there; Compare Bikes is reported.
 - The calculator page no longer shows the "About this v0.9 review" notes. Delivered pages carry no development notes; the still-useful parts are below under October 14.
 - README rewritten for the current repo.
 - **Bike label (v0.10 LABEL-001 to LABEL-003).** The calculator never says "Current Setup". The bike is "Example {Category} Bike" until the user picks a preset, applies the Edit dialog, changes the wheel/tire, or presses "This is my bike" in the example notice; then "Your Bike". Reset goes back to the example label, and links carry it. "Match current gear" is now "Match gear".

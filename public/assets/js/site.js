@@ -1,4 +1,4 @@
-/* Site-wide behavior: theme toggle, mobile menu, expandable entries opened by the address, glossary terms. No dependencies. */
+/* Site-wide behavior: theme toggle, expandable entries opened by the address, glossary terms. No dependencies. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -18,22 +18,6 @@
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('be-theme', next); } catch (e) { /* not saved; still applied */ }
       label();
-    });
-  }
-
-  /* ---- Mobile menu (disclosure pattern) ---- */
-  var menuBtn = document.getElementById('menu-toggle');
-  var nav = document.getElementById('site-nav');
-  if (menuBtn && nav) {
-    menuBtn.addEventListener('click', function () {
-      var open = menuBtn.getAttribute('aria-expanded') === 'true';
-      menuBtn.setAttribute('aria-expanded', String(!open));
-      nav.classList.toggle('open', !open);
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') {
-        menuBtn.setAttribute('aria-expanded', 'false'); nav.classList.remove('open'); menuBtn.focus();
-      }
     });
   }
 

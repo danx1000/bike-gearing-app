@@ -25,7 +25,8 @@
 ## Design and copy
 - Brand name is always "BikesExplained" (capital B and E).
 - Dark theme is the calculator's default only. Content pages follow the device setting.
-- Calculator header controls, in order: Home, Gears, Units, Theme, Reset.
+- The calculator shows the site header (logo and site menu), then its own row, in order:
+  Task strip, How gears work, Home, Units, Theme, Reset.
 - Site copy: no em dashes, plain language for beginners.
 - Layout: page container 72rem. Text (paragraphs, lists, headings) keeps a 46rem
   measure, left-aligned. Tables, card grids, photos and checklists use the full

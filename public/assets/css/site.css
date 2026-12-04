@@ -123,46 +123,6 @@ small, .muted { color: var(--muted); }
   .start-grid .button { justify-self: start; align-self: end; }
 }
 
-/* ---------- Header and navigation ---------- */
-.site-header { border-bottom: 1px solid var(--divider); background: var(--bg); }
-.site-header .wrap { display: flex; align-items: center; gap: 1rem; min-height: 4.5rem; }
-.brand { display: inline-flex; align-items: center; min-height: 44px; flex: none; }
-.brand img { width: 150px; height: auto; display: block; }
-.brand .logo-dark { display: none; }
-:root[data-theme="dark"] .brand .logo-dark { display: block; }
-:root[data-theme="dark"] .brand .logo-light { display: none; }
-
-.site-nav { margin-left: auto; }
-.site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: .25rem; }
-.site-nav li + li { margin-top: 0; }
-.site-nav a {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 .7rem;
-  color: var(--ink); text-decoration: none; font-weight: 600; font-size: .95rem; border-radius: var(--radius-s);
-  border-bottom: 3px solid transparent;
-}
-.site-nav a:hover { background: var(--panel); }
-.site-nav a[aria-current="page"], .site-nav a[aria-current="true"] { border-bottom-color: var(--brand-orange); font-weight: 750; }
-
-.icon-button {
-  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
-  min-width: 44px; min-height: 44px; padding: 0 .7rem;
-  background: transparent; color: var(--ink); font: 600 .9rem var(--font-body);
-  border: 1px solid var(--control); border-radius: var(--radius-s); cursor: pointer;
-}
-.icon-button:hover { background: var(--panel); }
-.icon-button svg { width: 1.2rem; height: 1.2rem; }
-.menu-toggle { display: none; }
-
-@media (max-width: 72rem) {
-  .menu-toggle { display: inline-flex; margin-left: auto; }
-  .site-nav { position: absolute; left: 0; right: 0; top: 4.5rem; background: var(--bg); border-bottom: 1px solid var(--divider); z-index: 20; display: none; margin: 0; }
-  .site-nav.open { display: block; }
-  .site-nav ul { flex-direction: column; padding: .5rem var(--gap) 1rem; }
-  .site-nav a { width: 100%; border-bottom: 0; border-left: 3px solid transparent; }
-  .site-nav a[aria-current="page"], .site-nav a[aria-current="true"] { border-left-color: var(--brand-orange); }
-  .site-header { position: relative; }
-}
-
 /* ---------- Quote band (QUOTE-01, QUOTE-06): a centered card, hidden in print ----------
    Placed in the page by the placeQuoteBand transform. Contrast on --panel, light / dark:
    quote text 13.5 / 13.3, label 13.5 / 10.6, orange mark 3.2 / 4.6 (graphics need 3:1).

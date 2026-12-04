@@ -60,8 +60,8 @@
 - docs/ holds specifications. Not built, not served.
 - docs/BikesExplained_Full_Site_Specification_v5.0.md is the site authority:
   architecture, page content, and ARCH requirement IDs.
-- docs/Bike_Gearing_Phase_1_Calculation_and_Functional_Specification_v0.9.md
-  is the calculator authority.
+- docs/Bike_Gearing_Phase_1_Calculation_and_Functional_Specification_v0.10.md
+  is the calculator authority. v0.9 is superseded and kept for history.
   Its Section 10 fixtures are the reference for engine tests.
 - Where the two specs conflict, the site spec decides, except for calculator
   formulas, test vectors, and acceptance tests, where the calculator spec decides.

@@ -105,6 +105,40 @@ check(E.changedTeeth(road, { front: [34, 50], rear: M8100_51 }, "cassette") === 
 check(E.changedTeeth(road, { front: [30, 46], rear: HG710 }, "chainring") === 8 && E.changedTeeth({ front: [32], rear: M8100_51 }, { front: [28], rear: M8100_51 }, "chainring") === 4,
   "CLIMB-005", "chainring: sum of ring changes (50/34 to 46/30 is 8; 32T to 28T is 4)");
 
+console.log("\n=== CALC-I08: alternative candidates ===");
+{
+  // The real catalog and preset table, read from the calculator script's generated block (data, not code: ARCH-001).
+  const src = require("fs").readFileSync(require("path").join(__dirname, "../../public/assets/js/gears-explained-v09.js"), "utf8");
+  const block = (start, end) => { const i = src.indexOf(start); if (i < 0) throw Error("missing " + start); return src.slice(i + start.length, src.indexOf(end, i)); };
+  const catalog = require("vm").runInNewContext("(" + block("const catalog=deepFreeze(", "});") + "})");
+  const table = require("vm").runInNewContext("[" + block("const PRESET_TABLE=[", "\n];") + "]");
+  const presetFronts = table.filter((r) => /\//.test(r[2])).map((r) => r[2].split("/").map(Number).sort((a, b) => a - b));
+  const data = { presetFronts, catalog };
+  const roadSetup = { ...road, cassette: "shimano_hg710_12_11_36" };
+  const c = E.climbCandidates(roadSetup, data), names = c.map((x) => x.setup.front.slice().reverse().join("/"));
+  const want = ["48/31", "48/32", "46/30", "46/32", "46/33", "43/30"];
+  check(c.every((x) => x.type === "chainring") && names.length === want.length && want.every((w) => names.includes(w)),
+    "CALC-I08", `Road baseline 50/34 (HG710): chainring candidates ${names.join(", ")} in preset table order (spec list ${want.join(", ")}); no cassettes`);
+  check(c.every((x) => x.setup.rear.join() === HG710.join() && x.setup.tire.join() === "28,622" && x.setup.measuredM === null && x.setup.cassette === roadSetup.cassette)
+    && c.find((x) => x.setup.front.join() === "30,46").teethChange === 8 && c.map((x) => x.order).join() === c.map((_, i) => i).join(),
+    "CALC-I08", "each chainring candidate keeps the cassette, wheel/tire and measured circumference; 46/30 changes 8 teeth; order numbers follow the list");
+  check(!Object.values(catalog).some((x) => "fitGroup" in x), "CAT-006, D-10.5", "no catalog entry has a fit group yet, so no preset gets cassette alternatives (AT-085)");
+  const ones = (ring) => E.climbCandidates({ ...road, front: [ring], rear: M8100_51 }, data).map((x) => x.setup.front[0]).join(",");
+  check(ones(40) === "38,36,34,32" && ones(26) === "24,22,20" && ones(21) === "" && ones(20) === "", "CALC-I08",
+    `1×: 40T gives ${ones(40)}; 26T gives ${ones(26)} (20T floor); 21T and 20T give none`);
+  check(E.climbCandidates({ ...road, front: [22, 36], rear: M8100_51 }, data).length === 0, "CALC-I08, CLIMB-005", "a 2× setup with no smaller small ring in the tables gets no candidates");
+  // Fit groups (test data only): same group, same speed count, larger largest sprocket.
+  const fit = { a: { speeds: 12, teeth: R7100, fitGroup: "g" }, b: { speeds: 12, teeth: HG710, fitGroup: "g" }, c: { speeds: 12, teeth: M8100_51, fitGroup: "h" },
+    d: { speeds: 11, teeth: [11, 12, 13, 14, 16, 18, 20, 22, 25, 28, 40], fitGroup: "g" }, e: { speeds: 12, teeth: [11, 12, 13, 14, 15, 16, 17, 19, 21, 23, 25, 28], fitGroup: "g" } };
+  const withFit = E.climbCandidates({ ...road, rear: R7100, cassette: "a" }, { presetFronts, catalog: fit });
+  check(withFit[0].type === "cassette" && withFit[0].cassette === "b" && withFit.filter((x) => x.type === "cassette").length === 1 && withFit[0].setup.front.join() === "34,50"
+    && withFit[0].teethChange === 2 && withFit.slice(1).every((x) => x.type === "chainring"),
+    "CALC-I08", "cassettes: only the same fit group and speed count with a larger largest sprocket, listed before the chainrings, keeping the chainrings");
+  check(E.climbCandidates({ ...road, rear: R7100, cassette: null }, { presetFronts, catalog: fit }).every((x) => x.type === "chainring")
+    && E.climbCandidates({ ...road, rear: HG710, cassette: "a" }, { presetFronts, catalog: fit }).every((x) => x.type === "chainring"),
+    "CALC-I08, AT-085", "a custom cassette, or one edited away from its catalog entry, gets chainring candidates only");
+}
+
 // An effort level's power is not a RIDE-005 entry: an 80 lb rider on Easy (36.3 W) solves; an entered 36 W does not.
 {
   const light = { ...ride(5), riderKg: 80 * LB }, w = E.effortPower("easy", light.riderKg);

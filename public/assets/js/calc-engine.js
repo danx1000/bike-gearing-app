@@ -100,6 +100,50 @@ function changedTeeth(current, candidate, type) {
   return candidate.front.reduce((sum, f, i) => sum + Math.abs(f - (current.front[i] ?? current.front[current.front.length - 1])), 0);
 }
 
+/**
+ * CALC-I08: the alternative setups Plan a Climb considers, each derived from Current Setup by changing one part and keeping
+ * the wheel/tire, measured circumference, and (outside this function) bike weight.
+ * - Cassette: each catalog entry in the same fit group (CAT-006) as Current Setup's cassette, with the same speed count and a
+ *   larger largest sprocket. None when Current Setup's cassette is not an unedited catalog entry or has no fit group.
+ * - Chainring, 1×: rings 2 teeth smaller at a time, down to the larger of 20T and the current ring minus 8T.
+ * - Chainring, 2×: each distinct two-ring front array in the preset tables (PRESET-001, PRESET-002) whose small ring is smaller
+ *   than Current Setup's and whose large ring is within 8 teeth of Current Setup's, keeping the current cassette.
+ * @param {{front:number[], rear:number[], tire:number[], measuredM?:number|null, cassette?:string|null}} current
+ * @param {{presetFronts:number[][], catalog:Object<string,{speeds:number, teeth:number[], fitGroup?:string}>}} data
+ *   presetFronts in preset table order (ascending rings); catalog in catalog order
+ * @returns {Array<{type:'cassette'|'chainring', setup:object, teethChange:number, order:number, cassette?:string}>}
+ *   cassettes first, then chainrings, each in catalog or preset table order (order numbers them across both)
+ */
+function climbCandidates(current, data) {
+  const out = [];
+  const derive = (change) => ({ ...current, front: [...current.front], rear: [...current.rear], tire: [...current.tire], ...change });
+  const own = current.cassette && data.catalog[current.cassette];
+  if (own && own.fitGroup && own.teeth.length === current.rear.length && own.teeth.every((t, i) => t === current.rear[i])) {
+    for (const [key, c] of Object.entries(data.catalog)) {
+      if (key === current.cassette || c.fitGroup !== own.fitGroup || c.speeds !== own.speeds || Math.max(...c.teeth) <= Math.max(...own.teeth)) continue;
+      const setup = derive({ rear: [...c.teeth], cassette: key });
+      out.push({ type: 'cassette', setup, cassette: key, teethChange: changedTeeth(current, setup, 'cassette') });
+    }
+  }
+  const fronts = [];
+  if (current.front.length === 1) {
+    const ring = current.front[0], floor = Math.max(20, ring - 8);
+    for (let r = ring - 2; r >= floor; r -= 2) fronts.push([r]);
+  } else if (current.front.length === 2) {
+    const [small, large] = current.front, seen = new Set();
+    for (const f of data.presetFronts) {
+      if (f.length !== 2 || seen.has(f.join('/'))) continue;
+      seen.add(f.join('/'));
+      if (f[0] < small && Math.abs(f[1] - large) <= 8) fronts.push([...f]);
+    }
+  }
+  for (const front of fronts) {
+    const setup = derive({ front });
+    out.push({ type: 'chainring', setup, teethChange: changedTeeth(current, setup, 'chainring') });
+  }
+  return out.map((c, order) => ({ ...c, order }));
+}
+
 const TIE = 0.000001; // m per pedal turn (CLIMB-005)
 
 /**
@@ -145,5 +189,5 @@ function selectCards(current, candidates) {
 }
 
 return { G, circumference, numberedGears, crossChain, summarize, recommendGear, solveClimb,
-  EFFORT_WKG, effortPower, VERDICTS, climbVerdict, evaluateCandidate, changedTeeth, selectCards };
+  EFFORT_WKG, effortPower, VERDICTS, climbVerdict, evaluateCandidate, changedTeeth, climbCandidates, selectCards };
 });

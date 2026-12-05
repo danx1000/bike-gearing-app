@@ -1304,6 +1304,9 @@ function installV07(){
  $('climbConditionsButton').addEventListener('click',()=>{navigate('understanding');$('grade').focus();});$('targetContext').addEventListener('change',()=>{targetEnabled=$('targetContext').checked;renderMain();renderCompare();});$('editTarget').addEventListener('click',()=>{navigate('climb');$('climbPower').focus();});
  // Share settings removed from the header (interim; FUNC-011 deferred to the redesign). ?state= links still load (loadShared).
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>syncDrivetrain(activeCalculation()));
+ // FUNC-014: below 600 px the Comparison card comes before the read-only {label} card. The card moves in the DOM, not only on screen, so focus order matches what is shown.
+ const narrowCompare=matchMedia('(max-width: 599.98px)'),placeCompareCards=()=>{const a=$('setupAHead').closest('section'),b=$('setupBHead').closest('section'),grid=a.parentElement;grid.prepend(narrowCompare.matches?b:a);};
+ placeCompareCards();narrowCompare.addEventListener('change',placeCompareCards);
  $('motionToggle').addEventListener('click',()=>{motionPaused=!motionPaused;syncDrivetrain(activeCalculation());});
  document.addEventListener('visibilitychange',()=>syncDrivetrain(activeCalculation()));
 }

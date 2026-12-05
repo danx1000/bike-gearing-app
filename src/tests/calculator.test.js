@@ -432,10 +432,13 @@ async function load(address) {
       ["hard", "Low enough", "Example Road Bike: low enough on a 5% climb at a hard effort. Your recommended gear is Small ring, gear 2 · 34 × 32 at about 77 RPM, with 1 easier gear left."]];
     S.forEach(([v, want, text], i) => { pick(v);
       check(verdict() === want && !sentence().hidden && sentence().textContent === text, `E${i + 1}, EXPL-013: ${want}; "${sentence().textContent}"`); });
-    const g = cd.getElementById("climbGrade"); g.value = "5.5"; g.dispatchEvent(new cw.Event("input", { bubbles: true }));
-    const half = sentence().textContent; g.value = "11"; g.dispatchEvent(new cw.Event("input", { bubbles: true }));
-    const eleven = sentence().textContent; g.value = "5"; g.dispatchEvent(new cw.Event("input", { bubbles: true }));
-    check(/ on a 5\.5% climb at a hard effort\. /.test(half) && / on an 11% climb /.test(eleven), `EXPL-013: half steps and "an" ("${half.split(". ")[0]}"; "${eleven.split(". ")[0]}")`);
+    // EXPL-013 (amended): "an" before 8, 8.5, 11, 11.5, 18 and 18.5%; "a" otherwise. Half steps show as 5.5%.
+    const g = cd.getElementById("climbGrade"), setGrade = (x) => { g.value = String(x); g.dispatchEvent(new cw.Event("input", { bubbles: true })); return sentence().textContent; };
+    const grades = [0, 0.5, 1, 5.5, 8, 8.5, 10, 11, 11.5, 12, 18, 18.5, 19, 20];
+    const articles = grades.map((x) => (setGrade(x).match(new RegExp(` on (an?) ${String(x).replace(".", "\\.")}% climb at a hard effort\\. `)) || [])[1]);
+    setGrade(5);
+    check(JSON.stringify(articles) === JSON.stringify(grades.map((x) => [8, 8.5, 11, 11.5, 18, 18.5].includes(x) ? "an" : "a")),
+      `EXPL-013: "${grades.map((x, i) => `${articles[i]} ${x}%`).join('", "')}"`);
     pick("watts");
     check(/^Example Road Bike: (low enough|workable|too hard) on a 5% climb at 180 W\. /.test(sentence().textContent), `EXPL-013: Enter watts says "at 180 W" ("${sentence().textContent}")`);
     check(!cd.getElementById("climbPowerField").hidden && cd.getElementById("climbPower").value === "180" && /^180 W is .+ on a sustained climb\.$/.test(cd.getElementById("climbPowerMsg").textContent) && near(cev("climbPower()"), 180, 1e-9),

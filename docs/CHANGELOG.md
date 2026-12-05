@@ -4,6 +4,7 @@ Notable changes to the BikesExplained site and calculator, newest first. Dates a
 
 ## December 4, 2026
 
+- EXPL-013 amended: the Plan a Climb sentence says "an" before 8, 8.5, 11, 11.5, 18 and 18.5% and "a" otherwise (the code already did; the test now covers every case).
 - **Compare on phones (FUNC-014).** Below 600 px the Comparison card comes before the read-only summary card, in focus order too, so its preset dropdown is on the first screen: 542 px at 375 × 667. The layout check now requires all three tasks at 375 × 667.
 - Calculator spec v0.10: EXPL-013 now reads "1 easier gear left" when one gear is left; A.5 records the site header, effort levels, candidates and cards (V10-09 to V10-11), including the Compare measurements at 375 × 667.
 - **Plan a Climb answer sentence (v0.10 TASK-005, EXPL-013).** The bike card opens with one sentence, for example "Example Road Bike: workable on a 5% climb at a steady effort. Your easiest gear needs about 65 RPM." When the bike is Low enough it names the recommended gear and how many easier gears are left ("1 easier gear left"). Enter watts says "at 180 W"; grades of 8, 11 and 18% take "an". The polite announcement reads the same sentence.

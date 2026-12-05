@@ -530,7 +530,7 @@ async function load(address) {
     check(real.length > 0 && real.every((c) => /^Smaller chainrings: /.test(c.change)) && JSON.stringify(groups) === JSON.stringify(["Smaller chainrings", "Other bike types, for reference"])
       && cd.getElementById("climbAllSummary").textContent === "Show all 11 setups compared" && !all.open && cd.querySelectorAll("#climbBody tr:not(.group)").length === 11,
       `AT-085, CLIMB-007: the Road baseline gets chainring cards only (${real.map((c) => c.head + ": " + c.change).join("; ")}); "Show all 11 setups compared" is collapsed, with {label}, 6 chainring rows and 4 baselines`);
-    check(real.length === 1 && real[0].head === "Closest available" && live.textContent.endsWith(" No change gets you to 75 RPM. Showing the 1 closest option."),
+    check(real.length === 1 && real[0].head === "Closest available" && live.textContent.endsWith(" No change gets you to 75 RPM. Showing the closest option."),
       `CLIMB-008: one closest option is announced in the singular ("${live.textContent}")`);
     const headRow = [...cd.querySelectorAll(".climb-table thead th")].map((x) => x.textContent);
     check(JSON.stringify(headRow) === JSON.stringify(["Setup", "Recommended gear", "Cadence in that gear", "Easier gears left", "Verdict", "Cadence in lowest gear", "Action"])

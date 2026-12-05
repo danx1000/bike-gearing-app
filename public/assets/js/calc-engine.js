@@ -26,9 +26,12 @@ function recommendGear(p,speed,target){
  const g=use.filter(x=>Math.abs(cad(x)-target)<=best+1e-6).sort((a,b)=>cad(b)-cad(a)||a.n-b.n)[0];
  return {fi:g.fi,ri:g.ri,cadence:cad(g),dev:g.dev,easier:pool.filter(x=>x.dev<g.dev-1e-12).length};
 }
-/** Climbing speed and required development for a power target, with each candidate's match and recommended gear (CALC-I00 to CALC-I07, SOLVER-001). */
-function solveClimb(ride,target,cadence,candidates){
- if(ride.grade<0||ride.grade>20||target<50||target>500||cadence<60||cadence>90)throw new Error('Choose a grade from 0% to 20% and valid climbing targets.');
+/**
+ * Climbing speed and required development for a power target, with each candidate's match and recommended gear (CALC-I00 to CALC-I07, SOLVER-001).
+ * The 50–500 W range is RIDE-005's entry range; pass fromEffort for a power from an effort level (CALC-I00), which only needs to be positive.
+ */
+function solveClimb(ride,target,cadence,candidates,fromEffort){
+ if(ride.grade<0||ride.grade>20||!(target>0)||!Number.isFinite(target)||(!fromEffort&&(target<50||target>500))||cadence<60||cadence>90)throw new Error('Choose a grade from 0% to 20% and valid climbing targets.');
  const theta=Math.atan(ride.grade/100),m=ride.riderKg+ride.bikeKg;
  const power=v=>(.5*ride.rho*ride.cda*v**3+ride.crr*m*G*Math.cos(theta)*v+m*G*Math.sin(theta)*v)/ride.eff;
  let lo=0,hi=5;while(power(hi)<target&&hi<30)hi=Math.min(30,hi*2);

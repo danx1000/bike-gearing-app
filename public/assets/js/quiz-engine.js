@@ -99,7 +99,7 @@
     var state = {
       v: 8, screen: screen, compBikeKg: compare ? 22 * LB : null, units: 'imperial', mode: 'speed', value: 7 * 0.44704,
       ride: { grade: 5, riderKg: 175 * LB, bikeKg: 22 * LB, cda: 0.4, crr: 0.005, eff: 0.97, rho: 1.225 },
-      elevation: 'sea', comparison: compare ? setupState(compare, compareSel) : null, target: 180, climbCadence: 75, context: false,
+      elevation: 'sea', comparison: compare ? setupState(compare, compareSel) : null, target: 180, effort: 'steady', climbCadence: 75, context: false,
       active: setupState(setup, sel)
     };
     return '/calculator/?state=' + encodeURIComponent(JSON.stringify(state)) + SCREEN_HASH[screen];

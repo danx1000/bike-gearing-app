@@ -401,6 +401,65 @@ async function load(address) {
     G.dom.window.close();
   }
 
+  // Effort levels (v0.10 RIDE-009, INPUT-002, CALC-I00, CLIMB-003, FUNC-011; AT-082 apart from the verdicts, which come with the cards)
+  {
+    const C = await load("/calculator/#/climb"), cw = C.dom.window, cd = cw.document, cev = (x) => cw.eval(x);
+    const near = (x, y, tol) => Math.abs(x - y) <= tol, LB = 0.45359237;
+    const fs0 = cd.querySelector("#climb fieldset.effort");
+    const opts = [...fs0.querySelectorAll("input[type=radio]")].map((r) => [r.value, cd.querySelector(`label[for="${r.id}"]`).textContent, cd.getElementById(r.getAttribute("aria-describedby")).textContent, r.checked]);
+    check(fs0.querySelector("legend").textContent === "How hard do you want to work on the climb?" && JSON.stringify(opts) === JSON.stringify([
+      ["easy", "Easy", "Comfortable. You could chat the whole way up.", false], ["steady", "Steady", "Working, but you could keep it up for a long climb.", true],
+      ["hard", "Hard", "Tough. Hard to keep up for more than a few minutes.", false], ["watts", "Enter watts", "For riders who know their power.", false]]),
+      "INPUT-002: a four-option radio group with the spec's labels and descriptions; Steady is the default");
+    const more = cd.getElementById("climbMore");
+    check(cd.getElementById("climbPowerField").hidden && !cd.getElementById("climbPowerMsg").textContent && more.tagName === "DETAILS" && !more.open
+      && more.querySelector("summary").textContent === "More options" && more.contains(cd.getElementById("climbCadence")),
+      "INPUT-002, CLIMB-003: with an effort chosen, no watts field or power message; target cadence sits under a collapsed More options");
+    check(cd.querySelector("#climb .intro").textContent === "Pick a hill and how hard you want to ride. See if your gears are low enough, and what would make it easier.", "Plan a Climb intro");
+    const pick = (v) => { const r = cd.getElementById("effort-" + v); r.checked = true; r.dispatchEvent(new cw.Event("change", { bubbles: true })); };
+    const E = [["easy", 79.4, 3.5, 1.26, "Small ring, gear 1 · 34 × 36", 47.1], ["steady", 111.1, 4.9, 1.75, "Small ring, gear 1 · 34 × 36", 65.2], ["hard", 150.8, 6.5, 2.33, "Small ring, gear 2 · 34 × 32", 77.2]];
+    E.forEach(([v, w, mph, dev, gear, cad], i) => {
+      pick(v);
+      const got = JSON.parse(cev(`JSON.stringify({w:climbPower(),mph:lastClimb.speed/0.44704,dev:lastClimb.dev})`));
+      const row = [...cd.querySelectorAll("#climbBody tr:first-child td")].map((td) => td.textContent);
+      check(near(got.w, w, 0.05) && near(got.mph, mph, 0.05) && near(got.dev, dev, 0.005) && row[0] === gear && row[1] === Math.round(cad) + " RPM",
+        `E${i + 1}: ${v} gives ${got.w.toFixed(1)} W, ${got.mph.toFixed(2)} mph, ${got.dev.toFixed(3)} m per pedal turn, ${row[0]} at ${row[1]} (spec ${w} W, ${mph} mph, ${dev} m, ${gear} at ${cad} RPM)`);
+    });
+    pick("watts");
+    check(!cd.getElementById("climbPowerField").hidden && cd.getElementById("climbPower").value === "180" && /^180 W is .+ on a sustained climb\.$/.test(cd.getElementById("climbPowerMsg").textContent) && near(cev("climbPower()"), 180, 1e-9),
+      `AT-082: Enter watts reveals the power field (180 W) and the CLIMB-003 message ("${cd.getElementById("climbPowerMsg").textContent}")`);
+    pick("steady");
+    const rider = cd.getElementById("rider"); rider.value = "150"; rider.dispatchEvent(new cw.Event("input", { bubbles: true }));
+    check(cd.getElementById("climbPowerField").hidden && !cd.getElementById("climbPowerMsg").textContent && near(cev("climbPower()"), 1.4 * 150 * LB, 1e-9)
+      && cd.getElementById("contextTargetLabel").textContent === `Compare with selected climbing target (${Math.round(1.4 * 150 * LB)} W)`,
+      "CALC-I00: Steady follows rider weight (150 lb gives " + cev("climbPower()").toFixed(1) + " W), and the Explore target comparison uses it");
+    cd.getElementById("reset").click();
+    check(cev("climbEffort") === "steady" && cd.getElementById("effort-steady").checked, "Reset returns to Steady");
+    // A light rider on Easy is below RIDE-005's 50 W entry minimum; the climb still solves.
+    rider.value = "80"; rider.dispatchEvent(new cw.Event("input", { bubbles: true })); pick("easy");
+    check(!cd.getElementById("climbResult").hidden && !cd.getElementById("climbError").textContent && cev("climbPower()") < 50,
+      `CALC-I00: an 80 lb rider on Easy (${cev("climbPower()").toFixed(1)} W) still gets a result; the 50 W minimum applies only to entered watts`);
+    pick("hard");
+    const hardLink = cev("JSON.stringify(serializeState())");
+    C.dom.window.close();
+    // FUNC-011: links carry the effort; links without it open on Enter watts when they carry a power target, on Steady otherwise.
+    const base = JSON.parse(hardLink);
+    const cases = [["with effort hard", base, "hard"], ["without effort, with a 200 W target", { ...base, effort: undefined, target: 200 }, "watts"],
+      ["without effort or target", { ...base, effort: undefined, target: undefined }, "steady"]];
+    for (const [name, st, want] of cases) {
+      const L = await load("/calculator/?state=" + encodeURIComponent(JSON.stringify(st)) + "#/climb"), lw = L.dom.window;
+      const ok = /Shared setup loaded/.test(lw.document.getElementById("status").textContent) && lw.eval("climbEffort") === want && lw.document.getElementById("effort-" + want).checked
+        && (want !== "watts" || lw.document.getElementById("climbPower").value === "200");
+      check(ok, `FUNC-011: a link ${name} opens on ${want}`);
+      lw.close();
+    }
+    const Quiz = require("../../public/assets/js/quiz-engine.js");
+    const quizState = JSON.parse(new URL(Quiz.climbLink("road"), "https://site.test").searchParams.get("state"));
+    const pageLinks = ["bikes/road/index.html", "bikes/mountain/index.html", "choose/used/index.html"].flatMap((p) => [...fs.readFileSync(path.join(site.dir, p), "utf8").matchAll(/href="\/calculator\/\?state=([^"#]+)/g)].map((m) => JSON.parse(decodeURIComponent(m[1].replace(/&amp;/g, "&")))));
+    check(quizState.effort === "steady" && pageLinks.length >= 4 && pageLinks.every((s) => s.effort === "steady"),
+      `FUNC-011: quiz and content-page calculator links carry effort "steady" (${pageLinks.length} content-page links)`);
+  }
+
   // Home forwarding script
   const code = fs.readFileSync(path.join(PUBLIC, "assets/js/forward-calculator.js"), "utf8");
   const forward = (search, hash) => {

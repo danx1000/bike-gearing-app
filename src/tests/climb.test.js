@@ -105,5 +105,12 @@ check(E.changedTeeth(road, { front: [34, 50], rear: M8100_51 }, "cassette") === 
 check(E.changedTeeth(road, { front: [30, 46], rear: HG710 }, "chainring") === 8 && E.changedTeeth({ front: [32], rear: M8100_51 }, { front: [28], rear: M8100_51 }, "chainring") === 4,
   "CLIMB-005", "chainring: sum of ring changes (50/34 to 46/30 is 8; 32T to 28T is 4)");
 
+// An effort level's power is not a RIDE-005 entry: an 80 lb rider on Easy (36.3 W) solves; an entered 36 W does not.
+{
+  const light = { ...ride(5), riderKg: 80 * LB }, w = E.effortPower("easy", light.riderKg);
+  let entered = false; try { E.solveClimb(light, w, 75, [road]); } catch { entered = true; }
+  check(E.solveClimb(light, w, 75, [road], true).speed > 0 && entered, "CALC-I00", `effort power below 50 W (${w.toFixed(1)} W) solves; the 50–500 W range applies to entered watts only`);
+}
+
 console.log(`\nPassed: ${pass}  Failed: ${fail}`);
 process.exit(fail ? 1 : 0);

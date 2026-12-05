@@ -1278,10 +1278,8 @@ function renderClimb(){if(!$('climb'))return;const active=document.activeElement
  for(const r of document.querySelectorAll('input[name="climbEffort"]'))r.checked=r.value===climbEffort;$('climbPowerField').hidden=climbEffort!=='watts';
  if(state.ride.grade<0){$('climbResult').hidden=true;$('climbError').textContent='Choose a grade from 0% to 20% for the climbing calculation.';return;}
  if(![...document.querySelectorAll('#climb input')].some(i=>i.getAttribute('aria-invalid')==='true'))$('climbError').textContent='';
- try{const candidates=[{p:current(),key:null},...Object.entries(presets).filter(([k])=>k!==current().sourceId).map(([key,p])=>({p,key}))],r=solveClimb(state.ride,climbPower(),climbCadence,candidates);lastClimb=r;
- $('climbResult').hidden=false;$('climbSpeed').textContent=roadSpeed(r.speed);$('climbDevelopment').textContent=distance(r.dev);$('climbRatio').textContent=(r.dev/circumference(current())).toFixed(2);$('climbBody').replaceChildren();
- r.matches.forEach((m,i)=>$('climbBody').append(climbRow(m,i,r)));renderClimbTarget();
- $('climbLive').textContent=`Climbing speed ${roadSpeed(r.speed)}. Required distance per pedal turn ${distance(r.dev)}. Recommended gear for ${bikeLabel()}: ${gearId(r.matches[0].p,r.matches[0].rec.fi,r.matches[0].rec.ri)}.`;
+ try{const r=solveClimb(state.ride,climbPower(),climbCadence,[{p:current(),key:null}]);lastClimb=r;
+ $('climbResult').hidden=false;$('climbSpeed').textContent=roadSpeed(r.speed);$('climbDevelopment').textContent=distance(r.dev);renderClimbCards(r);renderClimbTarget();
  }catch(e){$('climbResult').hidden=true;$('climbError').textContent=e.message;}
 }
 function updateClimb(id){try{const n=strictNumber($(id).value,...(id==='climbGrade'?[0,20]:id==='climbPower'?[50,500]:[60,90]));if(id==='climbGrade'){state.ride.grade=n;writeValue('grade',n);setError('grade','');}if(id==='climbPower')climbTarget=n;if(id==='climbCadence')climbCadence=n;$(id).setAttribute('aria-invalid','false');$('climbError').textContent='';renderMain();renderCompare();renderClimb();}catch(e){$(id).setAttribute('aria-invalid','true');$('climbError').textContent=e.message+' Results retain the last valid settings.';}}
@@ -1439,16 +1437,67 @@ function updateCompBike(){
  catch(e){setError('compBike',e.message);}
 }
 
-// ---------- Plan a Climb (CALC-I06, CALC-I07, CLIMB-001..003) ----------
-function climbRow(m,i,r){
- const tr=el('tr'),th=el('th',`${i===0?bikeLabel()+' · ':''}${m.name}`);th.scope='row';
- th.append(el('small',`${tireLabel(m.p)} · Front ${[...m.p.front].reverse().join('/')} · Rear ${m.p.rear[0]}–${m.p.rear.at(-1)}`));
- const action=el('button',i===0?'Try this gear':'Compare with '+bikeLabel(),'small-action');action.type='button';
- action.setAttribute('aria-label',i===0?`Try this gear: ${gearId(m.p,m.rec.fi,m.rec.ri)}, in Explore Gears`:`Compare with ${bikeLabel()}: ${m.name}`);
- action.addEventListener('click',()=>i===0?tryClimbGear(m,r):compareClimbSetup(m));
- const actTd=el('td');actTd.append(action);
- tr.append(th,el('td',gearId(m.p,m.rec.fi,m.rec.ri)),el('td',Math.round(m.rec.cadence)+' RPM'),el('td',String(m.rec.easier)),el('td',m.satisfied?'Meets target':'Lower cadence needed'),el('td',Math.round(m.cadence)+' RPM','secondary'),actTd);
- return tr;
+// ---------- Plan a Climb (CALC-I05 to CALC-I10, CLIMB-002 to CLIMB-008, EXPL-008, A11Y-009) ----------
+// Candidates come from the engine (CALC-I08); tests may replace this source with a fixed list (CL1–CL4).
+const PRESET_FRONTS=PRESET_TABLE.filter(r=>r[2].includes('/')).map(r=>r[2].split('/').map(Number).sort((a,b)=>a-b));
+const BASELINES=['road-2x12-5034-hg710','gravel-2x10-4630-hg500','gravel-1x12-40-apex','mtb-1x12-32-1051'];
+let climbCandidateSource=()=>CalcEngine.climbCandidates(current(),{presetFronts:PRESET_FRONTS,catalog});
+const CARD_HEADS={A:'A. Smallest change that works',B:'B. Another way',C:'C. Most room to spare',closest:'Closest available'};
+const FIT_PAGE=null; // "Will it fit my bike?" (SITE-002): plain text until the page exists, then its path.
+let lastCards=null;
+/** What a candidate changes and what it keeps (CLIMB-006). */
+function climbChange(c){const p=c.setup,one=p.front.length===1;
+ if(c.type==='cassette'){const name=catalog[c.cassette]?catalog[c.cassette].name:`Rear ${p.rear[0]}–${p.rear.at(-1)}`;return {change:`Bigger cassette: ${name}`,stays:`Keeps your ${one?'chainring':'chainrings'} and wheels`};}
+ return {change:one?`Smaller chainring: ${p.front[0]}T`:`Smaller chainrings: ${[...p.front].reverse().join('/')}`,stays:'Keeps your cassette and wheels'};}
+function verdictLine(v){const p=el('p','','verdict v-'+v),s=el('span','','sev');s.setAttribute('aria-hidden','true');p.append(s,document.createTextNode(CalcEngine.VERDICTS[v]));return p;}
+function climbFacts(dl,setup,ev,withLowest){dl.replaceChildren();const add=(t,d,cls)=>{dl.append(el('dt',t),el('dd',d,cls));};
+ add('Recommended gear',`${gearId(setup,ev.rec.fi,ev.rec.ri)} at about ${Math.round(ev.rec.cadence)} RPM`);add('Easier gears left',String(ev.rec.easier));
+ if(withLowest)add('Cadence in lowest gear',Math.round(ev.lowCadence)+' RPM','secondary');}
+/** One alternative card (CLIMB-006): heading, change and what stays, verdict, gear, note, Compare side by side. */
+function altCard(head,c,id,headIsChange){const li=el('li'),art=el('article','', 'card climb-card'),h=el('h3',head);h.id=id;art.setAttribute('aria-labelledby',id);const ch=climbChange(c);
+ art.append(h);if(!headIsChange)art.append(el('p',ch.change,'climb-change'));art.append(el('p',ch.stays,'small climb-stays'),verdictLine(c.verdict));
+ const dl=el('dl','','climb-facts');climbFacts(dl,c.setup,c,false);art.append(dl);
+ const note=el('p','Gearing calculation only. Check that your derailleur, chain length, and crank work with this part. ','small fit-note');
+ if(FIT_PAGE){const a=el('a','Will it fit my bike?');a.href=FIT_PAGE;note.append(a);}else note.append(el('span','Will it fit my bike?','fit-link'));
+ const b=el('button','Compare side by side','small-action');b.type='button';b.setAttribute('aria-label','Compare side by side: '+ch.change);b.addEventListener('click',()=>compareCandidate(c));
+ art.append(note,b);li.append(art);return li;}
+function renderClimbCards(r){
+ const cur=CalcEngine.evaluateCandidate(current(),r.speed,r.dev,climbCadence);
+ const cands=climbCandidateSource().map(c=>({...c,...CalcEngine.evaluateCandidate(c.setup,r.speed,r.dev,climbCadence)}));
+ const sel=CalcEngine.selectCards(cur,cands);lastCards={cur,cands,sel};
+ $('climbOwnVerdict').replaceWith(Object.assign(verdictLine(cur.verdict),{id:'climbOwnVerdict'}));climbFacts($('climbOwnFacts'),current(),cur,true);
+ $('tryClimbGear').onclick=()=>tryClimbGear({rec:cur.rec},r);$('tryClimbGear').setAttribute('aria-label',`Try this gear: ${gearId(current(),cur.rec.fi,cur.rec.ri)}, in Explore Gears`);
+ const list=$('climbCards');while(list.children.length>1)list.lastElementChild.remove();
+ sel.cards.forEach(({slot,candidate},i)=>list.append(altCard(CARD_HEADS[slot],candidate,'climbAlt'+i,false)));
+ $('climbEasier').hidden=!sel.easier.length;$('climbEasierList').replaceChildren(...sel.easier.map((c,i)=>altCard(climbChange(c).change,c,'climbEasy'+i,true)));
+ $('climbExplain').hidden=sel.case!=='closest';
+ if(sel.case==='closest')$('climbExplain').textContent=`None of these changes reaches your target cadence. Even in its easiest gear, ${bikeLabel()} moves ${distance(cur.minDev)} per pedal turn, more than the ${distance(r.dev)} this climb needs at ${climbCadence} RPM, so you would pedal at about ${Math.round(cur.lowCadence)} RPM. Smaller chainrings, a bigger cassette, or a smaller wheel lower the distance per pedal turn, and an easier effort or a lower target cadence changes the answer too. This is a gearing calculation, not a fit recommendation.`;
+ $('climbNone').hidden=sel.case!=='none';
+ renderClimbTable(r,cur,cands);
+ $('climbLive').textContent=`${bikeLabel()}: ${CalcEngine.VERDICTS[cur.verdict]}. ${climbOutcome(sel)}`;
+}
+/** The short outcome in the polite announcement (CLIMB-008). */
+function climbOutcome(sel){const n=sel.cards.length,s=n===1?'':'s';return sel.case==='meets'?`${n} suggested change${s}.`:sel.case==='closest'?`No change reaches your target cadence. ${n} closest option${s} shown.`:sel.case==='lowEnough'?'No change needed.':'No suggested change.';}
+/** CLIMB-007: every setup compared, in row groups. */
+function renderClimbTable(r,cur,cands){
+ const body=$('climbBody');body.replaceChildren();
+ const group=label=>{const tr=el('tr','','group'),th=el('th',label);th.colSpan=7;th.scope='colgroup';tr.append(th);body.append(tr);};
+ const row=(name,detail,setup,ev,action,actionLabel,onClick)=>{const tr=el('tr'),th=el('th',name);th.scope='row';if(detail)th.append(el('small',detail));
+  const b=el('button',action,'small-action');b.type='button';b.setAttribute('aria-label',actionLabel);b.addEventListener('click',onClick);const td=el('td');td.append(b);
+  tr.append(th,el('td',gearId(setup,ev.rec.fi,ev.rec.ri)),el('td',Math.round(ev.rec.cadence)+' RPM'),el('td',String(ev.rec.easier)),el('td',CalcEngine.VERDICTS[ev.verdict]),el('td',Math.round(ev.lowCadence)+' RPM','secondary'),td);body.append(tr);};
+ const detail=p=>`${tireLabel(p)} · Front ${[...p.front].reverse().join('/')} · Rear ${p.rear[0]}–${p.rear.at(-1)}`;
+ row(bikeLabel(),detail(current()),current(),cur,'Try this gear',`Try this gear: ${gearId(current(),cur.rec.fi,cur.rec.ri)}, in Explore Gears`,()=>tryClimbGear({rec:cur.rec},r));
+ for(const [type,label] of [['cassette','Bigger cassettes'],['chainring','Smaller chainrings']]){const g=cands.filter(c=>c.type===type);if(!g.length)continue;group(label);
+  for(const c of g){const ch=climbChange(c);row(ch.change,ch.stays,c.setup,c,'Compare side by side','Compare side by side: '+ch.change,()=>compareCandidate(c));}}
+ group('Other bike types, for reference');
+ for(const key of BASELINES){const p=presets[key],ev=CalcEngine.evaluateCandidate(p,r.speed,r.dev,climbCadence);row(p.name,detail(p),p,ev,'Compare side by side','Compare side by side: '+p.name,()=>compareClimbSetup({key}));}
+ $('climbAllSummary').textContent=`Show all ${body.querySelectorAll('tr:not(.group)').length} setups compared`;
+}
+/** Compare side by side for a candidate (CLIMB-006): it becomes Comparison Setup at its recommended gear, with your wheel and bike weight. Your bike is unchanged. */
+function compareCandidate(c){
+ seedComparison();const p=c.setup,data={category:'Custom',name:'',group:'Custom',sourceId:null,front:[...p.front],rear:[...p.rear],tire:[...current().tire],measuredM:current().measuredM??null};data.name=presetLabel(data);
+ state.comparison.B={data,fi:c.rec.fi,ri:c.rec.ri,origin:'manual'};state.comparison.bikeKg=state.ride.bikeKg;renderCompare();
+ navigate('compare');$('status').textContent=`Comparison Setup set to ${climbChange(c).change}, at its recommended climbing gear, ${gearId(data,c.rec.fi,c.rec.ri)}.`;
 }
 function tryClimbGear(m,r){
  const prev=activeCalculation();state.active.fi=m.rec.fi;state.active.ri=m.rec.ri;

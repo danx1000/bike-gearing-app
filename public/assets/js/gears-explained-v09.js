@@ -1273,7 +1273,6 @@ function syncDrivetrain(c){
  $('motionNote').textContent=reduce?'Reduced motion is on, so the drawing stays still. Numbers update live.':c.v===0?'Stopped.':motionPaused?'Motion paused. Gear changes still show in the drawing.':coasting?'Coasting: the wheel turns while the cranks and chain stay still.':'Pedaling is slowed down so you can follow the chain.';
 }
 function renderClimb(){if(!$('climb'))return;const active=document.activeElement?.id;for(const [id,val] of [['climbGrade',state.ride.grade],['climbPower',climbTarget],['climbCadence',climbCadence]])if(id!==active&&$(id).getAttribute('aria-invalid')!=='true')$(id).value=String(val);
- $('climbConditions').textContent=`Rider ${weight(state.ride.riderKg)} ${state.units==='imperial'?'lb':'kg'} · Bike ${weight(state.ride.bikeKg)} ${state.units==='imperial'?'lb':'kg'} · Same physics assumptions as Explore Gears.`;
  $('contextTargetLabel').textContent=`Compare with selected climbing target (${Math.round(climbPower())} W)`;
  for(const r of document.querySelectorAll('input[name="climbEffort"]'))r.checked=r.value===climbEffort;$('climbPowerField').hidden=climbEffort!=='watts';
  if(state.ride.grade<0){$('climbResult').hidden=true;$('climbError').textContent='Choose a grade from 0% to 20% for the climbing calculation.';return;}
@@ -1301,7 +1300,7 @@ function installV07(){
  $('matchCurrent').addEventListener('click',()=>{matchComparison();renderCompare();});$('copyCurrent').addEventListener('click',()=>{wheelOffer.B=null;seedComparison();state.comparison.B=copy(state.active);state.comparison.B.origin='copy';state.comparison.bikeKg=state.ride.bikeKg;renderCompare();$('status').textContent=bikeLabel()+' copied. You can now edit Comparison Setup independently.';});
  for(const id of ['climbGrade','climbPower','climbCadence'])$(id).addEventListener('input',()=>updateClimb(id));
  for(const r of document.querySelectorAll('input[name="climbEffort"]'))r.addEventListener('change',()=>{if(!r.checked)return;climbEffort=r.value;if(climbEffort!=='watts'&&$('climbPower').getAttribute('aria-invalid')==='true'){$('climbPower').setAttribute('aria-invalid','false');$('climbError').textContent='';}renderMain();renderCompare();renderClimb();});
- $('climbConditionsButton').addEventListener('click',()=>{navigate('understanding');$('grade').focus();});$('targetContext').addEventListener('change',()=>{targetEnabled=$('targetContext').checked;renderMain();renderCompare();});$('editTarget').addEventListener('click',()=>{navigate('climb');$('climbPower').focus();});
+ $('targetContext').addEventListener('change',()=>{targetEnabled=$('targetContext').checked;renderMain();renderCompare();});$('editTarget').addEventListener('click',()=>{navigate('climb');$('climbPower').focus();});
  // Share settings removed from the header (interim; FUNC-011 deferred to the redesign). ?state= links still load (loadShared).
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>syncDrivetrain(activeCalculation()));
  // FUNC-014: below 600 px the Comparison card comes before the read-only {label} card. The card moves in the DOM, not only on screen, so focus order matches what is shown.

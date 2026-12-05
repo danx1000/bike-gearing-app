@@ -415,7 +415,9 @@ async function load(address) {
     check(cd.getElementById("climbPowerField").hidden && !cd.getElementById("climbPowerMsg").textContent && more.tagName === "DETAILS" && !more.open
       && more.querySelector("summary").textContent === "More options" && more.contains(cd.getElementById("climbCadence")),
       "INPUT-002, CLIMB-003: with an effort chosen, no watts field or power message; target cadence sits under a collapsed More options");
-    check(cd.querySelector("#climb .intro").textContent === "Pick a hill and how hard you want to ride. See if your gears are low enough, and what would make it easier.", "Plan a Climb intro");
+    check(!cd.getElementById("climbConditions") && ![...cd.querySelectorAll("#climb button")].some((b) => /weight or physics/i.test(b.textContent)) && !/Rider \d+ (lb|kg) · Bike/.test(cd.getElementById("climb").textContent),
+      "Plan a Climb has no Rider · Bike line or Change weight or physics button (weights are in the bar, physics in Advanced Settings)");
+    check(cd.querySelector("#climb .intro").textContent ==="Pick a hill and how hard you want to ride. See if your gears are low enough, and what would make it easier.", "Plan a Climb intro");
     const pick = (v) => { const r = cd.getElementById("effort-" + v); r.checked = true; r.dispatchEvent(new cw.Event("change", { bubbles: true })); };
     const E = [["easy", 79.4, 3.5, 1.26, "Small ring, gear 1 · 34 × 36", 47.1], ["steady", 111.1, 4.9, 1.75, "Small ring, gear 1 · 34 × 36", 65.2], ["hard", 150.8, 6.5, 2.33, "Small ring, gear 2 · 34 × 32", 77.2]];
     E.forEach(([v, w, mph, dev, gear, cad], i) => {

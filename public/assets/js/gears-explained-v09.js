@@ -1465,7 +1465,7 @@ function renderClimbCards(r){
  const cur=CalcEngine.evaluateCandidate(current(),r.speed,r.dev,climbCadence);
  const cands=climbCandidateSource().map(c=>({...c,...CalcEngine.evaluateCandidate(c.setup,r.speed,r.dev,climbCadence)}));
  const sel=CalcEngine.selectCards(cur,cands);lastCards={cur,cands,sel};
- $('climbOwnVerdict').replaceWith(Object.assign(verdictLine(cur.verdict),{id:'climbOwnVerdict'}));climbFacts($('climbOwnFacts'),current(),cur,true);
+ $('climbOwnVerdict').replaceWith(Object.assign(verdictLine(cur.verdict),{id:'climbOwnVerdict'}));climbFacts($('climbOwnFacts'),current(),cur,true);const sentence=climbSentence(cur);$('climbSentence').textContent=sentence;$('climbSentence').hidden=false;
  $('tryClimbGear').onclick=()=>tryClimbGear({rec:cur.rec},r);$('tryClimbGear').setAttribute('aria-label',`Try this gear: ${gearId(current(),cur.rec.fi,cur.rec.ri)}, in Explore Gears`);
  const list=$('climbCards');while(list.children.length>1)list.lastElementChild.remove();
  sel.cards.forEach(({slot,candidate},i)=>list.append(altCard(CARD_HEADS[slot],candidate,'climbAlt'+i,false)));
@@ -1474,8 +1474,14 @@ function renderClimbCards(r){
  if(sel.case==='closest')$('climbExplain').textContent=`None of these changes reaches your target cadence. Even in its easiest gear, ${bikeLabel()} moves ${distance(cur.minDev)} per pedal turn, more than the ${distance(r.dev)} this climb needs at ${climbCadence} RPM, so you would pedal at about ${Math.round(cur.lowCadence)} RPM. Smaller chainrings, a bigger cassette, or a smaller wheel lower the distance per pedal turn, and an easier effort or a lower target cadence changes the answer too. This is a gearing calculation, not a fit recommendation.`;
  $('climbNone').hidden=sel.case!=='none';
  renderClimbTable(r,cur,cands);
- $('climbLive').textContent=`${bikeLabel()}: ${CalcEngine.VERDICTS[cur.verdict]}. ${climbOutcome(sel)}`;
+ $('climbLive').textContent=`${sentence} ${climbOutcome(sel)}`;
 }
+/** TASK-005, EXPL-013: the sentence that answers Plan a Climb. A grade keeps its half step (5.5%); "an" before 8, 11 and 18; one easier gear is "1 easier gear left". */
+function climbSentence(cur){const effort=climbEffort==='watts'?`at ${climbTarget} W`:`at ${climbEffort==='easy'?'an easy':climbEffort==='steady'?'a steady':'a hard'} effort`;
+ const g=String(+state.ride.grade.toFixed(1)),article=/^(8|11|18)(\.|$)/.test(g)?'an':'a';
+ const first=`${bikeLabel()}: ${CalcEngine.VERDICTS[cur.verdict].toLowerCase()} on ${article} ${g}% climb ${effort}.`;
+ if(cur.verdict!=='low')return `${first} Your easiest gear needs about ${Math.round(cur.lowCadence)} RPM.`;
+ const k=cur.rec.easier;return `${first} Your recommended gear is ${gearId(current(),cur.rec.fi,cur.rec.ri)} at about ${Math.round(cur.rec.cadence)} RPM, with ${k} easier ${k===1?'gear':'gears'} left.`;}
 /** The short outcome in the polite announcement (CLIMB-008). */
 function climbOutcome(sel){const n=sel.cards.length,s=n===1?'':'s';return sel.case==='meets'?`${n} suggested change${s}.`:sel.case==='closest'?`No change reaches your target cadence. ${n} closest option${s} shown.`:sel.case==='lowEnough'?'No change needed.':'No suggested change.';}
 /** CLIMB-007: every setup compared, in row groups. */

@@ -425,7 +425,19 @@ async function load(address) {
       check(near(got.w, w, 0.05) && near(got.mph, mph, 0.05) && near(got.dev, dev, 0.005) && row[0] === gear && row[1] === Math.round(cad) + " RPM",
         `E${i + 1}: ${v} gives ${got.w.toFixed(1)} W, ${got.mph.toFixed(2)} mph, ${got.dev.toFixed(3)} m per pedal turn, ${row[0]} at ${row[1]} (spec ${w} W, ${mph} mph, ${dev} m, ${gear} at ${cad} RPM)`);
     });
+    // AT-082 verdicts and the TASK-005 / EXPL-013 sentence on the {label} card.
+    const sentence = () => cd.getElementById("climbSentence"), verdict = () => cd.getElementById("climbOwnVerdict").textContent;
+    const S = [["easy", "Too hard", "Example Road Bike: too hard on a 5% climb at an easy effort. Your easiest gear needs about 47 RPM."],
+      ["steady", "Workable", "Example Road Bike: workable on a 5% climb at a steady effort. Your easiest gear needs about 65 RPM."],
+      ["hard", "Low enough", "Example Road Bike: low enough on a 5% climb at a hard effort. Your recommended gear is Small ring, gear 2 · 34 × 32 at about 77 RPM, with 1 easier gear left."]];
+    S.forEach(([v, want, text], i) => { pick(v);
+      check(verdict() === want && !sentence().hidden && sentence().textContent === text, `E${i + 1}, EXPL-013: ${want}; "${sentence().textContent}"`); });
+    const g = cd.getElementById("climbGrade"); g.value = "5.5"; g.dispatchEvent(new cw.Event("input", { bubbles: true }));
+    const half = sentence().textContent; g.value = "11"; g.dispatchEvent(new cw.Event("input", { bubbles: true }));
+    const eleven = sentence().textContent; g.value = "5"; g.dispatchEvent(new cw.Event("input", { bubbles: true }));
+    check(/ on a 5\.5% climb at a hard effort\. /.test(half) && / on an 11% climb /.test(eleven), `EXPL-013: half steps and "an" ("${half.split(". ")[0]}"; "${eleven.split(". ")[0]}")`);
     pick("watts");
+    check(/^Example Road Bike: (low enough|workable|too hard) on a 5% climb at 180 W\. /.test(sentence().textContent), `EXPL-013: Enter watts says "at 180 W" ("${sentence().textContent}")`);
     check(!cd.getElementById("climbPowerField").hidden && cd.getElementById("climbPower").value === "180" && /^180 W is .+ on a sustained climb\.$/.test(cd.getElementById("climbPowerMsg").textContent) && near(cev("climbPower()"), 180, 1e-9),
       `AT-082: Enter watts reveals the power field (180 W) and the CLIMB-003 message ("${cd.getElementById("climbPowerMsg").textContent}")`);
     pick("steady");
@@ -503,7 +515,8 @@ async function load(address) {
     // CLIMB-008: changes update the cards live, with one polite announcement.
     const live = cd.getElementById("climbLive");
     pick("steady"); grade(5); const before = live.textContent; grade(8);
-    check(live.getAttribute("aria-live") === "polite" && before === "Example Road Bike: Workable. 3 suggested changes." && live.textContent === "Example Road Bike: Too hard. No change reaches your target cadence. 2 closest options shown.",
+    check(live.getAttribute("aria-live") === "polite" && before === "Example Road Bike: workable on a 5% climb at a steady effort. Your easiest gear needs about 65 RPM. 3 suggested changes."
+      && live.textContent === "Example Road Bike: too hard on an 8% climb at a steady effort. Your easiest gear needs about 43 RPM. No change reaches your target cadence. 2 closest options shown.",
       `CLIMB-008: the cards update with the grade, and the polite announcement says so ("${before}" then "${live.textContent}")`);
     // AT-085: the real candidates. No cassette has a fit group, so only chainring alternatives appear.
     cev("climbCandidateSource=()=>CalcEngine.climbCandidates(current(),{presetFronts:PRESET_FRONTS,catalog})");

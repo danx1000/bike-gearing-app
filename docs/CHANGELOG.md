@@ -4,6 +4,7 @@ Notable changes to the BikesExplained site and calculator, newest first. Dates a
 
 ## December 4, 2026
 
+- Plan a Climb closest-available wording: "None of these changes gets you to {target} RPM. Even in its easiest gear, {label} needs about {n} RPM on this climb. Bigger rear sprockets, smaller chainrings, an easier effort, or a lower target cadence would help." The announcement says "No change gets you to {target} RPM. Showing the {count} closest options."
 - EXPL-013 amended: the Plan a Climb sentence says "an" before 8, 8.5, 11, 11.5, 18 and 18.5% and "a" otherwise (the code already did; the test now covers every case).
 - **Compare on phones (FUNC-014).** Below 600 px the Comparison card comes before the read-only summary card, in focus order too, so its preset dropdown is on the first screen: 542 px at 375 × 667. The layout check now requires all three tasks at 375 × 667.
 - Calculator spec v0.10: EXPL-013 now reads "1 easier gear left" when one gear is left; A.5 records the site header, effort levels, candidates and cards (V10-09 to V10-11), including the Compare measurements at 375 × 667.

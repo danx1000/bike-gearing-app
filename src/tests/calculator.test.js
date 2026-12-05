@@ -510,8 +510,8 @@ async function load(address) {
       check(okOwn && okCards && okCase && okExplain, `AT-081 ${id}: ${effort}, ${g}%: Example Road Bike ${o.verdict} (${o.facts[2]} in the lowest gear); cards ${got.map((c) => `${c.head} [${c.change}: ${c.verdict}, ${c.facts[0]}, ${c.facts[1]} left]`).join("; ") || "none"}`
         + (id === "CL3" ? `; See easier options (collapsed): ${easierHeads.join(", ")}` : "") + (id === "CL4" ? "; EXPL-008 shown" : ""));
     }
-    check(/^None of these changes reaches your target cadence\. Even in its easiest gear, Example Road Bike moves .+ per pedal turn, more than the .+ this climb needs at 75 RPM, so you would pedal at about 43 RPM\..*not a fit recommendation\.$/.test(cd.getElementById("climbExplain").textContent),
-      "EXPL-008: the closest-available explanation reports the easiest gear's cadence and what would change the answer");
+    check(cd.getElementById("climbExplain").textContent === "None of these changes gets you to 75 RPM. Even in its easiest gear, Example Road Bike needs about 43 RPM on this climb. Bigger rear sprockets, smaller chainrings, an easier effort, or a lower target cadence would help.",
+      `EXPL-008: "${cd.getElementById("climbExplain").textContent}"`);
     const lis = [...cd.querySelectorAll("#climbCards > li")];
     check(cd.getElementById("climbCards").tagName === "UL" && lis.every((li) => { const a = li.querySelector("article"), hd = a && cd.getElementById(a.getAttribute("aria-labelledby")); return hd && a.contains(hd) && /^H[23]$/.test(hd.tagName); }),
       "A11Y-009: the climb cards are a list; each card is named by its own heading, in visual order");
@@ -519,7 +519,7 @@ async function load(address) {
     const live = cd.getElementById("climbLive");
     pick("steady"); grade(5); const before = live.textContent; grade(8);
     check(live.getAttribute("aria-live") === "polite" && before === "Example Road Bike: workable on a 5% climb at a steady effort. Your easiest gear needs about 65 RPM. 3 suggested changes."
-      && live.textContent === "Example Road Bike: too hard on an 8% climb at a steady effort. Your easiest gear needs about 43 RPM. No change reaches your target cadence. 2 closest options shown.",
+      && live.textContent === "Example Road Bike: too hard on an 8% climb at a steady effort. Your easiest gear needs about 43 RPM. No change gets you to 75 RPM. Showing the 2 closest options.",
       `CLIMB-008: the cards update with the grade, and the polite announcement says so ("${before}" then "${live.textContent}")`);
     // AT-085: the real candidates. No cassette has a fit group, so only chainring alternatives appear.
     cev("climbCandidateSource=()=>CalcEngine.climbCandidates(current(),{presetFronts:PRESET_FRONTS,catalog})");
@@ -528,6 +528,8 @@ async function load(address) {
     check(real.length > 0 && real.every((c) => /^Smaller chainrings: /.test(c.change)) && JSON.stringify(groups) === JSON.stringify(["Smaller chainrings", "Other bike types, for reference"])
       && cd.getElementById("climbAllSummary").textContent === "Show all 11 setups compared" && !all.open && cd.querySelectorAll("#climbBody tr:not(.group)").length === 11,
       `AT-085, CLIMB-007: the Road baseline gets chainring cards only (${real.map((c) => c.head + ": " + c.change).join("; ")}); "Show all 11 setups compared" is collapsed, with {label}, 6 chainring rows and 4 baselines`);
+    check(real.length === 1 && real[0].head === "Closest available" && live.textContent.endsWith(" No change gets you to 75 RPM. Showing the 1 closest option."),
+      `CLIMB-008: one closest option is announced in the singular ("${live.textContent}")`);
     const headRow = [...cd.querySelectorAll(".climb-table thead th")].map((x) => x.textContent);
     check(JSON.stringify(headRow) === JSON.stringify(["Setup", "Recommended gear", "Cadence in that gear", "Easier gears left", "Verdict", "Cadence in lowest gear", "Action"])
       && cd.querySelector("#climbBody tr:not(.group) th").textContent.startsWith("Example Road Bike") && [...cd.querySelectorAll("#climbBody tr:not(.group) td:nth-child(5)")].every((td) => /^(Low enough|Workable|Too hard)$/.test(td.textContent)),

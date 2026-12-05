@@ -1474,7 +1474,7 @@ function renderClimbCards(r){
  sel.cards.forEach(({slot,candidate},i)=>list.append(altCard(CARD_HEADS[slot],candidate,'climbAlt'+i,false)));
  $('climbEasier').hidden=!sel.easier.length;$('climbEasierList').replaceChildren(...sel.easier.map((c,i)=>altCard(climbChange(c).change,c,'climbEasy'+i,true)));
  $('climbExplain').hidden=sel.case!=='closest';
- if(sel.case==='closest')$('climbExplain').textContent=`None of these changes reaches your target cadence. Even in its easiest gear, ${bikeLabel()} moves ${distance(cur.minDev)} per pedal turn, more than the ${distance(r.dev)} this climb needs at ${climbCadence} RPM, so you would pedal at about ${Math.round(cur.lowCadence)} RPM. Smaller chainrings, a bigger cassette, or a smaller wheel lower the distance per pedal turn, and an easier effort or a lower target cadence changes the answer too. This is a gearing calculation, not a fit recommendation.`;
+ if(sel.case==='closest')$('climbExplain').textContent=`None of these changes gets you to ${climbCadence} RPM. Even in its easiest gear, ${bikeLabel()} needs about ${Math.round(cur.lowCadence)} RPM on this climb. Bigger rear sprockets, smaller chainrings, an easier effort, or a lower target cadence would help.`;
  $('climbNone').hidden=sel.case!=='none';
  renderClimbTable(r,cur,cands);
  $('climbLive').textContent=`${sentence} ${climbOutcome(sel)}`;
@@ -1486,7 +1486,7 @@ function climbSentence(cur){const effort=climbEffort==='watts'?`at ${climbTarget
  if(cur.verdict!=='low')return `${first} Your easiest gear needs about ${Math.round(cur.lowCadence)} RPM.`;
  const k=cur.rec.easier;return `${first} Your recommended gear is ${gearId(current(),cur.rec.fi,cur.rec.ri)} at about ${Math.round(cur.rec.cadence)} RPM, with ${k} easier ${k===1?'gear':'gears'} left.`;}
 /** The short outcome in the polite announcement (CLIMB-008). */
-function climbOutcome(sel){const n=sel.cards.length,s=n===1?'':'s';return sel.case==='meets'?`${n} suggested change${s}.`:sel.case==='closest'?`No change reaches your target cadence. ${n} closest option${s} shown.`:sel.case==='lowEnough'?'No change needed.':'No suggested change.';}
+function climbOutcome(sel){const n=sel.cards.length,s=n===1?'':'s';return sel.case==='meets'?`${n} suggested change${s}.`:sel.case==='closest'?`No change gets you to ${climbCadence} RPM. Showing the ${n} closest option${s}.`:sel.case==='lowEnough'?'No change needed.':'No suggested change.';}
 /** CLIMB-007: every setup compared, in row groups. */
 function renderClimbTable(r,cur,cands){
  const body=$('climbBody');body.replaceChildren();

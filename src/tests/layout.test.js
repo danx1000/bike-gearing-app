@@ -1,0 +1,73 @@
+/**
+ * Calculator layout on a phone (calculator spec v0.10 BIKE-004, AT-079, NAV-001): at 390 × 844 CSS px, with the
+ * Your bike bar in its default state, each task's first input sits inside the first screenful. At 375 × 667
+ * (a smaller phone; Daniel's addition) all three must too. Below 600 px Compare Bikes shows the Comparison card
+ * before the read-only summary card (FUNC-014), in DOM order as well as on screen.
+ * Also reports, without failing, how tall the bar is when expanded with its full control group
+ * (and with the wheel/tire choice open), since a user who expands it chooses to push the screen down.
+ * Builds the site fresh and serves it like preview:cf, in the installed headless Chrome.
+ */
+const { buildSite, createSiteServer } = require("./site-lib");
+const { browserProblem, startChrome } = require("./chrome-lib");
+
+const W = 390, H = 844;
+// Viewports, and the tasks whose first input must fit there (the rest are reported).
+const VIEWPORTS = [[390, 844, ["Explore Gears", "Compare Bikes", "Plan a Climb"]], [375, 667, ["Explore Gears", "Compare Bikes", "Plan a Climb"]]];
+// Task route and the first input that task asks for (TASK-003).
+const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "setupB", "Compare Bikes"], ["#/climb", "climbGrade", "Plan a Climb"]];
+
+(async () => {
+  const problem = browserProblem();
+  if (problem) { console.log("✗ " + problem + "\n\nPassed: 0  Failed: 1"); process.exit(1); }
+  const site = buildSite();
+  let pass = 0, fail = 0, chrome, server;
+  const check = (ok, msg) => { ok ? pass++ : fail++; console.log((ok ? "✓ " : "✗ ") + msg); };
+  try {
+    server = createSiteServer(site.dir).listen(0, "127.0.0.1");
+    await new Promise((r) => server.on("listening", r));
+    const base = `http://127.0.0.1:${server.address().port}/calculator/`;
+    chrome = await startChrome();
+    for (const [vw, vh, required] of VIEWPORTS) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: vw, height: vh, deviceScaleFactor: 1, mobile: true });
+      for (const [hash, input, name] of TASKS) {
+        await chrome.open(base + hash);
+        const r = await chrome.evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(input)}),b=e.getBoundingClientRect(),h=s=>Math.round(document.querySelector(s).getBoundingClientRect().height);
+          return {bottom:Math.round(b.bottom+scrollY),bar:h('#yourBike'),site:h('header.site-header'),row:h('.calc-row'),collapsed:document.getElementById('bikeBody').hidden}})()`);
+        const msg = `${name} at ${vw} × ${vh}: site header ${r.site} px, calculator row ${r.row} px, bar collapsed (${r.bar} px), first input #${input} ends at ${r.bottom} px`;
+        if (required.includes(name)) check(r.collapsed && r.bottom <= vh, `BIKE-004: ${msg}, inside the first ${vh} px`);
+        else console.log(`  (info) ${msg}; ${r.bottom <= vh ? "inside" : "outside"} the first ${vh} px (reported, not required)`);
+      }
+    }
+    // FUNC-014: the Comparison card comes first below 600 px, the {label} card first from 600 px.
+    for (const w of [599, 600]) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: H, deviceScaleFactor: 1, mobile: true });
+      await chrome.open(base + "#/compare");
+      const first = await chrome.evaluate(`document.querySelector('#compare .compare-grid > section h2').id`);
+      check(first === (w < 600 ? "setupBHead" : "setupAHead"), `FUNC-014: at ${w} px the first Compare card is ${first === "setupBHead" ? "Comparison Setup" : "the {label} summary"}`);
+    }
+    // AT-059, NAV-004: at 320 and 390 px the task selector is one row that scrolls sideways, the selected task is fully in view, and targets are 44 px.
+    for (const w of [320, 390]) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: H, deviceScaleFactor: 1, mobile: true });
+      await chrome.open(base + "#/explore");
+      const s = await chrome.evaluate(`(()=>{const nav=document.querySelector('.calc-row nav'),a=[...nav.querySelectorAll('a')],tops=new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))),cur=nav.querySelector('a[aria-current="page"]').getBoundingClientRect(),n=nav.getBoundingClientRect();
+        return {rows:tops.size,minH:Math.min(...a.map(x=>x.getBoundingClientRect().height)),visible:cur.left>=n.left-1&&cur.right<=n.right+1,scrolls:getComputedStyle(nav).overflowX,pageScroll:document.documentElement.scrollWidth>innerWidth}})()`);
+      check(s.rows === 1 && s.minH >= 44 && s.visible && /auto|scroll/.test(s.scrolls) && !s.pageScroll,
+        `AT-059: at ${w} px the task selector is one row (${s.rows}), scrolls sideways, keeps the selected task in view, and its targets are at least 44 px (${Math.round(s.minH)} px); the page itself doesn't scroll sideways`);
+    }
+    await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: true });
+    // Informational: the expanded bar with the full control group, and with the wheel/tire radios open.
+    await chrome.open(base + "#/explore");
+    const sizes = await chrome.evaluate(`(()=>{const h=()=>Math.round(document.getElementById('yourBike').getBoundingClientRect().height),first=()=>Math.round(document.getElementById('desiredSpeed').getBoundingClientRect().bottom+scrollY);
+      document.getElementById('bikeToggle').click();const a=[h(),first()];
+      const s=document.getElementById('preset');s.value='mtb-1x12-32-1051';s.dispatchEvent(new Event('change'));return [a,[h(),first()]]})()`);
+    console.log(`  (info) expanded bar: ${sizes[0][0]} px, first Explore input ends at ${sizes[0][1]} px; with the wheel/tire choice open: ${sizes[1][0]} px and ${sizes[1][1]} px`);
+  } catch (e) {
+    check(false, "layout check could not run: " + e.message);
+  } finally {
+    if (chrome) await chrome.close();
+    if (server) server.close();
+    site.cleanup();
+  }
+  console.log(`\nPassed: ${pass}  Failed: ${fail}`);
+  process.exit(fail ? 1 : 0);
+})();

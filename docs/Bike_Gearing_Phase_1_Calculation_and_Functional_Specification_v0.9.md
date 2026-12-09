@@ -12,6 +12,8 @@ Sections 1 through 11 contain the complete active specification. Every requireme
 
 **How to review this edition.** Thirteen decisions were open. Each is resolved here with a recommendation, and each resolution is marked inline as **[D-n]** at the requirement it governs. Appendix B lists all thirteen with the reasoning and the cost of overruling. Changing any of them is a specification edit, not an implementation choice.
 
+> **Superseded.** This edition is replaced by docs/Bike_Gearing_Phase_1_Calculation_and_Functional_Specification_v0.10.md (December 3, 2026). Kept for history; its A.5 register is carried into v0.10's A.5.
+
 # 1 Scope and mode conventions
 
 **SCOPE-001 [ALL]** Phase 1 is the BikesExplained gearing application. It provides four screens in one app shell: Gears Explained, Explore a Gear, Compare Bikes, and Plan a Climb (Section 6.1). It is a browser-first educational application for derailleur bicycles, with a shared calculation engine and shared drivetrain drawings. It is one part of the BikesExplained site and is served under the base path in NAV-002. Prototype review does not establish completion of the full application or release gates.

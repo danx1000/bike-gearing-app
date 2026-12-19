@@ -1049,6 +1049,7 @@ function renderMain(){
  const speedMode=state.ride.inputMode==='speed',rpm=Math.round(c.cadence)+' RPM';
  $('headlineLabel').textContent=speedMode?(state.ride.grade<0?'Cadence to pedal at this speed':'Required cadence'):'Speed at your cadence';$('headlineValue').textContent=speedMode?rpm:roadSpeed(c.v);
  $('enteredLabel').textContent=speedMode?'Speed (you set this)':'Cadence (you set this)';$('enteredValue').textContent=speedMode?roadSpeed(c.v):rpm;
+ setStrip('headlineValue',speedMode?`${rpm} at ${roadSpeed(c.v)}`:`${roadSpeed(c.v)} at ${rpm}`);
  $('cadenceMeaning').textContent=c.v===0?'Stopped; no pedaling required.':state.ride.grade<0?'Cadence is pedal revolutions per minute; you may coast instead.':'Cadence is pedal revolutions per minute (rpm).';
  const guidance=cadenceAdvice(c);$('cadenceGuidance').hidden=!guidance.text;$('cadenceGuidance').className='cadence-guidance '+guidance.level;
  $('cadenceGuidance').textContent=guidance.text?guidance.text:'';
@@ -1191,7 +1192,7 @@ function powerGuidance(c,ride,target,enabled){
 }
 function seedComparison(){if(!state.comparison){state.comparison={B:makePreset('mtb-1x12-32-1051'),bikeKg:state.ride.bikeKg};matchComparison();}if(state.comparison.bikeKg==null)state.comparison.bikeKg=state.ride.bikeKg;state.comparison.A=state.active;}
 function matchComparison(){const B=state.comparison.B,g=closestGear(B.data,activeCalculation().dev);B.fi=g.fi;B.ri=g.ri;B.origin='match';}
-function setMode(mode){if(!SCREENS.includes(mode))return;const leaving=state.mode;if(leaving!==mode&&bikeExpanded)closeBike(false);if(leaving==='explained'&&mode!=='explained')leaveGX();state.mode=mode;for(const m of SCREENS)$(m).hidden=mode!==m;document.querySelectorAll('nav a[data-mode]').forEach(b=>{if(b.dataset.mode===mode&&b.classList.contains('task'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});/* NAV-001: only tasks show as selected */document.title=TITLES[mode];if(sideView)syncDrivetrain(activeCalculation());syncGXMotion();$('status').textContent='';if(mode==='compare'){seedComparison();renderCompare();}if(mode==='climb')renderClimb();if(mode==='explained')renderGX();}
+function setMode(mode){if(!SCREENS.includes(mode))return;const leaving=state.mode;if(leaving!==mode&&bikeExpanded)closeBike(false);if(leaving==='explained'&&mode!=='explained')leaveGX();state.mode=mode;for(const m of SCREENS)$(m).hidden=mode!==m;document.querySelectorAll('nav a[data-mode]').forEach(b=>{if(b.dataset.mode===mode&&b.classList.contains('task'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});/* NAV-001: only tasks show as selected */document.title=TITLES[mode];if(sideView)syncDrivetrain(activeCalculation());syncGXMotion();$('status').textContent='';if(mode==='compare'){seedComparison();renderCompare();}if(mode==='climb')renderClimb();if(mode==='explained')renderGX();updateStrips();}
 function resetActive(){
  state.labelOrigin='example';if(bikeExpanded)closeBike(false);
  wheelOffer.active=wheelOffer.B=null;lastCustom.active=lastCustom.B=null;
@@ -1287,7 +1288,7 @@ function renderClimb(){if(!$('climb'))return;const active=document.activeElement
  }catch(e){showClimb(false);$('climbError').textContent=e.message;}
 }
 /** The results column and the full table (CLIMB-007, below both columns) show or hide together. */
-function showClimb(on){$('climbResult').hidden=!on;$('climbAll').hidden=!on;}
+function showClimb(on){$('climbResult').hidden=!on;$('climbAll').hidden=!on;updateStrips();}
 function updateClimb(id){try{const n=strictNumber($(id).value,...(id==='climbGrade'?[0,20]:id==='climbPower'?[50,500]:[60,90]));if(id==='climbGrade'){state.ride.grade=n;writeValue('grade',n);setError('grade','');}if(id==='climbPower')climbTarget=n;if(id==='climbCadence')climbCadence=n;$(id).setAttribute('aria-invalid','false');$('climbError').textContent='';renderMain();renderCompare();renderClimb();}catch(e){$(id).setAttribute('aria-invalid','true');$('climbError').textContent=e.message+' Results retain the last valid settings.';}}
 function nearOverlap(rows,i){return (i>0&&rows[i].ratio/rows[i-1].ratio-1<=.03)||(i<rows.length-1&&rows[i+1].ratio/rows[i].ratio-1<=.03);}
 
@@ -1418,8 +1419,9 @@ function compareHeadline(sa,sb){const p=100*(1-sb.minDev/sa.minDev),q=100*(sb.ma
  return {p,q,low:ps?{num:ps,word:p>0?'easier':'harder'}:{num:'the same',word:''},top:qs?{num:qs,word:q>0?'higher':'lower'}:{num:'the same',word:''},
   sentence:ps?`${p>0?'Comparison Setup':bikeLabel()} has the easier lowest gear. Distance per pedal turn includes wheel size, so this holds even when the wheels differ.`:'Both have the same lowest gear.'};}
 function renderCompareHeadline(sa,sb){const h=compareHeadline(sa,sb);
- $('compareLow').replaceChildren(el('span','Lowest gear: ','hl-lead'),el('span',h.low.num,'hl-num'),document.createTextNode(h.low.word?` ${h.low.word} on Comparison Setup`:''));
- $('compareTop').textContent=`Top gear: ${h.top.num}${h.top.word?' '+h.top.word:''}`;$('compareExplanation').textContent=h.sentence;return h;}
+ $('compareLowNum').textContent=h.low.num;$('compareLowRest').textContent=h.low.word?` ${h.low.word} on Comparison Setup`:'';
+ $('compareTop').textContent=`Top gear: ${h.top.num}${h.top.word?' '+h.top.word:''}`;$('compareExplanation').textContent=h.sentence;
+ setStrip('compareLowNum',`Lowest gear ${h.low.num}${h.low.word?' '+h.low.word:''} · Top gear ${h.top.num}${h.top.word?' '+h.top.word:''}`);return h;}
 function compRide(){return {...state.ride,bikeKg:state.comparison&&state.comparison.bikeKg!=null?state.comparison.bikeKg:state.ride.bikeKg};}
 function renderScenario(ca,cb){
  const sgn=(x,d,u)=>{const r=Number(x.toFixed(d));return Math.abs(r)<Math.pow(10,-d)/2?`0${u}`:(r>0?'+':'−')+Math.abs(r).toFixed(d)+u;};
@@ -1482,7 +1484,8 @@ function renderClimbCards(r){
  const cur=CalcEngine.evaluateCandidate(current(),r.speed,r.dev,climbCadence);
  const cands=climbCandidateSource().map(c=>({...c,...CalcEngine.evaluateCandidate(c.setup,r.speed,r.dev,climbCadence)}));
  const sel=CalcEngine.selectCards(cur,cands);lastCards={cur,cands,sel};
- $('climbOwnVerdict').replaceWith(Object.assign(verdictLine(cur.verdict),{id:'climbOwnVerdict'}));climbFacts($('climbOwnFacts'),current(),cur,true);$('climbHeadline').replaceChildren(el('span',Math.round(cur.lowCadence)+' RPM','hl-num'),document.createTextNode(' in your easiest gear '),el('span',`Target ${climbCadence} RPM`,'hl-target'));
+ $('climbOwnVerdict').replaceWith(Object.assign(verdictLine(cur.verdict),{id:'climbOwnVerdict'}));climbFacts($('climbOwnFacts'),current(),cur,true);$('climbHeadlineNum').textContent=Math.round(cur.lowCadence)+' RPM';$('climbTarget').textContent=`Target ${climbCadence} RPM`;
+ setStrip('climbHeadlineNum',`${CalcEngine.VERDICTS[cur.verdict]} · ${Math.round(cur.lowCadence)} RPM in easiest gear`,cur.verdict);
  const sentence=climbSentence(cur);$('climbSentence').textContent=sentence;$('climbSentence').hidden=false;
  $('tryClimbGear').onclick=()=>tryClimbGear({rec:cur.rec},r);$('tryClimbGear').setAttribute('aria-label',`Try this gear: ${gearId(current(),cur.rec.fi,cur.rec.ri)}, in Explore Gears`);
  const list=$('climbCards');while(list.children.length>1)list.lastElementChild.remove();
@@ -1748,6 +1751,14 @@ function installMore(){
 // a taller one scrolls with the page, so none of it is ever out of reach.
 const WIDE=matchMedia('(min-width: 1024px)');
 function fitResults(){for(const col of document.querySelectorAll('.task-results'))col.classList.toggle('is-sticky',WIDE.matches&&col.offsetHeight>0&&col.offsetHeight+16<=innerHeight);}
+// LAYOUT-002: below 1024 px a one-line result strip sticks to the top of the viewport while the task's headline number is out of
+// view. It hides once the whole number shows (Daniel, December 19, 2026: a sliver of the number at the edge can't be read, AT-088).
+// An IntersectionObserver watches each headline number; nothing polls the scroll position.
+const headlineSeen=new Map();
+function updateStrips(){for(const s of document.querySelectorAll('.result-strip')){const hl=$(s.dataset.headline),sec=s.closest('main > section');s.classList.toggle('is-on',!!sec&&!sec.hidden&&hl.getClientRects().length>0&&headlineSeen.get(hl.id)!==true&&!!s.textContent);}}
+function setStrip(id,text,verdict){const s=document.querySelector(`.result-strip[data-headline="${id}"]`);if(!s)return;s.querySelector('.strip-text').textContent=text;
+ if(verdict){s.classList.remove('v-low','v-workable','v-tooHard');s.classList.add('v-'+verdict);}updateStrips();}
+function installStrips(){if(typeof IntersectionObserver!=='function')return;const io=new IntersectionObserver(es=>{for(const e of es)headlineSeen.set(e.target.id,e.isIntersecting&&e.intersectionRatio>=.99);updateStrips();},{threshold:[0,1]});for(const s of document.querySelectorAll('.result-strip'))io.observe($(s.dataset.headline));}
 function installResultsFit(){WIDE.addEventListener('change',fitResults);addEventListener('resize',fitResults);if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(fitResults);for(const col of document.querySelectorAll('.task-results'))ro.observe(col);}fitResults();}
 
 function installV09(){
@@ -1757,7 +1768,7 @@ function installV09(){
  $('compBike').addEventListener('input',updateCompBike);
  for(const a of document.querySelectorAll('a[data-nav]'))a.addEventListener('click',e=>{e.preventDefault();navigate(a.dataset.nav,{focus:a.dataset.focus});});
  for(const a of document.querySelectorAll('nav a[data-mode]'))a.addEventListener('click',e=>{e.preventDefault();navigate(a.dataset.mode);});
- installMore();installResultsFit();
+ installMore();installResultsFit();installStrips();
  $('gxFrontEasier').addEventListener('click',()=>gxShift(state.active.fi-1,state.active.ri));
  $('gxFrontHarder').addEventListener('click',()=>gxShift(state.active.fi+1,state.active.ri));
  $('gxRearEasier').addEventListener('click',()=>gxShift(state.active.fi,state.active.ri+1));

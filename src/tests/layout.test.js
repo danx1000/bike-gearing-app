@@ -79,6 +79,56 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
         else check(!r.side && r.below && !r.over, `LAYOUT-001: ${name} at ${w} px is one column, inputs then results, with the spanning content after`);
       }
     }
+    // AT-087, LAYOUT-001, LAYOUT-002, A11Y-010 (v0.11): scroll each task at 390 × 844 and 768 × 1024. Wherever an input shows
+    // (below the strip), the whole headline number or the strip shows; the strip is off while the whole number is in view.
+    // The strip reads the LAYOUT-002 defaults, is 44 to 56 px tall, aria-hidden and never focused, and no focused control
+    // sits beneath it when tabbing. None at 1024 px; no fade under reduced motion.
+    const settle = "new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,30))))";
+    const STRIP = [["#/explore", "understanding", "headlineValue", "73 RPM at 7.0 mph", "Explore Gears"], ["#/compare", "compare", "compareLowNum", "Lowest gear 27% easier · Top gear 23% lower", "Compare Bikes"],
+      ["#/climb", "climb", "climbHeadlineNum", "Workable · 65 RPM in easiest gear", "Plan a Climb"]];
+    for (const [w, h] of [[390, 844], [768, 1024]]) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+      for (const [hash, id, num, want, name] of STRIP) {
+        await chrome.open(base + hash);
+        const info = await chrome.evaluate(`(()=>{const s=document.querySelector('#${id} .result-strip');return {text:s.textContent,h:Math.round(s.getBoundingClientRect().height),hidden:s.getAttribute('aria-hidden')==='true'&&s.tabIndex<0&&!s.querySelector('a,button,input,select,[tabindex]'),
+          end:Math.min(document.documentElement.scrollHeight-innerHeight,Math.round(document.querySelector('#${id} .task-end').getBoundingClientRect().bottom+scrollY))}})()`);
+        const gaps = [];
+        for (let y = 0; y <= info.end; y += 60) {
+          const r = await chrome.evaluate(`(scrollTo(0,${y}),${settle}).then(()=>{const sec=document.getElementById('${id}'),s=sec.querySelector('.result-strip'),on=s.classList.contains('is-on'),sb=on?s.getBoundingClientRect().bottom:0,n=document.getElementById('${num}').getBoundingClientRect();
+            const input=[...sec.querySelectorAll('input,select,textarea,button')].some(e=>{const b=e.getBoundingClientRect();return e.getClientRects().length&&b.width>0&&b.bottom>sb&&b.top<innerHeight});
+            const whole=n.height>0&&n.top>=0&&n.bottom<=innerHeight;return {y:scrollY,ok:(!input||whole||on)&&!(on&&whole)}})`);
+          if (!r.ok) gaps.push(r.y);
+        }
+        await chrome.evaluate(`(()=>{scrollTo(0,0);const h1=document.querySelector('#${id} h1');h1.tabIndex=-1;h1.focus();h1.removeAttribute('tabindex')})()`);
+        const under = []; let tabs = 0;
+        for (let i = 0; i < 60; i++) {
+          for (const type of ["keyDown", "keyUp"]) await chrome.cmd("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+          const f = await chrome.evaluate(`${settle}.then(()=>{const a=document.activeElement,s=document.querySelector('#${id} .result-strip');if(!document.getElementById('${id}').contains(a))return null;
+            const b=a.getBoundingClientRect(),sb=s.getBoundingClientRect();return {id:a.id||a.tagName,under:s.contains(a)||(s.classList.contains('is-on')&&b.top<sb.bottom-0.5&&b.bottom>sb.top)}})`);
+          if (!f) { if (tabs) break; continue; }
+          tabs++; if (f.under) under.push(f.id);
+        }
+        check(info.text === want && info.h >= 44 && info.h <= 56 && info.hidden && !gaps.length && !under.length && tabs > 5,
+          `AT-087/LAYOUT-002/A11Y-010: ${name} at ${w} × ${h}: strip "${info.text}" (${info.h} px, aria-hidden, not focusable); headline number or strip in view wherever an input shows${gaps.length ? " (not at " + gaps.join(", ") + ")" : ""}; ${tabs} controls tabbed, none beneath the strip${under.length ? " (except " + under.join(", ") + ")" : ""}`);
+      }
+    }
+    {
+      // AT-088: tap each rear gear on Explore Gears at 390 × 844; the current cadence shows in the headline or the strip.
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+      await chrome.open(base + "#/explore");
+      const taps = await chrome.evaluate(`(async()=>{const out=[];for(const b of [...document.querySelectorAll('#rearGears button')]){b.scrollIntoView({block:'center'});b.click();await ${settle};
+        const v=document.getElementById('headlineValue'),n=v.getBoundingClientRect(),s=document.querySelector('#understanding .result-strip'),cad=Math.round(activeCalculation().cadence)+' RPM';
+        out.push({cad,ok:(n.top>=0&&n.bottom<=innerHeight&&v.textContent===cad)||(s.classList.contains('is-on')&&s.textContent.startsWith(cad+' at '))});}return out})()`);
+      check(taps.length > 5 && taps.every((t) => t.ok), `AT-088: after each of ${taps.length} rear-gear taps the cadence (${taps.map((t) => t.cad).join(", ")}) shows in the headline or the strip`);
+      await chrome.cmd("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+      await chrome.open(base + "#/climb");
+      const still = await chrome.evaluate("getComputedStyle(document.querySelector('#climb .result-strip')).transitionDuration");
+      await chrome.cmd("Emulation.setEmulatedMedia", { features: [] });
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: 1024, height: 768, deviceScaleFactor: 1, mobile: false });
+      await chrome.open(base + "#/climb");
+      const wide = await chrome.evaluate("[...document.querySelectorAll('.result-strip')].every(s=>getComputedStyle(s).display==='none')");
+      check(still === "0s" && wide, `LAYOUT-002: no strip at 1024 px; under reduced motion it appears without a fade (${still})`);
+    }
     // FUNC-014: the Comparison card comes first below 600 px, the {label} card first from 600 px.
     for (const w of [599, 600]) {
       await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: H, deviceScaleFactor: 1, mobile: true });

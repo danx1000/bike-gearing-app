@@ -1053,7 +1053,6 @@ function renderMain(){
  $('cadenceMeaning').textContent=c.v===0?'Stopped; no pedaling required.':state.ride.grade<0?'Cadence is pedal revolutions per minute; you may coast instead.':'Cadence is pedal revolutions per minute (rpm).';
  const guidance=cadenceAdvice(c);$('cadenceGuidance').hidden=!guidance.text;$('cadenceGuidance').className='cadence-guidance '+guidance.level;
  $('cadenceGuidance').textContent=guidance.text?guidance.text:'';
- $('resultWeight').textContent=`Rider ${weight(state.ride.riderKg)} ${state.units==='imperial'?'lb':'kg'} · Bike ${weight(state.ride.bikeKg)} ${state.units==='imperial'?'lb':'kg'}`;
  $('setupDetails').textContent=describe(p);$('explainText').textContent=teaching;
  const notices=[];if(c.v>0&&c.wheel<=0)notices.push('Gravity can sustain or increase this speed. No pedal power is needed; coasting or braking may be required.');
  $('advisory').replaceChildren(...notices.map(t=>el('p',t)));if(crossChain(p,a.fi,a.ri))$('advisory').append(crossChainNote());
@@ -1094,7 +1093,7 @@ function renderCombined(A,B){
 }
 function renderCompare(){if(!state.comparison)return;state.comparison.A=state.active;
  const {A,B}=state.comparison,a=A.data,b=B.data,sa=summarize(a),sb=summarize(b);
- if($('setupA'))fillPresetPicker($('setupA'),A);fillPresetPicker($('setupB'),B);renderWheelLines();$('setupADetail').textContent=describe(a);$('setupACompact').textContent=compactSetup(a);$('setupBDetail').textContent=describe(b);
+ if($('setupA'))fillPresetPicker($('setupA'),A);fillPresetPicker($('setupB'),B);renderWheelLines();$('setupADetail').textContent=describe(a,false);$('setupACompact').textContent=compactSetup(a);$('setupBDetail').textContent=describe(b);
  const rows=[['Lowest distance per pedal turn',distance(sa.minDev),distance(sb.minDev)],['Highest distance per pedal turn',distance(sa.maxDev),distance(sb.maxDev)],['Gear range',Math.round(sa.range)+'%',Math.round(sb.range)+'%'],['Lowest gear ratio',sa.min.toFixed(2),sb.min.toFixed(2)]];
  $('compareBody').replaceChildren();rows.forEach(values=>{const tr=el('tr'),th=el('th',values[0]);th.scope='row';tr.append(th,el('td',values[1]),el('td',values[2]));$('compareBody').append(tr);});
  renderCompareHeadline(sa,sb);
@@ -1169,7 +1168,8 @@ function makePreset(key){const p=copy(presets[key]);p.sourceId=key;const g=start
 function startSpeedInput(){state.ride.inputMode='speed';state.ride.speedMps=DEFAULT_SPEED;const g=startingGear(current(),state.ride.speedMps);state.active.fi=g.fi;state.active.ri=g.ri;}
 // SETUP-003: status, and the cassette model when the preset names a catalog entry.
 function presetStatus(p){const q=p.sourceId&&presets[p.sourceId];if(!q)return 'Custom sequence; component fit is not assessed.';return `${q.status} sequence${q.cassette?` (${catalog[q.cassette].name})`:''}; confirm your components.`;}
-function describe(p){return `Front: ${[...p.front].reverse().join('/')} teeth · Rear: ${p.rear[0]}–${p.rear.at(-1)} teeth · ${p.rear.length} rear sprockets. ${tireLabel(p)}; ${p.measuredM?'measured':'estimated'} circumference ${(circumference(p)*1000).toFixed(0)} mm. ${presetStatus(p)}`;}
+// SETUP-001: the sequence status line belongs only to an expanded setup control group or the Edit dialog, never a collapsed card.
+function describe(p,withStatus=true){return `Front: ${[...p.front].reverse().join('/')} teeth · Rear: ${p.rear[0]}–${p.rear.at(-1)} teeth · ${p.rear.length} rear sprockets. ${tireLabel(p)}; ${p.measuredM?'measured':'estimated'} circumference ${(circumference(p)*1000).toFixed(0)} mm.${withStatus?' '+presetStatus(p):''}`;}
 function cadenceAdvice(c,setup,mode){
  if(c.v===0||c.wheel<=0)return {level:'none',text:''};
  const input=mode||state.ride.inputMode,st=setup||state.active,s=summarize(st.data),low=c.cadence<50,high=c.cadence>100;
@@ -1484,7 +1484,8 @@ function renderClimbCards(r){
  const cur=CalcEngine.evaluateCandidate(current(),r.speed,r.dev,climbCadence);
  const cands=climbCandidateSource().map(c=>({...c,...CalcEngine.evaluateCandidate(c.setup,r.speed,r.dev,climbCadence)}));
  const sel=CalcEngine.selectCards(cur,cands);lastCards={cur,cands,sel};
- $('climbOwnVerdict').replaceWith(Object.assign(verdictLine(cur.verdict),{id:'climbOwnVerdict'}));climbFacts($('climbOwnFacts'),current(),cur,true);$('climbHeadlineNum').textContent=Math.round(cur.lowCadence)+' RPM';$('climbTarget').textContent=`Target ${climbCadence} RPM`;
+ $('climbOwnVerdict').replaceWith(Object.assign(verdictLine(cur.verdict),{id:'climbOwnVerdict'}));const lowEnough=cur.verdict==='low';$('climbOwnFacts').hidden=!lowEnough;$('climbOwnRec').hidden=lowEnough;
+ if(lowEnough){climbFacts($('climbOwnFacts'),current(),cur,false);$('climbOwnRec').replaceChildren();}else{$('climbOwnFacts').replaceChildren();$('climbOwnRec').replaceChildren('Use your easiest gear: ',el('strong',gearId(current(),cur.rec.fi,cur.rec.ri)));}$('climbHeadlineNum').textContent=Math.round(cur.lowCadence)+' RPM';$('climbTarget').textContent=`Target ${climbCadence} RPM`;
  setStrip('climbHeadlineNum',`${CalcEngine.VERDICTS[cur.verdict]} · ${Math.round(cur.lowCadence)} RPM in easiest gear`,cur.verdict);
  const sentence=climbSentence(cur);$('climbSentence').textContent=sentence;$('climbSentence').hidden=false;
  $('tryClimbGear').onclick=()=>tryClimbGear({rec:cur.rec},r);$('tryClimbGear').setAttribute('aria-label',`Try this gear: ${gearId(current(),cur.rec.fi,cur.rec.ri)}, in Explore Gears`);
@@ -1495,13 +1496,14 @@ function renderClimbCards(r){
  if(sel.case==='closest')$('climbExplain').textContent=`None of these changes gets you to ${climbCadence} RPM. Even in its easiest gear, ${bikeLabel()} needs about ${Math.round(cur.lowCadence)} RPM on this climb. Bigger rear sprockets, smaller chainrings, an easier effort, or a lower target cadence would help.`;
  $('climbNone').hidden=sel.case!=='none';
  renderClimbTable(r,cur,cands);
- $('climbLive').textContent=`${sentence} ${climbOutcome(sel)}`;
+ $('climbLive').textContent=`${climbSentence(cur,true)} ${climbOutcome(sel)}`;
 }
-/** TASK-005, EXPL-013: the sentence that answers Plan a Climb. A grade keeps its half step (5.5%); "an" before 8, 11 and 18; one easier gear is "1 easier gear left". */
-function climbSentence(cur){const effort=climbEffort==='watts'?`at ${climbTarget} W`:`at ${climbEffort==='easy'?'an easy':climbEffort==='steady'?'a steady':'a hard'} effort`;
+/** TASK-005, EXPL-013: the sentence that answers Plan a Climb. A grade keeps its half step (5.5%); "an" before 8, 11 and 18; one easier gear is "1 easier gear left".
+    For Workable and Too hard the screen has no second sentence (the headline gives the cadence); the announcement (spoken) still adds it. */
+function climbSentence(cur,spoken=false){const effort=climbEffort==='watts'?`at ${climbTarget} W`:`at ${climbEffort==='easy'?'an easy':climbEffort==='steady'?'a steady':'a hard'} effort`;
  const g=String(+state.ride.grade.toFixed(1)),article=/^(8|11|18)(\.|$)/.test(g)?'an':'a';
  const first=`${bikeLabel()}: ${CalcEngine.VERDICTS[cur.verdict].toLowerCase()} on ${article} ${g}% climb ${effort}.`;
- if(cur.verdict!=='low')return `${first} Your easiest gear needs about ${Math.round(cur.lowCadence)} RPM.`;
+ if(cur.verdict!=='low')return spoken?`${first} Your easiest gear needs about ${Math.round(cur.lowCadence)} RPM.`:first;
  const k=cur.rec.easier;return `${first} Your recommended gear is ${gearId(current(),cur.rec.fi,cur.rec.ri)} at about ${Math.round(cur.rec.cadence)} RPM, with ${k} easier ${k===1?'gear':'gears'} left.`;}
 /** The short outcome in the polite announcement (CLIMB-008). */
 function climbOutcome(sel){const n=sel.cards.length,s=n===1?'':'s';return sel.case==='meets'?`${n} suggested change${s}.`:sel.case==='closest'?`No change gets you to ${climbCadence} RPM. ${n===1?'Showing the closest option.':`Showing the ${n} closest options.`}`:sel.case==='lowEnough'?'No change needed.':'No suggested change.';}

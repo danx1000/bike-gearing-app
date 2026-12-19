@@ -480,20 +480,20 @@ async function load(address) {
     }
     // AT-082 verdicts and the TASK-005 / EXPL-013 sentence on the {label} card.
     const sentence = () => cd.getElementById("climbSentence"), verdict = () => cd.getElementById("climbOwnVerdict").textContent;
-    const S = [["easy", "Too hard", "Example Road Bike: too hard on a 5% climb at an easy effort. Your easiest gear needs about 47 RPM."],
-      ["steady", "Workable", "Example Road Bike: workable on a 5% climb at a steady effort. Your easiest gear needs about 65 RPM."],
+    const S = [["easy", "Too hard", "Example Road Bike: too hard on a 5% climb at an easy effort."],
+      ["steady", "Workable", "Example Road Bike: workable on a 5% climb at a steady effort."],
       ["hard", "Low enough", "Example Road Bike: low enough on a 5% climb at a hard effort. Your recommended gear is Small ring, gear 2 · 34 × 32 at about 77 RPM, with 1 easier gear left."]];
     S.forEach(([v, want, text], i) => { pick(v);
       check(verdict() === want && !sentence().hidden && sentence().textContent === text, `E${i + 1}, EXPL-013: ${want}; "${sentence().textContent}"`); });
     // EXPL-013 (amended): "an" before 8, 8.5, 11, 11.5, 18 and 18.5%; "a" otherwise. Half steps show as 5.5%.
     const g = cd.getElementById("climbGrade"), setGrade = (x) => { g.value = String(x); g.dispatchEvent(new cw.Event("input", { bubbles: true })); return sentence().textContent; };
     const grades = [0, 0.5, 1, 5.5, 8, 8.5, 10, 11, 11.5, 12, 18, 18.5, 19, 20];
-    const articles = grades.map((x) => (setGrade(x).match(new RegExp(` on (an?) ${String(x).replace(".", "\\.")}% climb at a hard effort\\. `)) || [])[1]);
+    const articles = grades.map((x) => (setGrade(x).match(new RegExp(` on (an?) ${String(x).replace(".", "\\.")}% climb at a hard effort\\.`)) || [])[1]);
     setGrade(5);
     check(JSON.stringify(articles) === JSON.stringify(grades.map((x) => [8, 8.5, 11, 11.5, 18, 18.5].includes(x) ? "an" : "a")),
       `EXPL-013: "${grades.map((x, i) => `${articles[i]} ${x}%`).join('", "')}"`);
     pick("watts");
-    check(/^Example Road Bike: (low enough|workable|too hard) on a 5% climb at 180 W\. /.test(sentence().textContent), `EXPL-013: Enter watts says "at 180 W" ("${sentence().textContent}")`);
+    check(/^Example Road Bike: (low enough|workable|too hard) on a 5% climb at 180 W\./.test(sentence().textContent), `EXPL-013: Enter watts says "at 180 W" ("${sentence().textContent}")`);
     check(!cd.getElementById("climbPowerField").hidden && cd.getElementById("climbPower").value === "180" && /^180 W is .+ on a sustained climb\.$/.test(cd.getElementById("climbPowerMsg").textContent) && near(cev("climbPower()"), 180, 1e-9),
       `AT-082: Enter watts reveals the power field (180 W) and the CLIMB-003 message ("${cd.getElementById("climbPowerMsg").textContent}")`);
     pick("steady");
@@ -566,13 +566,16 @@ async function load(address) {
     for (const [id, effort, g, verdict, lowest, want] of CL) {
       pick(effort); grade(g);
       const o = own(), got = alts();
-      const okOwn = o.head === "Example Road Bike" && o.verdict === verdict && o.facts[2] === lowest && (id !== "CL3" || o.facts[0] === "Small ring, gear 2 · 34 × 32 at about 77 RPM");
+      const ownArt = cd.querySelector("#climbCards > li article"), rec = cd.getElementById("climbOwnRec");
+      const okOwn = o.head === "Example Road Bike" && o.verdict === verdict && cd.getElementById("climbHeadlineNum").textContent === lowest && ownArt.textContent.split(lowest).length === 2
+        && (id === "CL3" ? JSON.stringify(o.facts) === JSON.stringify(["Small ring, gear 2 · 34 × 32 at about 77 RPM", "1"]) && rec.hidden
+          : o.facts.length === 0 && !rec.hidden && rec.textContent === "Use your easiest gear: Small ring, gear 1 · 34 × 36");
       const okCards = got.length === want.length && want.every((w, i) => got[i].head === w[0] && got[i].change === w[1] && got[i].verdict === w[2] && got[i].facts[0] === w[3] && (w[4] === undefined || got[i].facts[1] === w[4])
         && got[i].note === NOTE && got[i].action === "Compare side by side" && got[i].links === 0);
       const easier = cd.getElementById("climbEasier"), easierHeads = [...easier.querySelectorAll("h3")].map((x) => x.textContent);
       const okCase = id === "CL3" ? !easier.hidden && !easier.open && JSON.stringify(easierHeads) === JSON.stringify([C51, C44]) : easier.hidden;
       const okExplain = (id === "CL4") === !cd.getElementById("climbExplain").hidden && cd.getElementById("climbNone").hidden;
-      check(okOwn && okCards && okCase && okExplain, `AT-081 ${id}: ${effort}, ${g}%: Example Road Bike ${o.verdict} (${o.facts[2]} in the lowest gear); cards ${got.map((c) => `${c.head} [${c.change}: ${c.verdict}, ${c.facts[0]}, ${c.facts[1]} left]`).join("; ") || "none"}`
+      check(okOwn && okCards && okCase && okExplain, `AT-081 ${id}: ${effort}, ${g}%: Example Road Bike ${o.verdict} (${lowest} in the easiest gear, said once; ${id === "CL3" ? o.facts[0] : rec.textContent}); cards ${got.map((c) => `${c.head} [${c.change}: ${c.verdict}, ${c.facts[0]}, ${c.facts[1]} left]`).join("; ") || "none"}`
         + (id === "CL3" ? `; See easier options (collapsed): ${easierHeads.join(", ")}` : "") + (id === "CL4" ? "; EXPL-008 shown" : ""));
     }
     check(cd.getElementById("climbExplain").textContent === "None of these changes gets you to 75 RPM. Even in its easiest gear, Example Road Bike needs about 43 RPM on this climb. Bigger rear sprockets, smaller chainrings, an easier effort, or a lower target cadence would help.",
@@ -652,6 +655,12 @@ async function load(address) {
       && liveSpeed.startsWith("Required cadence 73 RPM. At the same speed, an easier gear makes you pedal faster"),
       `UX-001/AT-032: Explore headline ${speedMode.slice(0, 2).join(" ")} (SPEED) and ${cadMode.slice(0, 2).join(" ")} (CADENCE); ratio and distance are secondary; the announcement opens with the headline and lesson`);
     hev("switchDrive()");
+    // Repeated text removed (v0.11 UX-001, SETUP-001): the Explore results name no weights (the summary line does); the read-only
+    // {label} card on Compare has no sequence status line, which stays in the Comparison Setup control group.
+    const resultsText = hd.querySelector("#understanding .results").textContent;
+    check(!hd.getElementById("resultWeight") && !/Rider \d+ (lb|kg) · Bike/.test(resultsText) && /^Rider 175 lb · Bike 22 lb · /.test(hd.querySelector("#understanding [data-settings]").textContent)
+      && !/sequence/.test(hd.getElementById("setupADetail").textContent) && /Front: 50\/34 teeth/.test(hd.getElementById("setupADetail").textContent) && /Verified sequence/.test(hd.getElementById("setupBDetail").textContent),
+      "UX-001/SETUP-001: no weights line in the Explore results; the {label} card detail has no status line; Comparison Setup keeps its own");
     // Plan a Climb: E2 and E3 headlines.
     hev("navigate('climb')");
     const head = () => hd.getElementById("climbHeadline").textContent;

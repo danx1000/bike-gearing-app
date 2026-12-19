@@ -1,8 +1,8 @@
 /**
  * Calculator layout on a phone (calculator spec v0.10 BIKE-004, AT-079, NAV-001): at 390 × 844 CSS px, with the
  * Your bike bar in its default state, each task's first input sits inside the first screenful. At 375 × 667
- * (a smaller phone; Daniel's addition) all three must too. Below 600 px Compare Bikes shows the Comparison card
- * before the read-only summary card (FUNC-014), in DOM order as well as on screen.
+ * (a smaller phone; Daniel's addition) all three must too. Compare Bikes shows the {label} card first at every width
+ * (v0.11 FUNC-014, AT-091), as two lines below 600 px.
  * The calculator row (v0.11 AT-059, AT-070) is one row at 320 to 1440 px with short labels below 1024 px and a More menu.
  * From 1024 px each task is two columns, 40% inputs and 60% results (v0.11 LAYOUT-001, AT-086).
  * Also reports, without failing, how tall the bar is when expanded with its full control group
@@ -16,7 +16,7 @@ const W = 390, H = 844;
 // Viewports, and the tasks whose first input must fit there (the rest are reported).
 const VIEWPORTS = [[390, 844, ["Explore Gears", "Compare Bikes", "Plan a Climb"]], [375, 667, ["Explore Gears", "Compare Bikes", "Plan a Climb"]]];
 // Task route and the first input that task asks for (TASK-003).
-const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "setupB", "Compare Bikes"], ["#/climb", "climbGrade", "Plan a Climb"]];
+const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "compareGearA", "Compare Bikes"], ["#/climb", "climbGrade", "Plan a Climb"]];
 
 (async () => {
   const problem = browserProblem();
@@ -129,12 +129,25 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
       const wide = await chrome.evaluate("[...document.querySelectorAll('.result-strip')].every(s=>getComputedStyle(s).display==='none')");
       check(still === "0s" && wide, `LAYOUT-002: no strip at 1024 px; under reduced motion it appears without a fade (${still})`);
     }
-    // FUNC-014: the Comparison card comes first below 600 px, the {label} card first from 600 px.
-    for (const w of [599, 600]) {
-      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: H, deviceScaleFactor: 1, mobile: true });
+    // AT-091, FUNC-014, CMP-S01 (v0.11): the {label} card comes first at every width, in visual, reading and focus order. Below
+    // 600 px it is two lines (label and compact form, then the full-width Selected gear dropdown with its label) with no hint or
+    // detail; PWR messages sit in a row under the table, labeled by bike, not in its cells. The Comparison Setup preset
+    // dropdown is inside the first two screenfuls.
+    for (const [w, h] of [[375, 667], [390, 844], [600, 844]]) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true });
       await chrome.open(base + "#/compare");
-      const first = await chrome.evaluate(`document.querySelector('#compare .compare-grid > section h2').id`);
-      check(first === (w < 600 ? "setupBHead" : "setupAHead"), `FUNC-014: at ${w} px the first Compare card is ${first === "setupBHead" ? "Comparison Setup" : "the {label} summary"}`);
+      const r = await chrome.evaluate(`(()=>{const R=e=>e.getBoundingClientRect(),vis=e=>e&&e.getClientRects().length>0,q=s=>document.querySelector(s),own=q('#setupAHead').closest('section'),other=q('#setupBHead').closest('section');
+        const mid=e=>Math.round(R(e).top+R(e).height/2),sel=q('#compareGearA'),body=R(own);
+        const focus=[...document.querySelectorAll('#compare input,#compare select,#compare button')].filter(vis);
+        const cells=[...document.querySelectorAll('#scenarioBody .pwr')],row=[...document.querySelectorAll('#comparePwrRow .pwr-item')];
+        return {first:own.compareDocumentPosition(other)&Node.DOCUMENT_POSITION_FOLLOWING?true:false,above:R(own).bottom<=R(other).top+1,focusFirst:focus[0]&&own.contains(focus[0]),
+          line1:vis(q('#setupACompact'))&&mid(q('#setupAHead'))-mid(q('#setupACompact'))<8&&q('#setupACompact').textContent==='50/34 · 11–36',noDetail:!vis(q('#setupAHint'))&&!vis(q('#setupADetail')),
+          full:R(sel).width>=body.width-40&&vis(q('label[for="compareGearA"]'))&&R(sel).top>R(q('#setupAHead')).bottom,
+          pwrCells:cells.filter(vis).length,pwrRow:row.filter(vis).map(e=>e.textContent),rowBelow:row.length?R(q('#comparePwrRow')).top>=R(q('#scenarioBody')).bottom:true,
+          presetBottom:Math.round(R(q('#setupB')).bottom+scrollY)}})()`);
+      if (w < 600) check(r.first && r.above && r.focusFirst && r.line1 && r.noDetail && r.full && r.pwrCells === 0 && r.pwrRow.length > 0 && r.rowBelow && r.presetBottom <= 2 * h,
+        `AT-091/FUNC-014/CMP-S01: at ${w} × ${h} the {label} card is first on screen, in the page and in focus order; two lines with "50/34 · 11–36" beside the label and the dropdown full width; no hint or detail; PWR messages below the table (${r.pwrRow.join(" | ")}), none in cells; Comparison Setup preset ends at ${r.presetBottom} px (within ${2 * h})`);
+      else check(r.first && r.above && r.focusFirst && r.pwrCells > 0 && r.pwrRow.length === 0, `FUNC-014/CMP-S01: at ${w} px the {label} card is still first; PWR messages are in the table cells`);
     }
     // AT-059, NAV-001, NAV-004, TASK-002 (v0.11): at each width the calculator row is one row that neither wraps nor scrolls;
     // short task labels below 1024 px and full ones from 1024; How gears work inline from 600 px and in More below 600;

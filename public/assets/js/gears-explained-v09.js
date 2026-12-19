@@ -1094,7 +1094,7 @@ function renderCombined(A,B){
 }
 function renderCompare(){if(!state.comparison)return;state.comparison.A=state.active;
  const {A,B}=state.comparison,a=A.data,b=B.data,sa=summarize(a),sb=summarize(b);
- if($('setupA'))fillPresetPicker($('setupA'),A);fillPresetPicker($('setupB'),B);renderWheelLines();$('setupADetail').textContent=describe(a);$('setupBDetail').textContent=describe(b);
+ if($('setupA'))fillPresetPicker($('setupA'),A);fillPresetPicker($('setupB'),B);renderWheelLines();$('setupADetail').textContent=describe(a);$('setupACompact').textContent=compactSetup(a);$('setupBDetail').textContent=describe(b);
  const rows=[['Lowest distance per pedal turn',distance(sa.minDev),distance(sb.minDev)],['Highest distance per pedal turn',distance(sa.maxDev),distance(sb.maxDev)],['Gear range',Math.round(sa.range)+'%',Math.round(sb.range)+'%'],['Lowest gear ratio',sa.min.toFixed(2),sb.min.toFixed(2)]];
  $('compareBody').replaceChildren();rows.forEach(values=>{const tr=el('tr'),th=el('th',values[0]);th.scope='row';tr.append(th,el('td',values[1]),el('td',values[2]));$('compareBody').append(tr);});
  renderCompareHeadline(sa,sb);
@@ -1311,9 +1311,7 @@ function installV07(){
  $('targetContext').addEventListener('change',()=>{targetEnabled=$('targetContext').checked;renderMain();renderCompare();});$('editTarget').addEventListener('click',()=>{navigate('climb');$('climbPower').focus();});
  // Share settings removed from the header (interim; FUNC-011 deferred to the redesign). ?state= links still load (loadShared).
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>syncDrivetrain(activeCalculation()));
- // FUNC-014: below 600 px the Comparison card comes before the read-only {label} card. The card moves in the DOM, not only on screen, so focus order matches what is shown.
- const narrowCompare=matchMedia('(max-width: 599.98px)'),placeCompareCards=()=>{const a=$('setupAHead').closest('section'),b=$('setupBHead').closest('section'),grid=a.parentElement;grid.prepend(narrowCompare.matches?b:a);};
- placeCompareCards();narrowCompare.addEventListener('change',placeCompareCards);
+ // FUNC-014 (v0.11): the {label} card comes first at every width, in the page order itself, so nothing moves it.
  $('motionToggle').addEventListener('click',()=>{motionPaused=!motionPaused;syncDrivetrain(activeCalculation());});
  document.addEventListener('visibilitychange',()=>syncDrivetrain(activeCalculation()));
 }
@@ -1427,10 +1425,12 @@ function renderScenario(ca,cb){
  const sgn=(x,d,u)=>{const r=Number(x.toFixed(d));return Math.abs(r)<Math.pow(10,-d)/2?`0${u}`:(r>0?'+':'−')+Math.abs(r).toFixed(d)+u;};
  const speedU=state.units==='imperial'?' mph':' km/h',sv=v=>state.units==='imperial'?v/.44704:v*3.6;
  const rows=[['Gear ratio',ca.ratio.toFixed(2),cb.ratio.toFixed(2),''],['Distance per pedal turn',distance(ca.dev),distance(cb.dev),''],['Speed',roadSpeed(ca.v),roadSpeed(cb.v),sgn(sv(cb.v)-sv(ca.v),1,speedU)],[state.ride.grade<0?'Cadence to pedal at this speed':'Pedal cadence',Math.round(ca.cadence)+' RPM',Math.round(cb.cadence)+' RPM',sgn(Math.round(cb.cadence)-Math.round(ca.cadence),0,' RPM')],['Estimated power needed',Math.round(ca.pedal)+' W',Math.round(cb.pedal)+' W',sgn(Math.round(cb.pedal)-Math.round(ca.pedal),0,' W')]];
- $('scenarioBody').replaceChildren();
+ $('scenarioBody').replaceChildren();const pwrRow=[];
  rows.forEach((row,i)=>{const tr=el('tr'),th=el('th',row[0]);th.scope='row';const tdA=el('td',row[1]),tdB=el('td',row[2]);
-  if(i===4&&!targetEnabled){const ta=ca.v>0&&ca.wheel>0?powerTier(ca.pedal,state.ride.riderKg):null,tb=cb.v>0&&cb.wheel>0?powerTier(cb.pedal,state.ride.riderKg):null;if(ta)tdA.append(tierNode(ta,'small'));if(tb)tdB.append(tierNode(tb,'small'));}
+  if(i===4&&!targetEnabled){const ta=ca.v>0&&ca.wheel>0?powerTier(ca.pedal,state.ride.riderKg):null,tb=cb.v>0&&cb.wheel>0?powerTier(cb.pedal,state.ride.riderKg):null;if(ta)tdA.append(tierNode(ta,'small'));if(tb)tdB.append(tierNode(tb,'small'));
+   for(const [name,t] of [[bikeLabel(),ta],['Comparison Setup',tb]])if(t){const item=el('span',undefined,'pwr-item');item.append(el('strong',name+':'),' ',tierNode(t,'span'));pwrRow.push(item);}}
   tr.append(th,tdA,tdB,el('td',row[3]));$('scenarioBody').append(tr);});
+ $('comparePwrRow').replaceChildren(...pwrRow);
 }
 function renderCompareExtras(ca,cb){
  const input=$('compBike'),unit=state.units==='imperial'?'lb':'kg';$('compBikeLabel').textContent=`Bike weight (${unit})`;

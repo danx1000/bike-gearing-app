@@ -1542,10 +1542,12 @@ function compactSetup(p){return `${p.front.length>1?[...p.front].reverse().join(
 // BIKE-001 to BIKE-004: the Your bike bar. A one-line chip (label, compact setup, tire from 600 px, one button) that starts
 // collapsed at every width. From 600 px it expands in place; below 600 px its body moves into the full-screen "Your bike"
 // dialog and moves back when the dialog closes. The weights are not here (INPUT-007).
+// Below 420 px the button's example wording shortens to "Set up"; the button keeps its wording while the bar is open.
+const BIKE_SHORT_BUTTON=matchMedia('(max-width: 419.98px)');BIKE_SHORT_BUTTON.addEventListener('change',()=>renderBikeBar());
 function renderBikeBar(){
  if(!$('yourBike'))return;
  const p=current(),q=presets[p.sourceId];$('bikeShort').replaceChildren(el('span',compactSetup(p),'bike-setup'),el('span',` · ${tireLabel(p)}`,'bike-tire'));$('bikeDetail').textContent=describe(p);
- const inDialog=$('bikeDialog').open;$('bikeBody').hidden=!bikeExpanded;const t=$('bikeToggle');t.setAttribute('aria-expanded',String(bikeExpanded));t.textContent=state.labelOrigin==='example'?'Set up my bike':'Change';
+ const inDialog=$('bikeDialog').open;$('bikeBody').hidden=!bikeExpanded;const t=$('bikeToggle');t.setAttribute('aria-expanded',String(bikeExpanded));t.textContent=state.labelOrigin==='example'?(BIKE_SHORT_BUTTON.matches?'Set up':'Set up my bike'):'Change';
  $('bikeNotice').hidden=state.labelOrigin==='user';$('bikeNoticeText').textContent=`We’re using an example ${(q?q.category:'Road').toLowerCase()} bike. Set up your bike to get answers about yours.`;
  if(!inDialog&&$('bikeBody').parentElement!==$('yourBike'))$('yourBike').append($('bikeBody'));
 }

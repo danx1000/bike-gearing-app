@@ -122,7 +122,9 @@ details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}summary
 /* Your bike bar (BIKE-001 to BIKE-004): a one-line chip, at most 56 px tall, that adds at most 72 px with its margins.
    From 600 px it expands in place; below 600 px its contents open in the full-screen "Your bike" dialog. */
 .your-bike{max-width:1140px;margin:6px auto 10px;padding:4px 4px 4px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.bike-line{display:flex;align-items:center;gap:6px 14px;min-height:44px}.bike-label{margin:0;font-weight:800;white-space:nowrap}.bike-short{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:.92rem}.bike-toggle{flex:none;width:auto;white-space:nowrap}
+/* One line that never wraps: the compact gearing never shrinks; the tire size gives way first, then the label takes an ellipsis.
+   #bikeShort is display:contents so its two spans are flex items of the line. Below 420 px the button reads "Set up" (renderBikeBar). */
+.bike-line{display:flex;align-items:center;gap:6px 14px;min-height:44px}.bike-label{flex:0 1 auto;min-width:0;margin:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bike-short{display:contents;color:var(--muted);font-size:.92rem}.bike-setup,.bike-tire{white-space:nowrap;color:var(--muted);font-size:.92rem}.bike-setup{flex:none}.bike-tire{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:-9px}.bike-toggle{flex:none;width:auto;white-space:nowrap;margin-left:auto}
 @media(max-width:599px){.your-bike{padding-left:12px}.bike-tire{display:none}.bike-line{gap:6px 10px}}
 .your-bike .bike-body{margin:10px 10px 10px 0}.bike-body[hidden],.bike-notice[hidden]{display:none}.bike-notice{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}.bike-notice p{margin:0;flex:1 1 20rem}.bike-notice button{width:auto}
 .bike-body .setup-choice{max-width:46rem}.setup-choice>.bike-detail{grid-column:1/-1;margin:4px 0 0}

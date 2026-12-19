@@ -42,6 +42,21 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
         else console.log(`  (info) ${msg}; ${r.bottom <= vh ? "inside" : "outside"} the first ${vh} px (reported, not required)`);
       }
     }
+    // BIKE-003 (v0.11 review): the chip stays one line at 320, 375 and 390 px with the longest example labels. Below 420 px
+    // the button reads "Set up"; the label takes an ellipsis before the compact form, which is never cut.
+    for (const w of [320, 375, 390]) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: H, deviceScaleFactor: 1, mobile: true });
+      for (const preset of ["road-2x12-5034-hg710", "mtb-1x12-32-1051"]) {
+        await chrome.open(base + "#/explore");
+        const r = await chrome.evaluate(`(()=>{installActive(makePreset(${JSON.stringify(preset)}));renderLabels();
+          const q=s=>document.querySelector(s),R=e=>e.getBoundingClientRect(),line=q('.bike-line'),lab=q('#setupTitle'),set=q('.bike-setup'),btn=q('#bikeToggle');
+          const vis=[...line.querySelectorAll('#setupTitle, .bike-setup, .bike-tire, #bikeToggle')].filter(e=>e.getClientRects().length);
+          return {label:lab.textContent,setup:set.textContent,whole:set.scrollWidth<=set.clientWidth+0.5&&R(set).right<=R(btn).left,btn:btn.textContent,
+            oneLine:new Set(vis.map(e=>Math.round(R(e).top+R(e).height/2))).size===1,fits:line.scrollWidth<=line.clientWidth&&R(btn).right<=R(q('#yourBike')).right,h:Math.round(R(q('#yourBike')).height)}})()`);
+        check(r.oneLine && r.fits && r.whole && r.btn === "Set up" && r.h <= 56,
+          `BIKE-003: at ${w} px "${r.label}" stays one line (${r.h} px) with "${r.setup}" whole and the button reading "${r.btn}"`);
+      }
+    }
     // FUNC-014: the Comparison card comes first below 600 px, the {label} card first from 600 px.
     for (const w of [599, 600]) {
       await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: H, deviceScaleFactor: 1, mobile: true });

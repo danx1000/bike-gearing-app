@@ -3,6 +3,7 @@
  * Your bike bar in its default state, each task's first input sits inside the first screenful. At 375 × 667
  * (a smaller phone; Daniel's addition) all three must too. Below 600 px Compare Bikes shows the Comparison card
  * before the read-only summary card (FUNC-014), in DOM order as well as on screen.
+ * The calculator row (v0.11 AT-059, AT-070) is one row at 320 to 1440 px with short labels below 1024 px and a More menu.
  * Also reports, without failing, how tall the bar is when expanded with its full control group
  * (and with the wheel/tire choice open), since a user who expands it chooses to push the screen down.
  * Builds the site fresh and serves it like preview:cf, in the installed headless Chrome.
@@ -45,14 +46,26 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
       const first = await chrome.evaluate(`document.querySelector('#compare .compare-grid > section h2').id`);
       check(first === (w < 600 ? "setupBHead" : "setupAHead"), `FUNC-014: at ${w} px the first Compare card is ${first === "setupBHead" ? "Comparison Setup" : "the {label} summary"}`);
     }
-    // AT-059, NAV-004: at 320 and 390 px the task selector is one row that scrolls sideways, the selected task is fully in view, and targets are 44 px.
-    for (const w of [320, 390]) {
+    // AT-059, NAV-001, NAV-004, TASK-002 (v0.11): at each width the calculator row is one row that neither wraps nor scrolls;
+    // short task labels below 1024 px and full ones from 1024; How gears work inline from 600 px and in More below 600;
+    // 44 px targets; the selected task has the THEME-004 3 px border. AT-070: More lists its items in order.
+    for (const w of [320, 390, 768, 1024, 1440]) {
       await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: H, deviceScaleFactor: 1, mobile: true });
       await chrome.open(base + "#/explore");
-      const s = await chrome.evaluate(`(()=>{const nav=document.querySelector('.calc-row nav'),a=[...nav.querySelectorAll('a')],tops=new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))),cur=nav.querySelector('a[aria-current="page"]').getBoundingClientRect(),n=nav.getBoundingClientRect();
-        return {rows:tops.size,minH:Math.min(...a.map(x=>x.getBoundingClientRect().height)),visible:cur.left>=n.left-1&&cur.right<=n.right+1,scrolls:getComputedStyle(nav).overflowX,pageScroll:document.documentElement.scrollWidth>innerWidth}})()`);
-      check(s.rows === 1 && s.minH >= 44 && s.visible && /auto|scroll/.test(s.scrolls) && !s.pageScroll,
-        `AT-059: at ${w} px the task selector is one row (${s.rows}), scrolls sideways, keeps the selected task in view, and its targets are at least 44 px (${Math.round(s.minH)} px); the page itself doesn't scroll sideways`);
+      const s = await chrome.evaluate(`(()=>{const row=document.querySelector('.calc-row .bar'),vis=x=>x.getClientRects().length>0,r=x=>x.getBoundingClientRect(),
+        items=[...row.querySelectorAll('nav a, .bar > a, #moreButton')].filter(vis),nav=row.querySelector('nav'),cur=nav.querySelector('a[aria-current="page"]');
+        const mids=new Set(items.map(x=>Math.round((r(x).top+r(x).bottom)/2))),inside=items.every(x=>r(x).left>=0&&r(x).right<=innerWidth+0.5);
+        const labels=[...nav.querySelectorAll('a')].map(a=>a.innerText.trim());
+        document.getElementById('moreButton').click();const panel=[...document.querySelectorAll('#morePanel > a, #morePanel > select, #morePanel > button')].filter(vis).map(x=>x.id||x.textContent.trim());
+        document.getElementById('moreButton').click();
+        return {rows:mids.size,inside,noScroll:nav.scrollWidth<=nav.clientWidth&&row.scrollWidth<=row.clientWidth&&document.documentElement.scrollWidth<=innerWidth,
+          minW:Math.min(...items.map(x=>r(x).width)),minH:Math.min(...items.map(x=>r(x).height)),labels,howInline:items.some(x=>x.classList.contains('how-wide')),panel,
+          border:parseFloat(getComputedStyle(cur).borderTopWidth),current:cur.innerText.trim()}})()`);
+      const labels = w >= 1024 ? ["Make climbing easier", "Compare two setups", "Explore my gears"] : ["Climb", "Compare", "Explore"];
+      const panel = [...(w < 600 ? ["How gears work"] : []), "All tasks", "units", "themeToggle", "reset"];
+      check(s.rows === 1 && s.inside && s.noScroll && s.minW >= 44 && s.minH >= 44 && JSON.stringify(s.labels) === JSON.stringify(labels) && s.howInline === (w >= 600)
+        && JSON.stringify(s.panel) === JSON.stringify(panel) && s.border >= 3 && s.current === labels[2],
+        `AT-059/AT-070: at ${w} px the calculator row is one row (${s.rows}) with no wrapping or sideways scroll, targets at least 44 × 44 (${Math.round(s.minW)} × ${Math.round(s.minH)}), labels ${s.labels.join(" / ")}, How gears work ${s.howInline ? "inline" : "in More"}, More holds ${s.panel.join(", ")}, selected "${s.current}" with a ${s.border} px border`);
     }
     await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: true });
     // Informational: the expanded bar with the full control group, and with the wheel/tire radios open.

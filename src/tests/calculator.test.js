@@ -138,14 +138,27 @@ async function load(address) {
   d.dispatchEvent(new a.dom.window.KeyboardEvent("keydown", { key: "Escape" }));
   check(opened && menuBtn.getAttribute("aria-expanded") === "false" && !menuNav.classList.contains("open") && d.activeElement === menuBtn,
     "NAV-001: the Menu button opens the site menu, and Escape closes it and returns focus to the button");
+  // NAV-001 (v0.11): the row holds the task control, How gears work, and More; More holds How gears work (shown below 600 px),
+  // All tasks, Units, Theme and Reset, in that order. No Home button, no second logo.
   const row = d.querySelector(".calc-row");
-  const rowItems = [...row.querySelectorAll("nav a, .utilities > *")].map((x) => x.id || x.getAttribute("href"));
+  const rowItems = [...row.querySelectorAll("nav a, .bar > a, #moreButton, #morePanel > :not(label)")].map((x) => x.id || x.getAttribute("href"));
   check(row && row.previousElementSibling === siteHeader && !row.querySelector(".brand, svg.logo, .logo-dark")
-    && JSON.stringify(rowItems) === JSON.stringify(["#/climb", "#/compare", "#/explore", "#/", "#/gears", "/", "units", "themeToggle", "reset"]),
-    "NAV-001: the calculator row holds the task strip, How gears work, Home, Units, Theme, Reset, with no second logo (" + rowItems.join(", ") + ")");
-  const home = d.querySelector(".utilities a.home-link");
-  check(home && home.getAttribute("href") === "/" && home.textContent.trim() === "Home" && home.querySelector("svg[aria-hidden='true']"),
-    "Home link goes to / with a house icon and visible text");
+    && JSON.stringify(rowItems) === JSON.stringify(["#/climb", "#/compare", "#/explore", "#/gears", "moreButton", "#/gears", "#/", "units", "themeToggle", "reset"]),
+    "NAV-001/AT-070: the calculator row holds the task control, How gears work and More; More holds How gears work, All tasks, Units, Theme, Reset; no second logo (" + rowItems.join(", ") + ")");
+  check(!row.querySelector('a[href="/"]') && !d.querySelector(".home-link") && !/Home/.test(row.textContent), "NAV-001/AT-070: no Home button in the calculator row (the site logo and menu lead home)");
+  const taskLabels = [...row.querySelectorAll("nav a.task")].map((x) => [x.querySelector(".long").textContent, x.querySelector(".short").textContent]);
+  check(JSON.stringify(taskLabels) === JSON.stringify([["Make climbing easier", "Climb"], ["Compare two setups", "Compare"], ["Explore my gears", "Explore"]]) && row.querySelectorAll("nav a").length === 3,
+    "TASK-002: three task links in TASK-001 order, with full labels and short labels (Climb, Compare, Explore), and nothing else in the task control");
+  {
+    const more = d.getElementById("moreButton"), panel = d.getElementById("morePanel"), state = () => [more.getAttribute("aria-expanded"), panel.hidden];
+    const closed0 = JSON.stringify(state()) === '["false",true]';
+    more.click(); const opened = JSON.stringify(state()) === '["true",false]';
+    d.dispatchEvent(new a.dom.window.KeyboardEvent("keydown", { key: "Escape" }));
+    const esc = JSON.stringify(state()) === '["false",true]' && d.activeElement === more;
+    more.click(); more.click(); const second = JSON.stringify(state()) === '["false",true]' && d.activeElement === more;
+    more.click(); panel.querySelector('a[href="#/"]').click(); const chose = JSON.stringify(state()) === '["false",true]' && d.activeElement === more;
+    check(closed0 && opened && esc && second && chose, "NAV-001: More starts closed, opens with aria-expanded, and Escape, a second press, or choosing an item closes it and returns focus to More");
+  }
   check(!d.querySelector('.calc-row a[href="/gears/"]'), "no separate Gears link in the calculator row (the site menu carries Gears)");
   check(!d.getElementById("shareButton") && !d.getElementById("shareDialog"), "no Share button or share dialog");
   // Footer: only pages that exist (all five now, with /gears/ built)
@@ -364,10 +377,13 @@ async function load(address) {
       && sd.querySelector(".start-gears a").textContent === "New to gears? See how they work" && sd.querySelector(".start-gears a").getAttribute("href") === "#/gears"
       && sd.getElementById("yourBike").compareDocumentPosition(sd.getElementById("start")) & 4,
       "AT-078/TASK-001: start screen heading, three task cards in order with exact titles, descriptions and destinations, the Gears Explained link, and the Your bike bar above");
-    const nav = [...sd.querySelectorAll(".calc-row nav a")].map((a) => [a.textContent, a.getAttribute("href"), a.className]);
-    check(JSON.stringify(nav) === JSON.stringify([["Make climbing easier", "#/climb", "task"], ["Compare two setups", "#/compare", "task"], ["Explore my gears", "#/explore", "task"], ["All tasks", "#/", "text-link"], ["How gears work", "#/gears", "text-link"]]),
-      "AT-031/TASK-002: task selector in TASK-001 order, then All tasks and How gears work as links");
-    const go = (mode) => { sd.querySelector(`.calc-row nav a[data-mode="${mode}"]`).click(); return [shown().join(), sd.title, (sd.querySelector('.calc-row nav a[aria-current="page"]') || {}).textContent || "", (sd.querySelector(`#${mode} h1`) || {}).textContent]; };
+    const nav = [...sd.querySelectorAll(".calc-row nav a")].map((a) => [a.querySelector(".long").textContent, a.getAttribute("href"), a.className]);
+    const how = sd.querySelector(".calc-row .bar > a.text-link");
+    check(JSON.stringify(nav) === JSON.stringify([["Make climbing easier", "#/climb", "task"], ["Compare two setups", "#/compare", "task"], ["Explore my gears", "#/explore", "task"]])
+      && how && how.textContent === "How gears work" && how.getAttribute("href") === "#/gears" && !how.closest("nav"),
+      "AT-031/TASK-002: task control in TASK-001 order; How gears work is a text link outside it, not a task");
+    // Tasks from the task control; Gears Explained from the How gears work link; the start screen from All tasks in More.
+    const go = (mode) => { sd.querySelector(`.calc-row nav a[data-mode="${mode}"], .calc-row .bar > a[data-nav="${mode}"], #morePanel a[data-nav="${mode}"]`).click(); return [shown().join(), sd.title, ((sd.querySelector('.calc-row nav a[aria-current="page"] .long') || {}).textContent) || "", (sd.querySelector(`#${mode} h1`) || {}).textContent]; };
     const expect = { climb: ["climb", "Make Climbing Easier | BikesExplained", "Make climbing easier", "Make climbing easier"], compare: ["compare", "Compare Two Setups | BikesExplained", "Compare two setups", "Compare two setups"],
       understanding: ["understanding", "Explore My Gears | BikesExplained", "Explore my gears", "Explore my gears"], explained: ["explained", "How Gears Work | BikesExplained", "", "Gears Explained"], start: ["start", "Calculator | BikesExplained", "", "What do you want to figure out?"] };
     for (const [mode, e] of Object.entries(expect)) {

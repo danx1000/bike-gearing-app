@@ -1187,7 +1187,7 @@ function powerGuidance(c,ride,target,enabled){
 }
 function seedComparison(){if(!state.comparison){state.comparison={B:makePreset('mtb-1x12-32-1051'),bikeKg:state.ride.bikeKg};matchComparison();}if(state.comparison.bikeKg==null)state.comparison.bikeKg=state.ride.bikeKg;state.comparison.A=state.active;}
 function matchComparison(){const B=state.comparison.B,g=closestGear(B.data,activeCalculation().dev);B.fi=g.fi;B.ri=g.ri;B.origin='match';}
-function setMode(mode){if(!SCREENS.includes(mode))return;const leaving=state.mode;if(leaving!==mode&&state.labelOrigin==='user'&&bikeExpanded){bikeExpanded=false;renderBikeBar();}if(leaving==='explained'&&mode!=='explained')leaveGX();state.mode=mode;for(const m of SCREENS)$(m).hidden=mode!==m;document.querySelectorAll('nav a[data-mode]').forEach(b=>{if(b.dataset.mode===mode&&b.classList.contains('task'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});/* NAV-001: only tasks show as selected */document.title=TITLES[mode];if(sideView)syncDrivetrain(activeCalculation());syncGXMotion();$('status').textContent='';if(mode==='compare'){seedComparison();renderCompare();}if(mode==='climb')renderClimb();if(mode==='explained')renderGX();scrollTabIntoView();}
+function setMode(mode){if(!SCREENS.includes(mode))return;const leaving=state.mode;if(leaving!==mode&&state.labelOrigin==='user'&&bikeExpanded){bikeExpanded=false;renderBikeBar();}if(leaving==='explained'&&mode!=='explained')leaveGX();state.mode=mode;for(const m of SCREENS)$(m).hidden=mode!==m;document.querySelectorAll('nav a[data-mode]').forEach(b=>{if(b.dataset.mode===mode&&b.classList.contains('task'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});/* NAV-001: only tasks show as selected */document.title=TITLES[mode];if(sideView)syncDrivetrain(activeCalculation());syncGXMotion();$('status').textContent='';if(mode==='compare'){seedComparison();renderCompare();}if(mode==='climb')renderClimb();if(mode==='explained')renderGX();}
 function resetActive(){
  state.labelOrigin='example';bikeExpanded=null;
  wheelOffer.active=wheelOffer.B=null;lastCustom.active=lastCustom.B=null;
@@ -1337,7 +1337,6 @@ function navigate(mode,opts={}){
  else window.scrollTo(0,0);
 }
 window.addEventListener('popstate',()=>{const m=routeMode(false);setMode(m);if(routeNotice){$('status').textContent=routeNotice;routeNotice='';}});
-function scrollTabIntoView(){const t=document.querySelector('nav a[aria-current="page"]');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'nearest'});}
 
 // ---------- gear identity (GEAR-004) ----------
 function gearId(p,fi,ri){
@@ -1706,6 +1705,18 @@ function syncGXMotion(){
  else if(gxWasPlaying&&!gxReduce())gxView.play();
 }
 
+// ---------- More menu (NAV-001): a disclosure holding How gears work (below 600 px), All tasks, Units, Theme, Reset ----------
+// Escape or a second press closes it and returns focus to More; choosing an item closes it too. A click outside closes it.
+function setMore(open,refocus){const b=$('moreButton');b.setAttribute('aria-expanded',String(open));$('morePanel').hidden=!open;if(!open&&refocus)b.focus();}
+function installMore(){
+ const b=$('moreButton'),panel=$('morePanel'),isOpen=()=>b.getAttribute('aria-expanded')==='true';
+ b.addEventListener('click',()=>setMore(!isOpen(),true));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){e.preventDefault();setMore(false,true);}});
+ document.addEventListener('click',e=>{if(isOpen()&&!e.target.closest('.more'))setMore(false,false);});
+ panel.addEventListener('click',e=>{if(e.target.closest('a,button'))setMore(false,true);});
+ $('units').addEventListener('change',()=>setMore(false,true));
+}
+
 function installV09(){
  applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');$('themeToggle').addEventListener('click',toggleTheme);
  for(const id of ['sortRing','sortRatio'])$(id).addEventListener('click',()=>{state.gearSort=id==='sortRatio'?'ratio':'ring';buildGearList();});
@@ -1713,6 +1724,7 @@ function installV09(){
  $('compBike').addEventListener('input',updateCompBike);
  for(const a of document.querySelectorAll('a[data-nav]'))a.addEventListener('click',e=>{e.preventDefault();navigate(a.dataset.nav,{focus:a.dataset.focus});});
  for(const a of document.querySelectorAll('nav a[data-mode]'))a.addEventListener('click',e=>{e.preventDefault();navigate(a.dataset.mode);});
+ installMore();
  $('gxFrontEasier').addEventListener('click',()=>gxShift(state.active.fi-1,state.active.ri));
  $('gxFrontHarder').addEventListener('click',()=>gxShift(state.active.fi+1,state.active.ri));
  $('gxRearEasier').addEventListener('click',()=>gxShift(state.active.fi,state.active.ri+1));

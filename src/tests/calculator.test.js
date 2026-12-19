@@ -469,6 +469,15 @@ async function load(address) {
       check(near(got.w, w, 0.05) && near(got.mph, mph, 0.05) && near(got.dev, dev, 0.005) && row[0] === gear && row[1] === Math.round(cad) + " RPM",
         `E${i + 1}: ${v} gives ${got.w.toFixed(1)} W, ${got.mph.toFixed(2)} mph, ${got.dev.toFixed(3)} m per pedal turn, ${row[0]} at ${row[1]} (spec ${w} W, ${mph} mph, ${dev} m, ${gear} at ${cad} RPM)`);
     });
+    // CLIMB-004, CLIMB-007, LAYOUT-001: the climbing speed line sits below the cards in the results column; the required
+    // distance per pedal turn is in the full table's caption, which sits below both columns.
+    {
+      const basis = cd.querySelector("#climb .climb-basis"), res = cd.getElementById("climbResult"), cap = cd.querySelector("#climbAll caption");
+      const want = JSON.parse(cev(`JSON.stringify({mph:roadSpeed(lastClimb.speed),dev:distance(lastClimb.dev)})`));
+      check(res.contains(basis) && res.lastElementChild === basis && basis.textContent === `At this effort you would climb at about ${want.mph}.`
+        && cap.textContent === `Recommended gear for each setup at your effort and target cadence. Distance needed per pedal turn: ${want.dev}.` && !res.contains(cd.getElementById("climbAll")),
+        `CLIMB-004/CLIMB-007: "${basis.textContent}" ends the results column; the table caption gives ${want.dev} per pedal turn`);
+    }
     // AT-082 verdicts and the TASK-005 / EXPL-013 sentence on the {label} card.
     const sentence = () => cd.getElementById("climbSentence"), verdict = () => cd.getElementById("climbOwnVerdict").textContent;
     const S = [["easy", "Too hard", "Example Road Bike: too hard on a 5% climb at an easy effort. Your easiest gear needs about 47 RPM."],

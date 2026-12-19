@@ -4,6 +4,7 @@
  * (a smaller phone; Daniel's addition) all three must too. Below 600 px Compare Bikes shows the Comparison card
  * before the read-only summary card (FUNC-014), in DOM order as well as on screen.
  * The calculator row (v0.11 AT-059, AT-070) is one row at 320 to 1440 px with short labels below 1024 px and a More menu.
+ * From 1024 px each task is two columns, 40% inputs and 60% results (v0.11 LAYOUT-001, AT-086).
  * Also reports, without failing, how tall the bar is when expanded with its full control group
  * (and with the wheel/tire choice open), since a user who expands it chooses to push the screen down.
  * Builds the site fresh and serves it like preview:cf, in the installed headless Chrome.
@@ -55,6 +56,24 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
             oneLine:new Set(vis.map(e=>Math.round(R(e).top+R(e).height/2))).size===1,fits:line.scrollWidth<=line.clientWidth&&R(btn).right<=R(q('#yourBike')).right,h:Math.round(R(q('#yourBike')).height)}})()`);
         check(r.oneLine && r.fits && r.whole && r.btn === "Set up" && r.h <= 56,
           `BIKE-003: at ${w} px "${r.label}" stays one line (${r.h} px) with "${r.setup}" whole and the button reading "${r.btn}"`);
+      }
+    }
+    // AT-086, LAYOUT-001 (v0.11): from 1024 px each task is an input column of 40% (at least 360 px) beside a 60% results
+    // column, in a container no wider than 1440 px; full tables, the Next row and the rest follow both columns. The results
+    // column is sticky exactly when it fits in the viewport with its 16 px offset. Below 1024 px the columns stack.
+    for (const [w, h] of [[1440, 900], [1280, 720], [1023, 768]]) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+      for (const [hash, id, name] of [["#/explore", "understanding", "Explore Gears"], ["#/compare", "compare", "Compare Bikes"], ["#/climb", "climb", "Plan a Climb"]]) {
+        await chrome.open(base + hash);
+        const r = await chrome.evaluate(`(()=>{const sec=document.getElementById(${JSON.stringify(id)}),R=e=>e.getBoundingClientRect(),cols=sec.querySelector('.task-cols'),i=sec.querySelector('.task-inputs'),res=sec.querySelector('.task-results'),main=R(document.querySelector('main'));
+          const after=[...sec.querySelector('.task').children].filter(e=>e!==cols&&R(e).height>0&&R(e).top>R(cols).top);
+          return {container:Math.round(main.width),pad:Math.round(R(i).left-main.left),inW:R(i).width,resW:R(res).width,side:Math.round(R(i).top)===Math.round(R(res).top)&&R(res).left>R(i).right,
+            below:after.length>0&&after.every(e=>R(e).top>=R(cols).bottom-1)&&!!sec.querySelector('.task-end')&&after.includes(sec.querySelector('.task-end')),
+            sticky:res.classList.contains('is-sticky')===(res.offsetHeight+16<=innerHeight)&&(getComputedStyle(res).position==='sticky')===res.classList.contains('is-sticky'),resH:Math.round(R(res).height),over:document.documentElement.scrollWidth>innerWidth}})()`);
+        const share = r.inW / (r.inW + r.resW);
+        if (w >= 1024) check(r.side && r.container <= 1440 && r.pad >= 24 && r.inW >= 360 && Math.abs(share - 0.4) < 0.02 && r.below && r.sticky && !r.over,
+          `AT-086/LAYOUT-001: ${name} at ${w} × ${h}: columns ${Math.round(r.inW)} / ${Math.round(r.resW)} px (${(share * 100).toFixed(0)}% inputs) in a ${r.container} px container with ${r.pad} px side padding; spanning content below both; results column ${r.resH} px, ${r.resH + 16 <= h ? "sticky" : "scrolls with the page"}`);
+        else check(!r.side && r.below && !r.over, `LAYOUT-001: ${name} at ${w} px is one column, inputs then results, with the spanning content after`);
       }
     }
     // FUNC-014: the Comparison card comes first below 600 px, the {label} card first from 600 px.

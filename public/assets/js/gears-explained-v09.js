@@ -1278,12 +1278,14 @@ function syncDrivetrain(c){
 function renderClimb(){if(!$('climb'))return;const active=document.activeElement?.id;for(const [id,val] of [['climbGrade',state.ride.grade],['climbPower',climbTarget],['climbCadence',climbCadence]])if(id!==active&&$(id).getAttribute('aria-invalid')!=='true')$(id).value=String(val);
  $('contextTargetLabel').textContent=`Compare with selected climbing target (${Math.round(climbPower())} W)`;
  for(const r of document.querySelectorAll('input[name="climbEffort"]'))r.checked=r.value===climbEffort;$('climbPowerField').hidden=climbEffort!=='watts';
- if(state.ride.grade<0){$('climbResult').hidden=true;$('climbError').textContent='Choose a grade from 0% to 20% for the climbing calculation.';return;}
+ if(state.ride.grade<0){showClimb(false);$('climbError').textContent='Choose a grade from 0% to 20% for the climbing calculation.';return;}
  if(![...document.querySelectorAll('#climb input')].some(i=>i.getAttribute('aria-invalid')==='true'))$('climbError').textContent='';
  try{const r=solveClimb(state.ride,climbPower(),climbCadence,[{p:current(),key:null}]);lastClimb=r;
- $('climbResult').hidden=false;$('climbSpeed').textContent=roadSpeed(r.speed);$('climbDevelopment').textContent=distance(r.dev);renderClimbCards(r);renderClimbTarget();
- }catch(e){$('climbResult').hidden=true;$('climbError').textContent=e.message;}
+ showClimb(true);$('climbSpeed').textContent=roadSpeed(r.speed);$('climbDevelopment').textContent=distance(r.dev);renderClimbCards(r);renderClimbTarget();
+ }catch(e){showClimb(false);$('climbError').textContent=e.message;}
 }
+/** The results column and the full table (CLIMB-007, below both columns) show or hide together. */
+function showClimb(on){$('climbResult').hidden=!on;$('climbAll').hidden=!on;}
 function updateClimb(id){try{const n=strictNumber($(id).value,...(id==='climbGrade'?[0,20]:id==='climbPower'?[50,500]:[60,90]));if(id==='climbGrade'){state.ride.grade=n;writeValue('grade',n);setError('grade','');}if(id==='climbPower')climbTarget=n;if(id==='climbCadence')climbCadence=n;$(id).setAttribute('aria-invalid','false');$('climbError').textContent='';renderMain();renderCompare();renderClimb();}catch(e){$(id).setAttribute('aria-invalid','true');$('climbError').textContent=e.message+' Results retain the last valid settings.';}}
 function nearOverlap(rows,i){return (i>0&&rows[i].ratio/rows[i-1].ratio-1<=.03)||(i<rows.length-1&&rows[i+1].ratio/rows[i].ratio-1<=.03);}
 
@@ -1730,6 +1732,12 @@ function installMore(){
  $('units').addEventListener('change',()=>setMore(false,true));
 }
 
+// LAYOUT-001: from 1024 px a task's results column sticks 16 px from the top of the viewport while it fits there;
+// a taller one scrolls with the page, so none of it is ever out of reach.
+const WIDE=matchMedia('(min-width: 1024px)');
+function fitResults(){for(const col of document.querySelectorAll('.task-results'))col.classList.toggle('is-sticky',WIDE.matches&&col.offsetHeight>0&&col.offsetHeight+16<=innerHeight);}
+function installResultsFit(){WIDE.addEventListener('change',fitResults);addEventListener('resize',fitResults);if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(fitResults);for(const col of document.querySelectorAll('.task-results'))ro.observe(col);}fitResults();}
+
 function installV09(){
  applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');$('themeToggle').addEventListener('click',toggleTheme);
  for(const id of ['sortRing','sortRatio'])$(id).addEventListener('click',()=>{state.gearSort=id==='sortRatio'?'ratio':'ring';buildGearList();});
@@ -1737,7 +1745,7 @@ function installV09(){
  $('compBike').addEventListener('input',updateCompBike);
  for(const a of document.querySelectorAll('a[data-nav]'))a.addEventListener('click',e=>{e.preventDefault();navigate(a.dataset.nav,{focus:a.dataset.focus});});
  for(const a of document.querySelectorAll('nav a[data-mode]'))a.addEventListener('click',e=>{e.preventDefault();navigate(a.dataset.mode);});
- installMore();
+ installMore();installResultsFit();
  $('gxFrontEasier').addEventListener('click',()=>gxShift(state.active.fi-1,state.active.ri));
  $('gxFrontHarder').addEventListener('click',()=>gxShift(state.active.fi+1,state.active.ri));
  $('gxRearEasier').addEventListener('click',()=>gxShift(state.active.fi,state.active.ri+1));

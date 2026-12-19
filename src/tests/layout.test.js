@@ -69,10 +69,13 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
           const after=[...sec.querySelector('.task').children].filter(e=>e!==cols&&R(e).height>0&&R(e).top>R(cols).top);
           return {container:Math.round(main.width),pad:Math.round(R(i).left-main.left),inW:R(i).width,resW:R(res).width,side:Math.round(R(i).top)===Math.round(R(res).top)&&R(res).left>R(i).right,
             below:after.length>0&&after.every(e=>R(e).top>=R(cols).bottom-1)&&!!sec.querySelector('.task-end')&&after.includes(sec.querySelector('.task-end')),
-            sticky:res.classList.contains('is-sticky')===(res.offsetHeight+16<=innerHeight)&&(getComputedStyle(res).position==='sticky')===res.classList.contains('is-sticky'),resH:Math.round(R(res).height),over:document.documentElement.scrollWidth>innerWidth}})()`);
+            sticky:res.classList.contains('is-sticky')===(res.offsetHeight+16<=innerHeight)&&(getComputedStyle(res).position==='sticky')===res.classList.contains('is-sticky'),resH:Math.round(R(res).height),over:document.documentElement.scrollWidth>innerWidth,
+            hl:(()=>{const b=R(sec.querySelector('.hl-num').closest('[id]'));return b.top>=0&&b.bottom<=innerHeight})(),
+            big:[...sec.querySelectorAll('*')].filter(e=>e.getClientRects().length&&parseFloat(getComputedStyle(e).fontSize)>=parseFloat(getComputedStyle(sec.querySelector('.hl-num')).fontSize)-0.5&&[...e.childNodes].some(n=>n.nodeType===3&&/\\d/.test(n.textContent))).map(e=>e.textContent.trim()),
+            second:parseFloat(getComputedStyle(sec.querySelector('.hl-num')).fontSize)}})()`);
         const share = r.inW / (r.inW + r.resW);
-        if (w >= 1024) check(r.side && r.container <= 1440 && r.pad >= 24 && r.inW >= 360 && Math.abs(share - 0.4) < 0.02 && r.below && r.sticky && !r.over,
-          `AT-086/LAYOUT-001: ${name} at ${w} × ${h}: columns ${Math.round(r.inW)} / ${Math.round(r.resW)} px (${(share * 100).toFixed(0)}% inputs) in a ${r.container} px container with ${r.pad} px side padding; spanning content below both; results column ${r.resH} px, ${r.resH + 16 <= h ? "sticky" : "scrolls with the page"}`);
+        if (w >= 1024) check(r.side && r.container <= 1440 && r.pad >= 24 && r.inW >= 360 && Math.abs(share - 0.4) < 0.02 && r.below && r.sticky && !r.over && r.hl && r.big.length === 1,
+          `AT-086/LAYOUT-001/THEME-006: ${name} at ${w} × ${h}: columns ${Math.round(r.inW)} / ${Math.round(r.resW)} px (${(share * 100).toFixed(0)}% inputs) in a ${r.container} px container with ${r.pad} px side padding; spanning content below both; results column ${r.resH} px, ${r.resH + 16 <= h ? "sticky" : "scrolls with the page"}; headline "${r.big.join(" | ")}" (${r.second} px, the only number that size) in view on load`);
         else check(!r.side && r.below && !r.over, `LAYOUT-001: ${name} at ${w} px is one column, inputs then results, with the spanning content after`);
       }
     }

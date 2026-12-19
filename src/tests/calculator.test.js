@@ -620,6 +620,49 @@ async function load(address) {
     C.dom.window.close();
   }
 
+  // Headlines (v0.11 THEME-006, LAYOUT-003, TASK-005, UX-001, CMP-S04, CALC-C01, CALC-C02, CALC-N04, EXPL-009, CLIMB-004; AT-089, AT-090)
+  {
+    const H = await load("/calculator/#/compare"), hw = H.dom.window, hd = hw.document, hev = (x) => hw.eval(x);
+    const easierB = "Comparison Setup has the easier lowest gear. Distance per pedal turn includes wheel size, so this holds even when the wheels differ.";
+    const J = [["J1", "mtb-1x12-32-1051", 27.097, -22.747, "Lowest gear: 27% easier on Comparison Setup · Top gear: 23% lower", easierB],
+      ["J2", "road-2x12-5034-r7100", -5.882, 0, "Lowest gear: 5.9% harder on Comparison Setup · Top gear: the same", "Example Road Bike has the easier lowest gear. Distance per pedal turn includes wheel size, so this holds even when the wheels differ."],
+      ["J3", "gravel-2x10-4630-hg500", 3.267, -4.743, "Lowest gear: 3.3% easier on Comparison Setup · Top gear: 4.7% lower", easierB]];
+    for (const [id, key, p, q, line, sentence] of J) {
+      hev(`seedComparison();state.comparison.B=makePreset('${key}');renderCompare();`);
+      const got = JSON.parse(hev("JSON.stringify(compareHeadline(summarize(state.comparison.A.data),summarize(state.comparison.B.data)))"));
+      const shown = hd.getElementById("compareLow").textContent + " · " + hd.getElementById("compareTop").textContent, said = hd.getElementById("compareLive").textContent;
+      check(Math.abs(got.p - p) <= 0.01 && Math.abs(got.q - q) <= 0.01 && shown === line && hd.getElementById("compareExplanation").textContent === sentence
+        && said.startsWith(line.replace(" · ", ". ") + ". " + sentence),
+        `AT-090 ${id}: p ${got.p.toFixed(3)}, q ${got.q.toFixed(3)} (TOL-010); "${shown}"; EXPL-009 "${sentence.split(".")[0]}."; the announcement reads them`);
+    }
+    hev("state.comparison.B=copy(state.active);renderCompare();");
+    check(hd.getElementById("compareLow").textContent === "Lowest gear: the same" && hd.getElementById("compareTop").textContent === "Top gear: the same" && hd.getElementById("compareExplanation").textContent === "Both have the same lowest gear.",
+      'CALC-N04, EXPL-009: identical setups read "Lowest gear: the same", "Top gear: the same", "Both have the same lowest gear."');
+    const res = hd.querySelector("#compare .task-results"), firstH2 = [...res.querySelectorAll("h2")][0];
+    check(res.firstElementChild.id === "compareHeadline" && firstH2.textContent === "Selected Gears Compared" && hd.querySelectorAll("#compare .hl-num").length === 1 && !hd.querySelector("#compareBody").closest("section").contains(hd.getElementById("compareExplanation")),
+      "CMP-S04: the headline opens the results column, above Selected Gears Compared, with one headline number; the sentence is no longer under the full-setup table");
+    // Explore Gears: cadence in SPEED mode, speed in CADENCE mode; ratio and distance at the secondary size.
+    hev("navigate('understanding')");
+    const ex = () => ["headlineLabel", "headlineValue", "enteredLabel", "enteredValue"].map((i) => hd.getElementById(i).textContent);
+    const speedMode = ex(); await new Promise((r) => setTimeout(r, 250)); const liveSpeed = hd.getElementById("liveResults").textContent;
+    hev("switchDrive()"); const cadMode = ex();
+    const sec = hd.querySelector("#understanding .secondary-results");
+    check(JSON.stringify(speedMode) === JSON.stringify(["Required cadence", "73 RPM", "Speed (you set this)", "7.0 mph"]) && JSON.stringify(cadMode) === JSON.stringify(["Speed at your cadence", "7.0 mph", "Cadence (you set this)", "73 RPM"])
+      && sec.contains(hd.getElementById("ratio")) && sec.contains(hd.getElementById("dev")) && hd.querySelectorAll("#understanding .hl-num").length === 1
+      && liveSpeed.startsWith("Required cadence 73 RPM. At the same speed, an easier gear makes you pedal faster"),
+      `UX-001/AT-032: Explore headline ${speedMode.slice(0, 2).join(" ")} (SPEED) and ${cadMode.slice(0, 2).join(" ")} (CADENCE); ratio and distance are secondary; the announcement opens with the headline and lesson`);
+    hev("switchDrive()");
+    // Plan a Climb: E2 and E3 headlines.
+    hev("navigate('climb')");
+    const head = () => hd.getElementById("climbHeadline").textContent;
+    const e2 = head(); hev("climbEffort='hard';renderClimb()"); const e3 = head(); hev("climbEffort='steady';renderClimb()");
+    const card = hd.querySelector("#climbCards article.own"), order = [...card.children].map((e) => e.id || e.tagName);
+    check(e2 === "65 RPM in your easiest gear Target 75 RPM" && e3 === "87 RPM in your easiest gear Target 75 RPM" && order.indexOf("climbHeadline") === order.indexOf("climbOwnVerdict") + 1
+      && hd.querySelectorAll("#climb .hl-num").length === 1,
+      `AT-089/CLIMB-004: E2 headline "${e2}", E3 "${e3}", right after the verdict`);
+    H.dom.window.close();
+  }
+
   // Home forwarding script
   const code = fs.readFileSync(path.join(PUBLIC, "assets/js/forward-calculator.js"), "utf8");
   const forward = (search, hash) => {

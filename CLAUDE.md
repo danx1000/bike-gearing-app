@@ -26,7 +26,9 @@
 - Brand name is always "BikesExplained" (capital B and E).
 - Dark theme is the calculator's default only. Content pages follow the device setting.
 - The calculator shows the site header (logo and site menu), then its own row, in order:
-  Task strip, How gears work, Home, Units, Theme, Reset.
+  the task control, "How gears work" (600 px and wider), then a More menu holding
+  How gears work (below 600 px), All tasks, Units, Theme, Reset. No Home button
+  (the site logo and site menu lead home).
 - Site copy: no em dashes, plain language for beginners.
 - Layout: page container 72rem. Text (paragraphs, lists, headings) keeps a 46rem
   measure, left-aligned. Tables, card grids, photos and checklists use the full
@@ -61,8 +63,8 @@
 - docs/ holds specifications. Not built, not served.
 - docs/BikesExplained_Full_Site_Specification_v5.0.md is the site authority:
   architecture, page content, and ARCH requirement IDs.
-- docs/Bike_Gearing_Phase_1_Calculation_and_Functional_Specification_v0.10.md
-  is the calculator authority. v0.9 is superseded and kept for history.
+- docs/Bike_Gearing_Phase_1_Calculation_and_Functional_Specification_v0.11.md
+  is the calculator authority. v0.10 and v0.9 are superseded and kept for history.
   Its Section 10 fixtures are the reference for engine tests.
 - Where the two specs conflict, the site spec decides, except for calculator
   formulas, test vectors, and acceptance tests, where the calculator spec decides.

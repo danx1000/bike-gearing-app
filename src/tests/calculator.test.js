@@ -183,14 +183,35 @@ async function load(address) {
   }
   // AT-079, BIKE-001 and BIKE-002: one bar, outside the screens, holds the bike; the screens have no setup controls of their own
   const bar = d.getElementById("yourBike");
-  check(bar && d.querySelectorAll("#yourBike").length === 1 && bar.parentElement.id === "main" && !bar.parentElement.closest("section") &&["preset", "editCustom", "presetWheel", "bikeDetail", "rider", "bike", "thisIsMyBike"].every((id) => bar.contains(d.getElementById(id)))
+  check(bar && d.querySelectorAll("#yourBike").length === 1 && bar.parentElement.id === "main" && !bar.parentElement.closest("section") &&["preset", "editCustom", "presetWheel", "bikeDetail", "thisIsMyBike"].every((id) => bar.contains(d.getElementById(id))) && !bar.querySelector("input")
     && bar.querySelector("details.identify") && !["setupA", "editA", "gxPreset", "gxEdit"].some((id) => d.getElementById(id))
-    && !d.querySelector("#explained select") && d.getElementById("bikeShort").textContent === "Road · 2×12 · 700×28c (ISO 28-622)",
-    "AT-079/BIKE-001: the Your bike bar holds the label, setup control group, detail, and weights; Explore, Gears Explained and the Compare card for Current Setup have no setup controls");
-  check(d.getElementById("bikeToggle").getAttribute("aria-expanded") === "true" && !d.getElementById("bikeBody").hidden && !d.getElementById("bikeNotice").hidden,
-    "BIKE-003: with the example bike on a wide screen the bar starts expanded, with the example notice");
-  check(ev("Object.defineProperty(window,'innerWidth',{value:390,configurable:true});bikeExpanded=null;renderBikeBar();const r=[bikeExpanded,$('bikeBody').hidden,$('bikeToggle').getAttribute('aria-label'),$('bikeToggle').getAttribute('aria-expanded')].join('|');Object.defineProperty(window,'innerWidth',{value:1024,configurable:true});bikeExpanded=null;renderBikeBar();r")
-    === "false|true|Set up your bike|false", 'BIKE-004: below 600 px the bar starts collapsed to one line, with "Set up your bike"');
+    && !d.querySelector("#explained select") && d.getElementById("bikeShort").textContent === "50/34 · 11–36 · 700×28c (ISO 28-622)",
+    "AT-079/BIKE-001/SETUP-001: the Your bike bar holds the label, the compact form (50/34 · 11–36), the setup control group and detail, and no weight fields; Explore, Gears Explained and the Compare card for Current Setup have no setup controls");
+  {
+    // INPUT-007, INPUT-003, TASK-004: weights live in Advanced Settings ("Rider and bike" before the physics fields) and on Plan a Climb.
+    const dlg = d.getElementById("advancedDialog"), heads = [...dlg.querySelectorAll("h3")], first = dlg.querySelector("input, select");
+    const climbOrder = [...d.querySelectorAll("#climb .climb-inputs input:not([type=radio]), #climb .effort")].map((x) => x.id || "effort");
+    check(heads[0] && heads[0].textContent === "Rider and bike" && first && first.id === "rider" && dlg.contains(d.getElementById("bike")) && dlg.classList.contains("fill-narrow")
+      && JSON.stringify(climbOrder.slice(0, 5)) === JSON.stringify(["climbGrade", "effort", "climbPower", "climbRider", "climbBike"])
+      && d.getElementById("climbRider").value === "175" && d.getElementById("climbBike").value === "22" && d.getElementById("climbRiderLabel").textContent === "Rider weight (lb)",
+      "INPUT-007/INPUT-003: rider and bike weight open Advanced Settings under \"Rider and bike\", and sit on Plan a Climb after grade and effort (175 lb, 22 lb)");
+  }
+  check(d.getElementById("bikeToggle").getAttribute("aria-expanded") === "false" && d.getElementById("bikeBody").hidden && d.getElementById("bikeToggle").textContent === "Set up my bike" && !d.getElementById("bikeToggle").hasAttribute("aria-label"),
+    'BIKE-003: the bar starts collapsed on a wide screen too, with one "Set up my bike" button (aria-expanded false) while the bike is the example');
+  d.getElementById("bikeToggle").click();
+  check(d.getElementById("bikeToggle").getAttribute("aria-expanded") === "true" && !d.getElementById("bikeBody").hidden && !d.getElementById("bikeNotice").hidden && !d.getElementById("bikeDialog").open
+    && d.getElementById("bikeBody").parentElement === bar, "BIKE-003: from 600 px the button expands the bar in place, with the example notice first");
+  d.getElementById("bikeToggle").click();
+  {
+    // BIKE-003 below 600 px: the button opens the full-screen "Your bike" dialog holding the bar's contents; Done or Escape closes it and returns focus to the button.
+    const t = d.getElementById("bikeToggle"), dlg = d.getElementById("bikeDialog"), body = d.getElementById("bikeBody");
+    ev("Object.defineProperty(window,'innerWidth',{value:390,configurable:true})");
+    t.click(); const opened = dlg.open && dlg.contains(body) && !body.hidden && t.getAttribute("aria-expanded") === "true" && d.getElementById("bikeDialogTitle").textContent === "Your bike" && dlg.classList.contains("fill-narrow") && d.activeElement === d.getElementById("bikeDone");
+    d.getElementById("bikeDone").click(); const done = !dlg.open && bar.contains(body) && body.hidden && t.getAttribute("aria-expanded") === "false" && d.activeElement === t;
+    t.click(); dlg.dispatchEvent(new a.dom.window.Event("cancel", { cancelable: true })); const esc = !dlg.open && bar.contains(body) && body.hidden && d.activeElement === t;
+    ev("Object.defineProperty(window,'innerWidth',{value:1024,configurable:true})");
+    check(opened && done && esc, 'BIKE-003: below 600 px the button opens the full-screen "Your bike" dialog with the bar\'s contents; Done and Escape close it and return focus to the button');
+  }
   check([...d.querySelectorAll("details.identify")].length === 3 &&[...d.querySelectorAll("details.identify")].every((x) => [...x.querySelectorAll("p")].some((p) => p.textContent === "Got a SRAM 10-52 cassette? There are two kinds. Count the teeth on the second-largest sprocket: 44 means Eagle Transmission (T-Type), 42 means the older Eagle. The model number on the cassette tells you too: XS-12xx is T-Type, XG-12xx is the older Eagle." && p.firstElementChild && p.firstElementChild.tagName === "STRONG" && p.firstElementChild.textContent === "Got a SRAM 10-52 cassette?")),
     "SETUP-002: \"Help me identify my gearing\" has the SRAM 10-52 paragraph, word for word, in all three places (the bar, the Comparison Setup card, the Edit dialog)");
   check(d.getElementById("copyCurrent").closest(".setup-group") === d.getElementById("setupB").closest(".setup-group"), "MATCH-003: Start from Current Setup sits in the Comparison card's picker group");
@@ -331,16 +352,20 @@ async function load(address) {
     ld.getElementById("rider").value = "190"; ld.getElementById("rider").dispatchEvent(new lw.Event("input", { bubbles: true }));
     pickL("setupB", "gravel-1x12-40-apex");
     check(lev("state.labelOrigin") === "example" && shows("Example Road Bike"), "AT-080/LABEL-002: shifting, grade, rider weight and a Comparison Setup change keep the example label");
+    ld.getElementById("bikeToggle").click();
     pickL("preset", "road-2x12-5236-r7100");
     check(lev("state.labelOrigin") === "user" && shows("Your Bike") && noOldName(), 'AT-080/LABEL-002: choosing a preset for the bike switches to "Your Bike"');
     lev("renderGX()");
     check(/52\/36/.test(ld.getElementById("setupADetail").textContent) && ld.getElementById("gxSetupName").textContent === "Setup shown: Your Bike · Road · 2×12 · 700×28c (ISO 28-622)"
-      && ld.getElementById("bikeShort").textContent === "Road · 2×12 · 700×28c (ISO 28-622)" && !ld.getElementById("bikeBody").hidden,
+      && ld.getElementById("bikeShort").textContent === "52/36 · 11–34 · 700×28c (ISO 28-622)" && !ld.getElementById("bikeBody").hidden,
       "AT-079: a bike chosen in the bar shows on the Compare card and Gears Explained; the bar stays open while you work in it");
     ld.querySelector('a[data-mode="understanding"]').click();
-    check(ld.getElementById("bikeBody").hidden && ld.getElementById("bikeToggle").getAttribute("aria-label") === "Show bike details" && ld.getElementById("bikeToggle").textContent === "Details", "BIKE-003: once the bike is the user's, the bar collapses when you move to another screen");
+    check(ld.getElementById("bikeBody").hidden && ld.getElementById("bikeToggle").getAttribute("aria-expanded") === "false" && ld.getElementById("bikeToggle").textContent === "Change", 'BIKE-003: the bar collapses when you move to another screen, and its button reads "Change" once the bike is the user\'s');
+    ld.getElementById("bikeToggle").click();
     ld.getElementById("reset").click();
-    check(lev("state.labelOrigin") === "example" && shows("Example Road Bike"), "AT-080: Reset returns to the example label");
+    check(lev("state.labelOrigin") === "example" && shows("Example Road Bike") && ld.getElementById("bikeBody").hidden && ld.getElementById("bikeToggle").textContent === "Set up my bike",
+      "AT-080/AT-079: Reset returns to the example label and collapses the bar");
+    ld.getElementById("bikeToggle").click();
     const notice = ld.getElementById("bikeNotice");
     check(!notice.hidden && ld.getElementById("bikeNoticeText").textContent === "We’re using an example road bike. Set up your bike to get answers about yours."
       && ld.getElementById("thisIsMyBike").textContent === "This is my bike", "BIKE-003: the example notice and its \"This is my bike\" button show while the label is the example");
@@ -399,8 +424,9 @@ async function load(address) {
     go("compare");
     const change = sd.querySelector("#compare .open-advanced"), dlg = sd.getElementById("advancedDialog");
     check(sd.querySelectorAll("#advancedDialog").length === 1 && dlg.tagName === "DIALOG" && dlg.contains(sd.getElementById("aero")) && dlg.contains(sd.getElementById("elevation")) && !sd.getElementById("advancedDetails")
-      && [...sd.querySelectorAll("[data-settings]")].every((e) => e.textContent === "Sea level · Typical road · Typical road position") && sd.querySelectorAll(".open-advanced").length === 3,
-      'TASK-004: each task has the summary "Sea level · Typical road · Typical road position · Change", and the settings live in one <dialog>');
+      && JSON.stringify([...sd.querySelectorAll("[data-settings]")].map((e) => [e.closest("main > section").id, e.textContent])) === JSON.stringify([["understanding", "Rider 175 lb · Bike 22 lb · Sea level · Typical road · Typical road position"], ["compare", "Rider 175 lb · Bike 22 lb · Sea level · Typical road · Typical road position"], ["climb", "Sea level · Typical road · Typical road position"]])
+      && sd.querySelectorAll(".open-advanced").length === 3,
+      'TASK-004/INPUT-007: Explore and Compare summaries name both weights ("Rider 175 lb · Bike 22 lb · Sea level · …"), Plan a Climb\'s does not (its weights are on screen), and the settings live in one <dialog>');
     change.focus(); change.click();
     const opened = dlg.open && sd.activeElement === sd.getElementById("closeAdvanced");
     sd.getElementById("elevation").value = "ft5000"; sd.getElementById("elevation").dispatchEvent(new sw.Event("change", { bubbles: true }));
@@ -466,6 +492,18 @@ async function load(address) {
     check(cd.getElementById("climbPowerField").hidden && !cd.getElementById("climbPowerMsg").textContent && near(cev("climbPower()"), 1.4 * 150 * LB, 1e-9)
       && cd.getElementById("contextTargetLabel").textContent === `Compare with selected climbing target (${Math.round(1.4 * 150 * LB)} W)`,
       "CALC-I00: Steady follows rider weight (150 lb gives " + cev("climbPower()").toFixed(1) + " W), and the Explore target comparison uses it");
+    {
+      // INPUT-007: the Plan a Climb weight fields and the Advanced Settings ones change the same state, both ways.
+      const cr = cd.getElementById("climbRider"), cb = cd.getElementById("climbBike"), sum = () => cd.querySelector("#understanding [data-settings]").textContent;
+      const fromDialog = cr.value === "150" && /^Rider 150 lb · Bike 22 lb · /.test(sum());
+      cb.value = "30"; cb.dispatchEvent(new cw.Event("input", { bubbles: true }));
+      const fromClimb = cd.getElementById("bike").value === "30" && near(cev("state.ride.bikeKg"), 30 * LB, 1e-9) && /^Rider 150 lb · Bike 30 lb · /.test(sum());
+      cb.value = "5"; cb.dispatchEvent(new cw.Event("input", { bubbles: true }));
+      const invalid = cb.getAttribute("aria-invalid") === "true" && cd.getElementById("climbBikeError").textContent && near(cev("state.ride.bikeKg"), 30 * LB, 1e-9);
+      cb.value = "22"; cb.dispatchEvent(new cw.Event("input", { bubbles: true }));
+      check(fromDialog && fromClimb && invalid && cb.getAttribute("aria-invalid") === "false",
+        "INPUT-007: rider and bike weight edited on Plan a Climb or in Advanced Settings change the same state; the other field and the Explore summary follow; an out-of-range entry keeps the last valid weight");
+    }
     cd.getElementById("reset").click();
     check(cev("climbEffort") === "steady" && cd.getElementById("effort-steady").checked, "Reset returns to Steady");
     // A light rider on Easy is below RIDE-005's 50 W entry minimum; the climb still solves.

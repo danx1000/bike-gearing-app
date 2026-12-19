@@ -970,7 +970,9 @@ let editorTarget='active',editorReturn=null,announceTimer=null;
 // V10-01: the last custom setup a preset replaced, per target, and the wheel/tire choice offered after a preset loads.
 const lastCustom={active:null,B:null},wheelOffer={active:null,B:null},quieted=new Map();let offerSeq=0,quietTimer=null;
 // BIKE-003, BIKE-004: whether the Your bike bar is expanded; null until first render decides from the label and the width.
-let bikeExpanded=null;
+let bikeExpanded=false;
+// INPUT-007: rider and bike weight are edited in Advanced Settings and on Plan a Climb; both pairs change the same state.
+const WEIGHT_KEY={rider:'rider',bike:'bike',climbRider:'rider',climbBike:'bike'};
 const current=()=>state.active.data;
 const DENSITY_FACTOR=.3048**3/LB_KG, AREA_FACTOR=1/.09290304, MAX_SPEED=60*.44704;
 const elevationPresets={sea:{rho:1.225,imperial:'Sea level',metric:'Sea level'},ft3000:{rho:1.121033254824899,imperial:'3,000 ft',metric:'914 m'},ft5000:{rho:1.0555847775465552,imperial:'5,000 ft',metric:'1,524 m'},ft10000:{rho:.9047733717124179,imperial:'10,000 ft',metric:'3,048 m'}};
@@ -1109,7 +1111,7 @@ function renderCompare(){if(!state.comparison)return;state.comparison.A=state.ac
 function syncRideInputs(){
  for(const key of ['grade','crr','eff'])writeValue(key,state.ride[key]);
  syncDriveInputs(true);syncExpertField('cda');syncExpertField('rho');syncElevation();
- for(const id of ['rider','bike']){const low=id==='rider'?80:10,high=id==='rider'?350:80;writeValue(id,weight(state.ride[id+'Kg']));$(id).min=state.units==='imperial'?low:(low*LB_KG).toFixed(1);$(id).max=state.units==='imperial'?high:(high*LB_KG).toFixed(1);$(id).step=state.units==='imperial'?'1':'.1';$(id+'Label').textContent=`${id==='rider'?'Rider':'Bike'} Weight (${state.units==='imperial'?'lb':'kg'})`;}
+ for(const [id,key] of Object.entries(WEIGHT_KEY)){const low=key==='rider'?80:10,high=key==='rider'?350:80;writeValue(id,weight(state.ride[key+'Kg']));$(id).min=state.units==='imperial'?low:(low*LB_KG).toFixed(1);$(id).max=state.units==='imperial'?high:(high*LB_KG).toFixed(1);$(id).step=state.units==='imperial'?'1':'.1';$(id+'Label').textContent=`${key==='rider'?'Rider':'Bike'} weight (${state.units==='imperial'?'lb':'kg'})`;}
  $('units').value=state.units;syncPhysicsPickers();
 }
 function syncPhysicsPickers(){for(const [select,key] of [['aero','cda'],['rolling','crr'],['condition','eff']]){const match=[...$(select).options].find(o=>o.value!=='expert'&&Number(o.value)===state.ride[key]);$(select).value=match?match.value:'expert';}}
@@ -1118,7 +1120,8 @@ function updateRide(id){
  if(id==='cadence'&&state.ride.inputMode==='speed'||id==='desiredSpeed'&&state.ride.inputMode!=='speed')return;
  if($(id).value===displayedValues[id]&&$(id).getAttribute('aria-invalid')!=='true')return;
  try{let n;
- if(id==='rider'||id==='bike'){const imperial=state.units==='imperial',min=Number($(id).min),max=Number($(id).max);n=strictNumber($(id).value,min,max);state.ride[id+'Kg']=imperial?n*LB_KG:n;}
+ if(WEIGHT_KEY[id]){const imperial=state.units==='imperial',min=Number($(id).min),max=Number($(id).max),key=WEIGHT_KEY[id];n=strictNumber($(id).value,min,max);state.ride[key+'Kg']=imperial?n*LB_KG:n;
+  for(const [other,k] of Object.entries(WEIGHT_KEY))if(other!==id&&k===key){writeValue(other,$(id).value);setError(other,'');}}
  else if(id==='rho'||id==='cda'){
   const factor=physicsFactor(id),[low,high]=fieldRules[id];
   n=strictNumber($(id).value,low*factor,high*factor)/factor;
@@ -1128,14 +1131,14 @@ function updateRide(id){
  }else if(id==='desiredSpeed'){const factor=state.units==='imperial'?1/.44704:3.6;n=strictNumber($(id).value,0,MAX_SPEED*factor)/factor;state.ride.speedMps=n;}
  else{n=strictNumber($(id).value,...fieldRules[id]);state.ride[id]=n;}
  displayedValues[id]=$(id).value;setError(id,'');if(id==='cadence')transferredCadence=false;if(id==='desiredSpeed')transferredSpeed=false;refreshInputNotice();syncPhysicsPickers();
- teaching=id==='desiredSpeed'?'Cadence and power changed to reflect the new speed.':id==='cadence'?'Changing your pedaling rate changes speed and power while the gear stays the same.':id==='grade'?'Changing the slope changes required power while gearing, speed, and cadence stay the same.':(id==='rider'||id==='bike')?'Changing weight can change required power while gearing, speed, and cadence stay the same.':'Changing this model setting can change power while gearing, speed, and cadence stay the same.';renderMain();renderCompare();
+ teaching=id==='desiredSpeed'?'Cadence and power changed to reflect the new speed.':id==='cadence'?'Changing your pedaling rate changes speed and power while the gear stays the same.':id==='grade'?'Changing the slope changes required power while gearing, speed, and cadence stay the same.':WEIGHT_KEY[id]?'Changing weight can change required power while gearing, speed, and cadence stay the same.':'Changing this model setting can change power while gearing, speed, and cadence stay the same.';renderMain();renderCompare();renderSettingsSummary();
  }catch(error){setError(id,error.message);refreshInputNotice();}
 }
 function openEditor(target,returnFocus){if(target==='A')target='active';editorTarget=target;editorReturn=returnFocus;const setup=target==='active'?state.active:state.comparison[target],p=setup.data;$('customTitle').textContent=target==='active'?'Edit '+bikeLabel():'Edit Comparison Setup';$('frontCount').value=p.front.length;$('customFront').value=p.front.join(',');$('customRear').value=p.rear.join(',');$('customWidth').value=p.tire[0];$('customBSD').value=p.tire[1];$('measured').value=p.measuredM?Math.round(p.measuredM*1000):'';const match=[...$('commonTire').options].find(o=>o.value===p.tire.join(','));$('commonTire').value=match?match.value:'custom';tireInputMode();for(const id of ['customFront','customRear','customWidth','customBSD','measured'])setError(id,'');$('customError').textContent='';$('editorScope').textContent=target==='active'?'Changes update '+bikeLabel()+' in every screen; cancelling keeps the original.':'Changes apply only to Comparison Setup; cancelling keeps the original.';renderCassettePicker();$('cassetteLive').textContent='';$('customEditor').showModal();$('frontCount').focus();}
 function closeEditor(){$('customEditor').close();if(editorReturn)editorReturn.focus();}
 function tireInputMode(){const custom=$('commonTire').value==='custom';$('customWidth').disabled=$('customBSD').disabled=!custom;}
 // Wire controls once. Re-rendering results never replaces the focused input or gear button.
-$('units').addEventListener('change',()=>{if(pendingErrors().length){$('units').value=state.units;$('status').textContent='Correct the marked input before switching units, so your typed value keeps its meaning.';return;}state.units=$('units').value;syncRideInputs();renderMain();renderCompare();});
+$('units').addEventListener('change',()=>{if(pendingErrors().length){$('units').value=state.units;$('status').textContent='Correct the marked input before switching units, so your typed value keeps its meaning.';return;}state.units=$('units').value;syncRideInputs();renderMain();renderCompare();renderSettingsSummary();});
 $('reset').addEventListener('click',resetActive);
 $('toggleDrive').addEventListener('click',switchDrive);
 $('elevation').addEventListener('change',()=>{
@@ -1147,7 +1150,7 @@ $('elevation').addEventListener('change',()=>{
 $('editRideConditions').addEventListener('click',()=>{navigate('understanding');$(state.ride.inputMode==='speed'?'desiredSpeed':'cadence').focus();});
 for(const side of ['A','B'])$('compareGear'+side).addEventListener('change',()=>{const [fi,ri]=$('compareGear'+side).value.split(':').map(Number);state.comparison[side].fi=fi;state.comparison[side].ri=ri;if(side==='A'){teaching='Your selected current gear is shared across both screens.';renderMain();}renderCompare();});
 $('preset').addEventListener('change',()=>{const key=$('preset').value;if(key==='edit-custom'){fillPresetPicker($('preset'),state.active);openEditor('active',$('preset'));}else if(presets[key]){teaching='Select a gear to explore this setup at your chosen ride conditions.';installActive(makePreset(key));}});
-for(const id of [...Object.keys(fieldRules),'rider','bike'])$(id).addEventListener('input',()=>updateRide(id));
+for(const id of [...Object.keys(fieldRules),...Object.keys(WEIGHT_KEY)])$(id).addEventListener('input',()=>updateRide(id));
 for(const [select,key] of [['aero','cda'],['rolling','crr'],['condition','eff']])$(select).addEventListener('change',()=>{if($(select).value==='expert'){$('expertDetails').open=true;$(key).focus();return;}state.ride[key]=Number($(select).value);if(key==='cda')syncExpertField(key);else writeValue(key,state.ride[key]);setError(key,'');refreshInputNotice();teaching='This model setting changes power while gearing and speed stay the same.';renderMain();renderCompare();});
 $('frontSmaller').addEventListener('click',()=>shift(state.active.fi-1,state.active.ri));$('frontLarger').addEventListener('click',()=>shift(state.active.fi+1,state.active.ri));$('rearSmaller').addEventListener('click',()=>shift(state.active.fi,state.active.ri-1));$('rearLarger').addEventListener('click',()=>shift(state.active.fi,state.active.ri+1));
 $('editCustom').addEventListener('click',()=>openEditor('active',$('editCustom')));$('customForm').addEventListener('submit',applyCustom);$('cancelCustom').addEventListener('click',closeEditor);$('closeCustom').addEventListener('click',closeEditor);$('customEditor').addEventListener('cancel',event=>{event.preventDefault();closeEditor();});
@@ -1187,9 +1190,9 @@ function powerGuidance(c,ride,target,enabled){
 }
 function seedComparison(){if(!state.comparison){state.comparison={B:makePreset('mtb-1x12-32-1051'),bikeKg:state.ride.bikeKg};matchComparison();}if(state.comparison.bikeKg==null)state.comparison.bikeKg=state.ride.bikeKg;state.comparison.A=state.active;}
 function matchComparison(){const B=state.comparison.B,g=closestGear(B.data,activeCalculation().dev);B.fi=g.fi;B.ri=g.ri;B.origin='match';}
-function setMode(mode){if(!SCREENS.includes(mode))return;const leaving=state.mode;if(leaving!==mode&&state.labelOrigin==='user'&&bikeExpanded){bikeExpanded=false;renderBikeBar();}if(leaving==='explained'&&mode!=='explained')leaveGX();state.mode=mode;for(const m of SCREENS)$(m).hidden=mode!==m;document.querySelectorAll('nav a[data-mode]').forEach(b=>{if(b.dataset.mode===mode&&b.classList.contains('task'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});/* NAV-001: only tasks show as selected */document.title=TITLES[mode];if(sideView)syncDrivetrain(activeCalculation());syncGXMotion();$('status').textContent='';if(mode==='compare'){seedComparison();renderCompare();}if(mode==='climb')renderClimb();if(mode==='explained')renderGX();}
+function setMode(mode){if(!SCREENS.includes(mode))return;const leaving=state.mode;if(leaving!==mode&&bikeExpanded)closeBike(false);if(leaving==='explained'&&mode!=='explained')leaveGX();state.mode=mode;for(const m of SCREENS)$(m).hidden=mode!==m;document.querySelectorAll('nav a[data-mode]').forEach(b=>{if(b.dataset.mode===mode&&b.classList.contains('task'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});/* NAV-001: only tasks show as selected */document.title=TITLES[mode];if(sideView)syncDrivetrain(activeCalculation());syncGXMotion();$('status').textContent='';if(mode==='compare'){seedComparison();renderCompare();}if(mode==='climb')renderClimb();if(mode==='explained')renderGX();}
 function resetActive(){
- state.labelOrigin='example';bikeExpanded=null;
+ state.labelOrigin='example';if(bikeExpanded)closeBike(false);
  wheelOffer.active=wheelOffer.B=null;lastCustom.active=lastCustom.B=null;
  state.ride=defaultRide();state.elevation='sea';transferredCadence=false;transferredSpeed=false;state.active=makePreset('road-2x12-5034-hg710');state.baseline=copy(state.active);climbTarget=180;climbCadence=75;climbEffort='steady';targetEnabled=false;$('targetContext').checked=false;
  startSpeedInput();teaching=initialLesson();
@@ -1236,7 +1239,7 @@ syncDriveInputs=function(writeMaster=false){baseSyncDrive(writeMaster);const spe
  $('sliderNote').textContent=value<Number(slider.min)||value>Number(slider.max)?'Inherited value is outside this slider’s range. Edit the number or switch input mode; the calculation is preserved.':'';
  $('desiredSpeed').step='.1';$('cadence').step='1';
 };
-syncRideInputs=function(){baseSyncRide();for(const id of ['rider','bike']){const min=id==='rider'?80:10,max=id==='rider'?350:80;$(id).min=String(state.units==='imperial'?min:min*LB_KG);$(id).max=String(state.units==='imperial'?max:max*LB_KG);}renderClimb();};
+syncRideInputs=function(){baseSyncRide();for(const [id,key] of Object.entries(WEIGHT_KEY)){const min=key==='rider'?80:10,max=key==='rider'?350:80;$(id).min=String(state.units==='imperial'?min:min*LB_KG);$(id).max=String(state.units==='imperial'?max:max*LB_KG);}renderClimb();};
 openEditor=function(target,focus){baseOpenEditor(target,focus);$('confirmMeasured').checked=false;};
 function loadPresetFor(target,key,keepWheel){
  const setup=makePreset(key);if(keepWheel){const own=state.active.data;setup.data.tire=[...own.tire];setup.data.measuredM=own.measuredM??null;}
@@ -1532,21 +1535,29 @@ function targetSetup(target){return target==='active'?state.active:state.compari
 // "Example {Category} Bike"; after that, "Your Bike".
 function bikeLabel(){if(state.labelOrigin==='user')return 'Your Bike';const p=presets[current().sourceId];return `Example ${p?p.category:'Road'} Bike`;}
 function renderLabels(){const label=bikeLabel();renderSettingsSummary();renderBikeBar();for(const e of document.querySelectorAll('[data-label]')){const t=e.dataset.label.replace('{label}',label);if(e.textContent!==t)e.textContent=t;}for(const e of document.querySelectorAll('[data-label-aria]'))e.setAttribute('aria-label',e.dataset.labelAria.replace('{label}',label));}
-// LABEL-002: "This is my bike" makes the example the user's bike. The button then hides, so focus moves to this screen's picker or heading.
-function claimBike(){state.labelOrigin='user';bikeExpanded=false;sayOnce('This bike is now Your Bike.',()=>{renderWheelLines();renderCompare();renderClimb();renderGX();});$('bikeToggle').focus();}
-// BIKE-001 to BIKE-004: the Your bike bar. One line (label, short setup, tire, toggle) and, when expanded, the example notice,
-// the Current Setup control group, its detail, and the rider and bike weights. Below 600 px it starts collapsed.
+// LABEL-002: "This is my bike" makes the example the user's bike, collapses the bar, and moves focus to the chip's button (BIKE-003).
+function claimBike(){state.labelOrigin='user';closeBike(true);sayOnce('This bike is now Your Bike.',()=>{renderWheelLines();renderCompare();renderClimb();renderGX();});}
+/** SETUP-001 compact form: "50/34 · 11–36" for 2×, "40T · 11–44" for 1×. */
+function compactSetup(p){return `${p.front.length>1?[...p.front].reverse().join('/'):p.front[0]+'T'} · ${p.rear[0]}–${p.rear.at(-1)}`;}
+// BIKE-001 to BIKE-004: the Your bike bar. A one-line chip (label, compact setup, tire from 600 px, one button) that starts
+// collapsed at every width. From 600 px it expands in place; below 600 px its body moves into the full-screen "Your bike"
+// dialog and moves back when the dialog closes. The weights are not here (INPUT-007).
 function renderBikeBar(){
- if(!$('yourBike'))return;if(bikeExpanded===null)bikeExpanded=state.labelOrigin==='example'&&window.innerWidth>=600;
- const p=current(),q=presets[p.sourceId];$('bikeShort').replaceChildren(el('span',presetLabel({...p,category:q?q.category:'Custom'},true),'bike-setup'),el('span',` · ${tireLabel(p)}`,'bike-tire'));$('bikeDetail').textContent=describe(p);
- $('bikeBody').hidden=!bikeExpanded;const t=$('bikeToggle');t.setAttribute('aria-expanded',String(bikeExpanded));const [shown,name]=bikeExpanded?['Hide','Hide bike details']:state.labelOrigin==='example'?['Set up','Set up your bike']:['Details','Show bike details'];t.textContent=shown;t.setAttribute('aria-label',name);
+ if(!$('yourBike'))return;
+ const p=current(),q=presets[p.sourceId];$('bikeShort').replaceChildren(el('span',compactSetup(p),'bike-setup'),el('span',` · ${tireLabel(p)}`,'bike-tire'));$('bikeDetail').textContent=describe(p);
+ const inDialog=$('bikeDialog').open;$('bikeBody').hidden=!bikeExpanded;const t=$('bikeToggle');t.setAttribute('aria-expanded',String(bikeExpanded));t.textContent=state.labelOrigin==='example'?'Set up my bike':'Change';
  $('bikeNotice').hidden=state.labelOrigin==='user';$('bikeNoticeText').textContent=`We’re using an example ${(q?q.category:'Road').toLowerCase()} bike. Set up your bike to get answers about yours.`;
+ if(!inDialog&&$('bikeBody').parentElement!==$('yourBike'))$('yourBike').append($('bikeBody'));
 }
-if($('bikeToggle'))$('bikeToggle').addEventListener('click',()=>{bikeExpanded=!bikeExpanded;renderBikeBar();});
+function openBike(){bikeExpanded=true;if(window.innerWidth<600){$('bikeDialogSlot').append($('bikeBody'));$('bikeDialog').showModal();renderBikeBar();$('bikeDone').focus();}else renderBikeBar();}
+function closeBike(refocus){bikeExpanded=false;if($('bikeDialog').open)$('bikeDialog').close();renderBikeBar();if(refocus)$('bikeToggle').focus();}
+if($('bikeToggle'))$('bikeToggle').addEventListener('click',()=>bikeExpanded?closeBike(true):openBike());
+if($('bikeDone'))$('bikeDone').addEventListener('click',()=>closeBike(true));
+if($('bikeDialog'))$('bikeDialog').addEventListener('cancel',e=>{e.preventDefault();closeBike(true);});
 if($('thisIsMyBike'))$('thisIsMyBike').addEventListener('click',claimBike);
 // TASK-004, INPUT-003: one line per task names the settings it doesn't ask about; "Change" opens one Advanced Settings dialog.
 let advancedOpener=null;
-function renderSettingsSummary(){const pick=id=>{const s=$(id);return s&&s.selectedOptions[0]?s.selectedOptions[0].textContent:'';};const t=[pick('elevation'),pick('rolling'),pick('aero')].filter(Boolean).join(' · ');for(const e of document.querySelectorAll('[data-settings]'))if(e.textContent!==t)e.textContent=t;}
+function renderSettingsSummary(){const pick=id=>{const s=$(id);return s&&s.selectedOptions[0]?s.selectedOptions[0].textContent:'';};const t=[pick('elevation'),pick('rolling'),pick('aero')].filter(Boolean).join(' · '),u=state.units==='imperial'?'lb':'kg',w=`Rider ${weight(state.ride.riderKg)} ${u} · Bike ${weight(state.ride.bikeKg)} ${u} · `;for(const e of document.querySelectorAll('[data-settings]')){const v=('weights' in e.dataset?w:'')+t;if(e.textContent!==v)e.textContent=v;}}
 function closeAdvanced(){$('advancedDialog').close();renderSettingsSummary();if(advancedOpener)advancedOpener.focus();}
 for(const b of document.querySelectorAll('.open-advanced'))b.addEventListener('click',()=>{advancedOpener=b;$('advancedDialog').showModal();$('closeAdvanced').focus();});
 if($('advancedDialog')){$('closeAdvanced').addEventListener('click',closeAdvanced);$('advancedDialog').addEventListener('cancel',e=>{e.preventDefault();closeAdvanced();});}

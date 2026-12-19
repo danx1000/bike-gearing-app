@@ -32,10 +32,13 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
       await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: vw, height: vh, deviceScaleFactor: 1, mobile: true });
       for (const [hash, input, name] of TASKS) {
         await chrome.open(base + hash);
-        const r = await chrome.evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(input)}),b=e.getBoundingClientRect(),h=s=>Math.round(document.querySelector(s).getBoundingClientRect().height);
-          return {bottom:Math.round(b.bottom+scrollY),bar:h('#yourBike'),site:h('header.site-header'),row:h('.calc-row'),collapsed:document.getElementById('bikeBody').hidden}})()`);
-        const msg = `${name} at ${vw} × ${vh}: site header ${r.site} px, calculator row ${r.row} px, bar collapsed (${r.bar} px), first input #${input} ends at ${r.bottom} px`;
-        if (required.includes(name)) check(r.collapsed && r.bottom <= vh, `BIKE-004: ${msg}, inside the first ${vh} px`);
+        const r = await chrome.evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(input)}),b=e.getBoundingClientRect(),h=s=>Math.round(document.querySelector(s).getBoundingClientRect().height),bar=document.getElementById('yourBike'),cs=getComputedStyle(bar);
+          const h1=document.querySelector('main > section:not([hidden]) h1');
+          return {bottom:Math.round(b.bottom+scrollY),bar:h('#yourBike'),adds:Math.round(bar.getBoundingClientRect().height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)),site:h('header.site-header'),row:h('.calc-row'),
+            h1:Math.round(h1.getBoundingClientRect().top+scrollY),collapsed:document.getElementById('bikeBody').hidden,oneLine:new Set([...bar.querySelectorAll('.bike-line > *')].filter(x=>x.getClientRects().length).map(x=>Math.round(x.getBoundingClientRect().top+x.getBoundingClientRect().height/2))).size===1}})()`);
+        const msg = `${name} at ${vw} × ${vh}: site header ${r.site} px, calculator row ${r.row} px, bar collapsed to one line (${r.bar} px; ${r.adds} px with its margins), H1 at ${r.h1} px, first input #${input} ends at ${r.bottom} px`;
+        const chip = r.collapsed && r.oneLine && r.bar <= 56 && r.adds <= 72 && (vw !== 390 || r.h1 <= 260);
+        if (required.includes(name)) check(chip && r.bottom <= vh, `BIKE-003/BIKE-004: ${msg}; chip at most 56 px, at most 72 px with margins${vw === 390 ? ", H1 within 260 px" : ""}, first input inside the first ${vh} px`);
         else console.log(`  (info) ${msg}; ${r.bottom <= vh ? "inside" : "outside"} the first ${vh} px (reported, not required)`);
       }
     }
@@ -67,13 +70,18 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
         && JSON.stringify(s.panel) === JSON.stringify(panel) && s.border >= 3 && s.current === labels[2],
         `AT-059/AT-070: at ${w} px the calculator row is one row (${s.rows}) with no wrapping or sideways scroll, targets at least 44 × 44 (${Math.round(s.minW)} × ${Math.round(s.minH)}), labels ${s.labels.join(" / ")}, How gears work ${s.howInline ? "inline" : "in More"}, More holds ${s.panel.join(", ")}, selected "${s.current}" with a ${s.border} px border`);
     }
-    await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: true });
-    // Informational: the expanded bar with the full control group, and with the wheel/tire radios open.
-    await chrome.open(base + "#/explore");
-    const sizes = await chrome.evaluate(`(()=>{const h=()=>Math.round(document.getElementById('yourBike').getBoundingClientRect().height),first=()=>Math.round(document.getElementById('desiredSpeed').getBoundingClientRect().bottom+scrollY);
-      document.getElementById('bikeToggle').click();const a=[h(),first()];
-      const s=document.getElementById('preset');s.value='mtb-1x12-32-1051';s.dispatchEvent(new Event('change'));return [a,[h(),first()]]})()`);
-    console.log(`  (info) expanded bar: ${sizes[0][0]} px, first Explore input ends at ${sizes[0][1]} px; with the wheel/tire choice open: ${sizes[1][0]} px and ${sizes[1][1]} px`);
+    // BIKE-003, INPUT-003: below 600 px the bike dialog and Advanced Settings fill the viewport; from 600 px the bar expands in place.
+    for (const w of [390, 1024]) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: H, deviceScaleFactor: 1, mobile: true });
+      await chrome.open(base + "#/explore");
+      const f = await chrome.evaluate(`(()=>{const fills=d=>{const r=d.getBoundingClientRect();return d.open&&Math.round(r.left)<=0&&Math.round(r.top)<=0&&Math.round(r.width)>=innerWidth&&Math.round(r.height)>=innerHeight;};
+        document.getElementById('bikeToggle').click();const bike=document.getElementById('bikeDialog'),inPlace=!bike.open&&!document.getElementById('bikeBody').hidden,bikeFill=fills(bike),barH=Math.round(document.getElementById('yourBike').getBoundingClientRect().height);
+        if(bike.open)document.getElementById('bikeDone').click();else document.getElementById('bikeToggle').click();
+        document.querySelector('#understanding .open-advanced').click();const adv=fills(document.getElementById('advancedDialog'));document.getElementById('closeAdvanced').click();
+        return {inPlace,bikeFill,adv,barH}})()`);
+      if (w < 600) check(f.bikeFill && f.adv, `BIKE-003/INPUT-003: at ${w} px the "Your bike" dialog and Advanced Settings fill the viewport`);
+      else check(f.inPlace && !f.bikeFill && !f.adv, `BIKE-003/INPUT-003: at ${w} px the bar expands in place (${f.barH} px) and Advanced Settings is a centered dialog`);
+    }
   } catch (e) {
     check(false, "layout check could not run: " + e.message);
   } finally {

@@ -166,7 +166,7 @@ async function load(address) {
   check(JSON.stringify(foot) === JSON.stringify(["/", "/bikes/", "/gears/", "/accessories/", "/safety/"]), "footer links Home, Types of Bikes, Gears, Accessories, Safety (" + foot.join(" ") + ")");
   // CALC-S07: privacy note, exact text from docs/copy/copy-batch-2.md, linking to /privacy/
   const note = d.querySelector("footer.calc-footer .calc-privacy");
-  check(note && note.textContent.trim() === "Your numbers stay in your browser. Nothing you enter is sent to us. Privacy" && note.querySelector("a[href='/privacy/']"),
+  check(note && note.textContent.trim() === "Your numbers stay in your browser. Nothing you enter is sent to me. Privacy" && note.querySelector("a[href='/privacy/']"),
     "privacy note in the footer, word for word, with a Privacy link");
   check(!/Privacy: this site remembers/.test(d.body.innerHTML), "old privacy wording is gone");
   // V10-01: no separate setup chooser; each preset picker has its own control group
@@ -367,7 +367,7 @@ async function load(address) {
       "AT-080/AT-079: Reset returns to the example label and collapses the bar");
     ld.getElementById("bikeToggle").click();
     const notice = ld.getElementById("bikeNotice");
-    check(!notice.hidden && ld.getElementById("bikeNoticeText").textContent === "We’re using an example road bike. Set up your bike to get answers about yours."
+    check(!notice.hidden && ld.getElementById("bikeNoticeText").textContent === "This is an example road bike. Set up your bike to get answers about yours."
       && ld.getElementById("thisIsMyBike").textContent === "This is my bike", "BIKE-003: the example notice and its \"This is my bike\" button show while the label is the example");
     ld.getElementById("thisIsMyBike").focus(); ld.getElementById("thisIsMyBike").click();
     check(lev("state.labelOrigin") === "user" && shows("Your Bike") && notice.hidden && ld.getElementById("bikeBody").hidden && ld.getElementById("bikeToggle").getAttribute("aria-expanded") === "false" && ld.activeElement === ld.getElementById("bikeToggle")
@@ -618,7 +618,7 @@ async function load(address) {
     cev("navigate('climb');installActive({data:{category:'Custom',name:'Custom',group:'Custom',sourceId:null,front:[20],rear:[11,13,15,17,19,21,24,28,32,36,42],tire:[28,622],measuredM:null},fi:0,ri:0})");
     grade(20);
     const none = cd.getElementById("climbNone");
-    check(!none.hidden && alts().length === 0 && none.textContent.startsWith("We don’t have a suggested change for this bike. Compare it with another setup to see what would help.") && none.querySelector('a[href="#/compare"]'),
+    check(!none.hidden && alts().length === 0 && none.textContent.startsWith("There’s no suggested change for this bike. Compare it with another setup to see what would help.") && none.querySelector('a[href="#/compare"]'),
       "AT-085, CLIMB-005: a bike with no candidates shows the no-suggestion message and a link to Compare Bikes");
     C.dom.window.close();
   }

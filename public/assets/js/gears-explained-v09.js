@@ -1567,7 +1567,7 @@ function renderBikeBar(){
  if(!$('yourBike'))return;
  const p=current(),q=presets[p.sourceId];$('bikeShort').replaceChildren(el('span',compactSetup(p),'bike-setup'),el('span',` · ${tireLabel(p)}`,'bike-tire'));$('bikeDetail').textContent=describe(p);
  const inDialog=$('bikeDialog').open;$('bikeBody').hidden=!bikeExpanded;const t=$('bikeToggle');t.setAttribute('aria-expanded',String(bikeExpanded));t.textContent=state.labelOrigin==='example'?(BIKE_SHORT_BUTTON.matches?'Set up':'Set up my bike'):'Change';
- $('bikeNotice').hidden=state.labelOrigin==='user';$('bikeNoticeText').textContent=`We’re using an example ${(q?q.category:'Road').toLowerCase()} bike. Set up your bike to get answers about yours.`;
+ $('bikeNotice').hidden=state.labelOrigin==='user';$('bikeNoticeText').textContent=`This is an example ${(q?q.category:'Road').toLowerCase()} bike. Set up your bike to get answers about yours.`;
  if(!inDialog&&$('bikeBody').parentElement!==$('yourBike'))$('yourBike').append($('bikeBody'));
 }
 function openBike(){bikeExpanded=true;if(window.innerWidth<600){$('bikeDialogSlot').append($('bikeBody'));$('bikeDialog').showModal();renderBikeBar();$('bikeDone').focus();}else renderBikeBar();}

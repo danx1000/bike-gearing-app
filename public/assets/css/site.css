@@ -188,6 +188,16 @@ small, .muted { color: var(--muted); }
 /* ---------- Photos: responsive WebP at 3:2, never cropped ---------- */
 .photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: var(--radius-m); margin: 1.5rem 0; background: var(--panel); }
 .type-card .photo { border-radius: 0; margin: 0; }
+/* About: a banner across the container (the phone crop at 700px and under), then the bio at the
+   text measure with the portrait floated right beside the opening line. At 700px and under the
+   portrait is centered at 75% of the text width, with no float. */
+.about-banner img { display: block; width: 100%; height: auto; border-radius: var(--radius-m); background: var(--panel); margin-bottom: clamp(1.5rem, 4vw, 2.25rem); }
+.page > .wrap > header.about-head { margin-bottom: .75rem; }
+.about-bio { max-width: var(--measure); display: flow-root; }
+.about-portrait { float: right; width: 255px; height: auto; margin: .4rem 0 1rem 2.25rem; border-radius: var(--radius-m); background: var(--panel); }
+@media (max-width: 700px) {
+  .about-portrait { float: none; display: block; width: 75%; margin: .25rem auto 1.5rem; }
+}
 /* Inline SVG diagrams (content/_includes/diagrams/). Colors are theme tokens, so they follow the
    saved theme. Contrast on --panel, light / dark: ink 13.5 / 13.3, muted 5.8 / 7.1,
    control 3.3 / 3.8, brand orange 3.2 / 4.6. */

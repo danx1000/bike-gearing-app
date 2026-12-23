@@ -185,7 +185,7 @@
       parts.push(el('article', { class: 'result primary' }, [
         el('p', { class: 'rank', text: 'A good place to start' }),
         el('h2', { text: 'Hybrid or gravel' }),
-        el('p', { text: 'We need a bit more to go on, and that\u2019s fine. Hybrid and gravel bikes handle the widest range of riding, so they make flexible first bikes.' }),
+        el('p', { text: 'Your answers don\u2019t point clearly to one type, and that\u2019s fine. Hybrid and gravel bikes handle the widest range of riding, so they make flexible first bikes.' }),
         el('p', null, [el('a', { href: '/bikes/', text: 'See all bike types' })])
       ]));
     } else {

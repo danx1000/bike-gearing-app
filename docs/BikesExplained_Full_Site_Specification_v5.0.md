@@ -27,6 +27,8 @@ Section 10 defines the prototype milestone and the prioritized checklist. Items 
 
 **Tone and look.** Light, plain language, easy to scan. Clean and professional with plenty of white space. Informal and a little cheeky in the rotating quotes; accurate everywhere, including the quotes when they touch safety or health.
 
+**Voice.** BikesExplained is run by one person, Daniel Schrader. Use "I" for opinions, promises and Dan's own experience. Use "you" for advice. Use neither for facts, or for what the quiz and calculator do. Do not use "we", "our" or "us" for the site (a quote, or Dan's own story about other people, may). `npm test` checks the built pages for these words.
+
 **Navigation.** Non-linear. Every section stands alone, and readers can jump straight to what they need.
 
 **Language and geography.** English only. No regional focus, but where rules differ by place (e-bike classes, helmet standards, traffic law), state the United States baseline first and add a "Varies by location" callout.
@@ -114,7 +116,7 @@ Section 10 defines the prototype milestone and the prioritized checklist. Items 
 | Component | Use | Status |
 | --- | --- | --- |
 | Header, mobile menu, footer, breadcrumbs | Every page | Built |
-| "Last reviewed" line with "How we source" link | Every content page | Built |
+| Page note under the title (no "Last reviewed" date shown) | Content pages that need one | Built |
 | "Varies by location" callout | Regional rules | Built |
 | Evidence labels (4 kinds) | Safety claims | Built |
 | Glossary term with definition on hover, keyboard focus, and tap; Escape closes it | Any page | Built, 9 terms. Needs the full term list. |
@@ -206,8 +208,8 @@ FAQ seeded with 8 to 10 questions. Glossary page listing every hover term. Usefu
 
 ### 5.9 Footer pages
 
-- **About.** Content to come from Daniel.
-- **Independence statement.** "BikesExplained is independent. We don't earn commissions, accept payment for coverage, or take free products from brands. If that ever changes, we'll say so clearly on every page it affects." A disclosure policy must exist before the first affiliate link, free product, or sponsorship.
+- **About.** /about/: Dan's story in his own words, with a banner photo and a portrait. Linked from the footer and from Home ("How I see it"), not from the top menu.
+- **Independence statement.** "BikesExplained is independent. I don't earn commissions, accept payment for coverage, or take free products from brands. If that ever changes, I'll say so clearly on every page it affects." A disclosure policy must exist before the first affiliate link, free product, or sponsorship.
 - **Privacy.** States that the site remembers only the theme choice on the device, that quiz answers are never saved or sent, and that calculator settings leave the browser only in a link the reader chooses to share.
 - **Terms** and **Accessibility statement.**
 
@@ -458,7 +460,8 @@ The prototype is done when all nine statements are true on the preview address:
 - [ ] Remaining photos: full-suspension, endurance, hybrid, city, redwood road, home hero, social share image; fit diagrams and buying-used close-ups
 - [ ] Regenerate bike photos with the front rotor on the correct side
 - [ ] 1× chainring stepper in the calculator
-- [ ] About page; grow quotes to 60 or more
+- [x] About page
+- [ ] Grow quotes to 60 or more
 - [ ] Verify every external link and "Last reviewed" date
 - [ ] Screen reader pass; Android and Safari checks; first-use usability session
 - [ ] Security gate in the calculator spec (SEC-GATE); turn on analytics and update the security policy

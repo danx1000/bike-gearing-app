@@ -41,7 +41,7 @@
     { "path": "/resources/links/", "label": "Useful links", "status": "required" },
     { "path": "/resources/registration/", "label": "Bike registration", "status": "required" },
 
-    { "path": "/about/", "label": "About", "status": "planned" },
+    { "path": "/about/", "label": "About", "status": "required" },
     { "path": "/privacy/", "label": "Privacy", "status": "required" },
     { "path": "/terms/", "label": "Terms", "status": "required" },
     { "path": "/accessibility/", "label": "Accessibility statement", "status": "required" },

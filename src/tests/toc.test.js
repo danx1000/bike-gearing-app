@@ -1,7 +1,7 @@
 /**
  * "On this page" sidebar (addPageToc in eleventy.config.mjs).
  * Built pages: a page with 3 or more h2s gets <nav class="toc" aria-label="On this page"> whose
- * links match its h2 ids, in order; pages with fewer, and Home (toc: false), get none; existing
+ * links match its h2 ids, in order; pages with fewer, and pages with toc: false (Home, About), get none; existing
  * h2 ids are kept; ids are unique. Plus unit checks of the transform. Plain Node, no dependencies.
  */
 const fs = require("fs");
@@ -40,7 +40,8 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
       const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
       const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
       if (dup.length) check(false, `${url}: duplicate ids ${[...new Set(dup)].join(", ")}`);
-      if (h2s.length >= 3 && url !== "/") {
+      const off = /<main id="main" class="page" data-toc="off">/.test(html);
+      if (h2s.length >= 3 && !off) {
         withToc++;
         const links = navs.length ? [...navs[0].matchAll(/href="#([^"]+)"/g)].map((m) => m[1]) : [];
         const want = h2s.map((m) => (m[1].match(/\sid="([^"]+)"/) || [])[1]);
@@ -50,6 +51,7 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
     check(withToc > 10, `sidebar on every page with 3 or more h2s, links in heading order (${withToc} pages)`);
     const read = (p) => fs.readFileSync(path.join(site.dir, p), "utf8");
     check(!/class="toc"/.test(read("index.html")), "Home has no sidebar (toc: false)");
+    check(!/class="toc"/.test(read("about/index.html")), "About has no sidebar (toc: false)");
     check(/<h2 id="etiquette">/.test(read("safety/index.html")) && /href="#etiquette"/.test(read("safety/index.html")), "Safety keeps its existing #etiquette id and links to it");
     check(/class="toc"/.test(read("gears/index.html")) && /class="toc"/.test(read("design/index.html")), "Gears and Design have the sidebar");
   } finally {

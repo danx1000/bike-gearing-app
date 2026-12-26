@@ -600,17 +600,32 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
   // Headlines (THEME-006, LAYOUT-003, TASK-005, UX-001, CLIMB-004; AT-089). Compare is in compare.test.js.
   {
     const H = await load("/calculator/#/explore"), hw = H.dom.window, hd = hw.document, hev = (x) => hw.eval(x);
-    // Explore Gears: cadence in SPEED mode, speed in CADENCE mode; ratio and distance at the secondary size.
+    // EXP-V01, EXP-V02: the gear ratio leads in both modes; distance, speed and cadence are at the secondary size.
     hev("navigate('understanding')");
-    const ex = () => ["headlineLabel", "headlineValue", "enteredLabel", "enteredValue"].map((i) => hd.getElementById(i).textContent);
-    const speedMode = ex(); await new Promise((r) => setTimeout(r, 250)); const liveSpeed = hd.getElementById("liveResults").textContent;
-    hev("switchDrive()"); const cadMode = ex();
+    const t = (i) => hd.getElementById(i).textContent, rows = () => ["enteredLabel", "enteredValue", "resultLabel", "resultValue"].map(t), top = () => [t("headlineValue"), t("ratioSentence"), t("shiftNote")];
+    const speedMode = rows(), first = top(); await new Promise((r) => setTimeout(r, 250)); const liveSpeed = t("liveResults");
+    hev("switchDrive()"); const cadMode = rows(), cadTop = top(); hev("switchDrive()");
     const sec = hd.querySelector("#understanding .secondary-results");
-    check(JSON.stringify(speedMode) === JSON.stringify(["Required cadence", "73 RPM", "Speed (you set this)", "7.0 mph"]) && JSON.stringify(cadMode) === JSON.stringify(["Speed at your cadence", "7.0 mph", "Cadence (you set this)", "73 RPM"])
-      && sec.contains(hd.getElementById("ratio")) && sec.contains(hd.getElementById("dev")) && hd.querySelectorAll("#understanding .hl-num").length === 1
-      && liveSpeed.startsWith("Required cadence 73 RPM. At the same speed, an easier gear makes you pedal faster"),
-      `UX-001/AT-032: Explore headline ${speedMode.slice(0, 2).join(" ")} (SPEED) and ${cadMode.slice(0, 2).join(" ")} (CADENCE); ratio and distance are secondary; the announcement opens with the headline and lesson`);
-    hev("switchDrive()");
+    check(JSON.stringify(speedMode) === JSON.stringify(["Speed (you set this)", "7.0 mph", "Required cadence", "73 RPM"]) && JSON.stringify(cadMode) === JSON.stringify(["Cadence (you set this)", "73 RPM", "Speed at your cadence", "7.0 mph"])
+      && JSON.stringify(first) === JSON.stringify(["1.21", "One pedal turn turns the wheel 1.21 times.", ""]) && JSON.stringify(cadTop) === JSON.stringify(first) && hd.getElementById("shiftNote").hidden
+      && ["dev", "enteredValue", "resultValue"].every((i) => sec.contains(hd.getElementById(i))) && !/Gear ratio/.test(sec.textContent) && hd.querySelectorAll("#understanding .hl-num").length === 1
+      && liveSpeed.startsWith("Gear ratio 1.21. One pedal turn turns the wheel 1.21 times. At the same speed, an easier gear makes you pedal faster"),
+      `AT-032/EXP-V01/EXP-V02: Explore leads with "${first.slice(0, 2).join(" ")}" in both modes; distance, speed and cadence are secondary; the announcement opens the same way`);
+    // AT-109, EXP-V03: rear chips easier to harder, front chips as before, shift buttons kept
+    const chips = (id) => [...hd.getElementById(id).children].map((b) => b.textContent), ends = [...hd.getElementById("rearGears").nextElementSibling.children].map((e) => e.textContent);
+    check(chips("rearGears").join() === "36T,32T,28T,24T,21T,19T,17T,15T,14T,13T,12T,11T" && chips("frontGears").join() === "34T,50T" && /Easier/.test(ends[0]) && /Harder/.test(ends[1]) && ends.length === 2
+      && ["frontSmaller", "frontLarger", "rearLarger", "rearSmaller"].every((i) => !hd.getElementById(i).hidden), `AT-109: rear chips ${chips("rearGears").join(" ")}, "${ends.join('" to "')}", with the four shift buttons`);
+    // AT-106: the change from the last gear, on taps, shift buttons and near-equal gears; it goes when something else changes
+    const tap = (n) => [...hd.getElementById("rearGears").children].find((b) => b.textContent === n + "T").click(), strip = () => hd.querySelector("#understanding .strip-text").textContent;
+    tap(24); const a24 = [...top(), strip()]; await new Promise((r) => setTimeout(r, 250)); const live24 = t("liveResults");
+    tap(24); const again = t("shiftNote"); hd.getElementById("rearLarger").click(); const back = t("shiftNote");
+    const speed = hd.getElementById("desiredSpeed"); speed.value = "8"; speed.dispatchEvent(new hw.Event("input", { bubbles: true })); const gone = hd.getElementById("shiftNote").hidden;
+    // 34 × 15 (2.267) and 50 × 22 (2.273) are 0.3% apart
+    hev("installActive({...state.active,data:{...current(),sourceId:null,rear:[15,22]},fi:0,ri:0});shift(1,1)"); const near = t("shiftNote");
+    check(JSON.stringify(a24) === JSON.stringify(["1.42", "One pedal turn turns the wheel 1.42 times.", "17% harder than the last gear.", "Gear ratio 1.42"]) && live24.startsWith("Gear ratio 1.42. One pedal turn turns the wheel 1.42 times. 17% harder than the last gear. ")
+      && again === "" && back === "14% easier than the last gear." && gone && near === "Nearly the same as the last gear.",
+      `AT-106/EXP-V01: tap 24T: ${a24.join(" ")}; back: "${back}"; near-equal gears: "${near}"; nothing for the same gear again or after a speed change`);
+    hd.getElementById("reset").click(); hev("navigate('understanding')");
     // Repeated text removed (v0.11 UX-001): the Explore results name no weights (the summary line does).
     const resultsText = hd.querySelector("#understanding .results").textContent;
     check(!hd.getElementById("resultWeight") && !/Rider \d+ (lb|kg) · Bike/.test(resultsText) && /^Rider 175 lb · Bike 22 lb · /.test(hd.querySelector("#understanding [data-settings]").textContent),

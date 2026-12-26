@@ -966,6 +966,7 @@ function strictNumber(raw,min,max,integer=false){
 }
 let state={labelOrigin:'example',elevation:'sea',ride:defaultRide(),units:'imperial',mode:'understanding',active:makePreset('road-2x12-5034-hg710'),baseline:makePreset('road-2x12-5034-hg710'),comparison:null};
 let teaching='';
+let lastShift=null; // EXP-V01: {lesson, text} of the latest shift; its text shows for as long as its lesson does
 let editorTarget='active',editorReturn=null,announceTimer=null;
 // V10-01: the last custom setup a preset replaced, per target, and the wheel/tire choice offered after a preset loads.
 const lastCustom={active:null,B:null},wheelOffer={active:null,B:null},quieted=new Map();let offerSeq=0,quietTimer=null;
@@ -1026,7 +1027,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefine
 function setError(id,message){$(id).setAttribute('aria-invalid',message?'true':'false');$(id+'Error').textContent=message;}
 function pendingErrors(){return [...document.querySelectorAll('#understanding input[aria-invalid="true"], #climb input[aria-invalid="true"]')];}
 function refreshInputNotice(){ $('inputNotice').textContent=pendingErrors().length?'Correct the marked input. Results keep the last valid value for that field.':''; }
-function announce(){clearTimeout(announceTimer);announceTimer=setTimeout(()=>{const c=calculate(current(),state.active.fi,state.active.ri,state.ride);$('liveResults').textContent=`${$('headlineLabel').textContent} ${$('headlineValue').textContent}. ${$('explainText').textContent} ${$('selected').textContent}. Gear ratio ${c.ratio.toFixed(2)}. Distance per pedal turn ${distance(c.dev)}. ${$('enteredLabel').textContent} ${$('enteredValue').textContent}. Estimated power ${Math.round(c.pedal)} watts. ${$('cadenceGuidance').textContent} ${$('advisory').textContent}`.replace(/\s+/g,' ').trim();},180);}
+function announce(){clearTimeout(announceTimer);announceTimer=setTimeout(()=>{const c=calculate(current(),state.active.fi,state.active.ri,state.ride);$('liveResults').textContent=`Gear ratio ${$('headlineValue').textContent}. ${$('ratioSentence').textContent} ${$('shiftNote').textContent} ${$('explainText').textContent} ${$('selected').textContent}. Distance per pedal turn ${distance(c.dev)}. ${$('enteredLabel').textContent} ${$('enteredValue').textContent}. ${$('resultLabel').textContent} ${$('resultValue').textContent}. Estimated power ${Math.round(c.pedal)} watts. ${$('cadenceGuidance').textContent} ${$('advisory').textContent}`.replace(/\s+/g,' ').trim();},180);}
 function fillPresetPicker(select,setup){
  const groups=new Map();select.replaceChildren();Object.entries(presets).forEach(([key,p])=>{if(!groups.has(p.group)){const group=el('optgroup');group.label=p.group;groups.set(p.group,group);select.append(group);}const option=el('option',p.name);option.value=key;groups.get(p.group).append(option);});
  const target=state.comparison&&setup===state.comparison.B?'B':'active';
@@ -1036,20 +1037,21 @@ function fillPresetPicker(select,setup){
 }
 function createGearControls(){
  const p=current();$('frontGears').replaceChildren();$('rearGears').replaceChildren();
- [['front',p.front],['rear',p.rear]].forEach(([part,teeth])=>teeth.forEach((t,i)=>{const b=el('button',`${t}T`,'gearbtn');b.id=`${part}-${i}`;b.addEventListener('click',()=>shift(part==='front'?i:state.active.fi,part==='rear'?i:state.active.ri));$(part+'Gears').append(b);}));
+ [['front',p.front],['rear',p.rear]].forEach(([part,teeth])=>teeth.forEach((t,i)=>{const b=el('button',`${t}T`,'gearbtn');b.id=`${part}-${i}`;b.addEventListener('click',()=>shift(part==='front'?i:state.active.fi,part==='rear'?i:state.active.ri));part==='rear'?$('rearGears').prepend(b):$('frontGears').append(b);/* EXP-V03: rear chips run largest to smallest, easier to harder */}));
  buildGearList();
 }
 function renderMain(){
  try{
  const p=current(),a=state.active,c=calculate(p,a.fi,a.ri,state.ride),s=summarize(p);
  $('selected').textContent=`Selected: ${gearId(p,a.fi,a.ri)}`;
- $('dev').textContent=distance(c.dev);$('power').textContent=Math.round(c.pedal)+' W';$('rangePct').textContent=Math.round(s.range)+'%';$('ratio').textContent=c.ratio.toFixed(2);$('gearInches').textContent=c.gearInches.toFixed(1)+' in';$('wheelRpm').textContent=c.wheelRpm.toFixed(0);
+ $('dev').textContent=distance(c.dev);$('power').textContent=Math.round(c.pedal)+' W';$('rangePct').textContent=Math.round(s.range)+'%';$('gearInches').textContent=c.gearInches.toFixed(1)+' in';$('wheelRpm').textContent=c.wheelRpm.toFixed(0);
  syncDriveInputs();
- // UX-001, LAYOUT-003: the headline is the cadence in SPEED mode and the speed in CADENCE mode; the entered value is a secondary result.
- const speedMode=state.ride.inputMode==='speed',rpm=Math.round(c.cadence)+' RPM';
- $('headlineLabel').textContent=speedMode?(state.ride.grade<0?'Cadence to pedal at this speed':'Required cadence'):'Speed at your cadence';$('headlineValue').textContent=speedMode?rpm:roadSpeed(c.v);
+ // EXP-V01, LAYOUT-003: the gear ratio leads. EXP-V02: speed and cadence are secondary, and the one the rider set says so.
+ const speedMode=state.ride.inputMode==='speed',rpm=Math.round(c.cadence)+' RPM',ratio=c.ratio.toFixed(2),note=lastShift&&lastShift.lesson===teaching?lastShift.text:'';
+ $('headlineValue').textContent=ratio;$('ratioSentence').textContent=`One pedal turn turns the wheel ${ratio} times.`;$('shiftNote').textContent=note;$('shiftNote').hidden=!note;
  $('enteredLabel').textContent=speedMode?'Speed (you set this)':'Cadence (you set this)';$('enteredValue').textContent=speedMode?roadSpeed(c.v):rpm;
- setStrip('headlineValue',speedMode?`${rpm} at ${roadSpeed(c.v)}`:`${roadSpeed(c.v)} at ${rpm}`);
+ $('resultLabel').textContent=speedMode?(state.ride.grade<0?'Cadence to pedal at this speed':'Required cadence'):'Speed at your cadence';$('resultValue').textContent=speedMode?rpm:roadSpeed(c.v);
+ setStrip('headlineValue','Gear ratio '+ratio);
  $('cadenceMeaning').textContent=c.v===0?'Stopped; no pedaling required.':state.ride.grade<0?'Cadence is pedal revolutions per minute; you may coast instead.':'Cadence is pedal revolutions per minute (rpm).';
  const guidance=cadenceAdvice(c);$('cadenceGuidance').hidden=!guidance.text;$('cadenceGuidance').className='cadence-guidance '+guidance.level;
  $('cadenceGuidance').textContent=guidance.text?guidance.text:'';
@@ -1061,7 +1063,7 @@ function renderMain(){
  $('frontSmaller').disabled=a.fi===0;$('frontLarger').disabled=a.fi===p.front.length-1;$('rearSmaller').disabled=a.ri===0;$('rearLarger').disabled=a.ri===p.rear.length-1;
  shiftLabel('frontSmaller','Easier gear','Smaller front chainring',a.fi>0?p.front[a.fi-1]:null);shiftLabel('frontLarger','Harder gear','Larger front chainring',a.fi<p.front.length-1?p.front[a.fi+1]:null);shiftLabel('rearLarger','Easier gear','Larger rear sprocket',a.ri<p.rear.length-1?p.rear[a.ri+1]:null);shiftLabel('rearSmaller','Harder gear','Smaller rear sprocket',a.ri>0?p.rear[a.ri-1]:null);
  updateGearList();announce();
- }catch(error){['dev','headlineValue','enteredValue','power','rangePct'].forEach(id=>$(id).textContent='Unavailable');$('advisory').textContent='Unable to calculate with these settings.';console.error(error);}
+ }catch(error){['dev','headlineValue','enteredValue','resultValue','power','rangePct'].forEach(id=>$(id).textContent='Unavailable');$('advisory').textContent='Unable to calculate with these settings.';console.error(error);}
 }
 function keepGearInView(){if(!$('allGears').open)return;const row=$(`gear-${state.active.fi}-${state.active.ri}`),box=$('gearList'),top=row.offsetTop-box.offsetTop;const r=row.getBoundingClientRect(),b=box.getBoundingClientRect();if(r.top<b.top)box.scrollTop-=b.top-r.top;else if(r.bottom>b.bottom)box.scrollTop+=r.bottom-b.bottom;}
 function initialLesson(){return state.ride.inputMode==='speed'?'At the same speed, an easier gear makes you pedal faster with less force on each stroke. Estimated power stays the same in this model.':'At the same pedaling pace, an easier gear makes you go slower and need less power.';}
@@ -1074,7 +1076,12 @@ function explainShift(prev,next){
  const zero=prev.pedal===0&&next.pedal===0;
  return easier?`Easier gear: at the same pedaling pace, you go slower${zero?'.':' and need less power.'}`:`Harder gear: at the same pedaling pace, you go faster${zero?'.':' and need more power.'}`;
 }
-function shift(fi,ri){const p=current();if(fi<0||fi>=p.front.length||ri<0||ri>=p.rear.length)return;const previous=calculate(p,state.active.fi,state.active.ri,state.ride);state.active.fi=fi;state.active.ri=ri;teaching=explainShift(previous,calculate(p,fi,ri,state.ride));renderMain();renderCompare();keepGearInView();}
+/** Record a shift: the lesson, and how the new ratio compares with the last gear (EXP-V01). The same gear again says nothing. */
+function noteShift(prev,next){
+ teaching=explainShift(prev,next);const p=100*(1-next.ratio/prev.ratio);
+ lastShift={lesson:teaching,text:prev.f===next.f&&prev.r===next.r?'':Math.abs(p)<=1?'Nearly the same as the last gear.':`${pctChange(p)} ${p>0?'easier':'harder'} than the last gear.`};
+}
+function shift(fi,ri){const p=current();if(fi<0||fi>=p.front.length||ri<0||ri>=p.rear.length)return;const previous=calculate(p,state.active.fi,state.active.ri,state.ride);state.active.fi=fi;state.active.ri=ri;noteShift(previous,calculate(p,fi,ri,state.ride));renderMain();renderCompare();keepGearInView();}
 function installActive(setup,resetBaseline=true){state.active=copy(setup);if(resetBaseline)state.baseline=copy(setup);if(state.comparison)state.comparison.A=state.active;fillPresetPicker($('preset'),state.active);if($('gxPreset'))fillPresetPicker($('gxPreset'),state.active);renderWheelLines();createGearControls();renderMain();renderCompare();keepGearInView();}
 function renderCombined(A,B){
  const ga=numberedGears(A.data),gb=numberedGears(B.data),body=$('combinedBody');body.replaceChildren();
@@ -1671,7 +1678,7 @@ function gxCommit(fi,ri,info){
  const before=gxNumbers(info.from.fi,info.from.ri),after=gxNumbers(fi,ri);
  gxPending=null;$('gxPendingBox').hidden=true;
  if(gxGoalsPedal)gxTick('pedal');
- const prevCalc=activeCalculation();state.active.fi=fi;state.active.ri=ri;teaching=explainShift(prevCalc,activeCalculation());
+ const prevCalc=activeCalculation();state.active.fi=fi;state.active.ri=ri;noteShift(prevCalc,activeCalculation());
  gxPrev=before;gxLastCage=info.cageDeltaDeg;gxExplain(before,after,info);
  renderMain();renderCompare();keepGearInView();
 }

@@ -84,7 +84,7 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
     // The strip reads the LAYOUT-002 defaults, is 44 to 56 px tall, aria-hidden and never focused, and no focused control
     // sits beneath it when tabbing. None at 1024 px; no fade under reduced motion.
     const settle = "new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,30))))";
-    const STRIP = [["#/explore", "understanding", "headlineValue", "73 RPM at 7.0 mph", "Explore Gears"], ["#/compare", "compare", "compareNum", "Mountain 1×12: 27% easier in the easiest gear", "Compare Bikes"],
+    const STRIP = [["#/explore", "understanding", "headlineValue", "Gear ratio 1.21", "Explore Gears"], ["#/compare", "compare", "compareNum", "Mountain 1×12: 27% easier in the easiest gear", "Compare Bikes"],
       ["#/climb", "climb", "climbHeadlineNum", "Workable · 5% climb, steady effort", "Plan a Climb"]];
     for (const [w, h] of [[390, 844], [768, 1024]]) {
       await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true });
@@ -113,13 +113,13 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
       }
     }
     {
-      // AT-088: tap each rear gear on Explore Gears at 390 × 844; the current cadence shows in the headline or the strip.
+      // AT-088: tap each rear gear on Explore Gears at 390 × 844; the current gear ratio shows in the headline or the strip.
       await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
       await chrome.open(base + "#/explore");
       const taps = await chrome.evaluate(`(async()=>{const out=[];for(const b of [...document.querySelectorAll('#rearGears button')]){b.scrollIntoView({block:'center'});b.click();await ${settle};
-        const v=document.getElementById('headlineValue'),n=v.getBoundingClientRect(),s=document.querySelector('#understanding .result-strip'),cad=Math.round(activeCalculation().cadence)+' RPM';
-        out.push({cad,ok:(n.top>=0&&n.bottom<=innerHeight&&v.textContent===cad)||(s.classList.contains('is-on')&&s.textContent.startsWith(cad+' at '))});}return out})()`);
-      check(taps.length > 5 && taps.every((t) => t.ok), `AT-088: after each of ${taps.length} rear-gear taps the cadence (${taps.map((t) => t.cad).join(", ")}) shows in the headline or the strip`);
+        const v=document.getElementById('headlineValue'),n=v.getBoundingClientRect(),s=document.querySelector('#understanding .result-strip'),ratio=activeCalculation().ratio.toFixed(2);
+        out.push({ratio,ok:(n.top>=0&&n.bottom<=innerHeight&&v.textContent===ratio)||(s.classList.contains('is-on')&&s.textContent==='Gear ratio '+ratio)});}return out})()`);
+      check(taps.length > 5 && taps.every((t) => t.ok), `AT-088: after each of ${taps.length} rear-gear taps the gear ratio (${taps.map((t) => t.ratio).join(", ")}) shows in the headline or the strip`);
       await chrome.cmd("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
       await chrome.open(base + "#/climb");
       const still = await chrome.evaluate("getComputedStyle(document.querySelector('#climb .result-strip')).transitionDuration");

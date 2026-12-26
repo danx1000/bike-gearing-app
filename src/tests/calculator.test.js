@@ -7,7 +7,6 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { JSDOM, ResourceLoader, VirtualConsole } = require("jsdom");
 
 const PUBLIC = path.join(__dirname, "../../public");
 // Catalog and preset counts: spec Section 3.3 with V10-03. 21 cassettes; 4 baselines plus 46 examples
@@ -18,37 +17,9 @@ const EXPECT = {
   order: ["road-2x12-5034-hg710", "gravel-2x10-4630-hg500", "gravel-1x12-40-apex", "mtb-1x12-32-1051"],
 };
 // The page is an Eleventy template, so build the site once into a temporary folder and load from it.
-const { buildSite } = require("./site-lib");
-const site = buildSite();
-process.on("exit", () => site.cleanup());
+const { site, load } = require("./calc-page").openCalcSite();
 let pass = 0, fail = 0;
 const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ") + m); };
-
-class Loader extends ResourceLoader {
-  fetch(url) { return Promise.resolve(fs.readFileSync(path.join(site.dir, decodeURIComponent(new URL(url).pathname)))); }
-}
-
-async function load(address) {
-  const errors = [];
-  const vc = new VirtualConsole();
-  vc.on("jsdomError", (e) => errors.push(e.message));
-  const dom = new JSDOM(fs.readFileSync(path.join(site.dir, "calculator/index.html"), "utf8"), {
-    url: "https://site.test" + address, runScripts: "dangerously", resources: new Loader(),
-    pretendToBeVisual: true, virtualConsole: vc,
-    beforeParse(w) {
-      w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
-      w.HTMLCanvasElement.prototype.getContext = () => null;
-      // Browser features jsdom lacks. The calculator uses TextEncoder to size share links.
-      w.TextEncoder = TextEncoder;
-      w.scrollTo = () => {};
-      w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-      w.HTMLDialogElement.prototype.close = function () { this.open = false; };
-    },
-  });
-  await new Promise((r) => dom.window.addEventListener("load", r));
-  await new Promise((r) => setTimeout(r, 100));
-  return { dom, errors };
-}
 
 (async () => {
   // The calculator itself
@@ -174,19 +145,19 @@ async function load(address) {
   const w = a.dom.window, ev = (x) => w.eval(x), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   check(!d.getElementById("setupChooser") && !["findSetup", "findA", "findB", "gxChange", "exploreGearing", "knowGearing"].some((id) => d.getElementById(id))
     && !/Find a setup|Change setup|I know my gearing|exploring options/.test(d.body.textContent), "V10-01: no setup chooser, Find a setup, Change setup, or exploring/know-my-gearing toggle");
-  for (const [sel, edit, wheel, name] of [["preset", "editCustom", "presetWheel", "the Your bike bar"], ["setupB", "editB", "setupBWheel", "Comparison Setup card"]]) {
-    const s = d.getElementById(sel), g = s && s.closest(".setup-choice, .setup-group, .gx-setup");
+  for (const [sel, edit, wheel, name] of [["preset", "editCustom", "presetWheel", "the Your bike bar"], ["setupA", "editA", "setupAWheel", "the Your bike card on Compare"], ["setupB", "editB", "setupBWheel", "the Compare with card"]]) {
+    const s = d.getElementById(sel), g = s && s.closest(".setup-choice, .bike-card");
     const help = g && g.querySelector("details.identify summary");
-    check(g && s.options.length > 0 && g.contains(d.getElementById(edit)) && g.contains(d.getElementById(wheel)) && help && help.textContent === "Help me identify my gearing"
+    check(g && s.options.length > 0 && g.contains(d.getElementById(edit)) && g.contains(d.getElementById(wheel)) && help && help.textContent.startsWith("Help me identify my gearing")
       && /^Wheel\/tire: /.test(d.getElementById(wheel).textContent),
       `V10-01: ${name} has the preset dropdown, Edit, the wheel/tire line and "Help me identify my gearing" in one group`);
   }
   // AT-079, BIKE-001 and BIKE-002: one bar, outside the screens, holds the bike; the screens have no setup controls of their own
   const bar = d.getElementById("yourBike");
   check(bar && d.querySelectorAll("#yourBike").length === 1 && bar.parentElement.id === "main" && !bar.parentElement.closest("section") &&["preset", "editCustom", "presetWheel", "bikeDetail", "thisIsMyBike"].every((id) => bar.contains(d.getElementById(id))) && !bar.querySelector("input")
-    && bar.querySelector("details.identify") && !["setupA", "editA", "gxPreset", "gxEdit"].some((id) => d.getElementById(id))
+    && bar.querySelector("details.identify") && !["gxPreset", "gxEdit"].some((id) => d.getElementById(id))
     && !d.querySelector("#explained select") && d.getElementById("bikeShort").textContent === "50/34 · 11–36 · 700×28c (ISO 28-622)",
-    "AT-079/BIKE-001/SETUP-001: the Your bike bar holds the label, the compact form (50/34 · 11–36), the setup control group and detail, and no weight fields; Explore, Gears Explained and the Compare card for Current Setup have no setup controls");
+    "AT-079/BIKE-001/SETUP-001: the Your bike bar holds the label, the compact form (50/34 · 11–36), the setup control group and detail, and no weight fields; Explore and Gears Explained have no setup controls");
   {
     // INPUT-007, INPUT-003, TASK-004: weights live in Advanced Settings ("Rider and bike" before the physics fields) and on Plan a Climb.
     const dlg = d.getElementById("advancedDialog"), heads = [...dlg.querySelectorAll("h3")], first = dlg.querySelector("input, select");
@@ -212,9 +183,9 @@ async function load(address) {
     ev("Object.defineProperty(window,'innerWidth',{value:1024,configurable:true})");
     check(opened && done && esc, 'BIKE-003: below 600 px the button opens the full-screen "Your bike" dialog with the bar\'s contents; Done and Escape close it and return focus to the button');
   }
-  check([...d.querySelectorAll("details.identify")].length === 3 &&[...d.querySelectorAll("details.identify")].every((x) => [...x.querySelectorAll("p")].some((p) => p.textContent === "Got a SRAM 10-52 cassette? There are two kinds. Count the teeth on the second-largest sprocket: 44 means Eagle Transmission (T-Type), 42 means the older Eagle. The model number on the cassette tells you too: XS-12xx is T-Type, XG-12xx is the older Eagle." && p.firstElementChild && p.firstElementChild.tagName === "STRONG" && p.firstElementChild.textContent === "Got a SRAM 10-52 cassette?")),
-    "SETUP-002: \"Help me identify my gearing\" has the SRAM 10-52 paragraph, word for word, in all three places (the bar, the Comparison Setup card, the Edit dialog)");
-  check(d.getElementById("copyCurrent").closest(".setup-group") === d.getElementById("setupB").closest(".setup-group"), "MATCH-003: Start from Current Setup sits in the Comparison card's picker group");
+  check([...d.querySelectorAll("details.identify")].length === 4 &&[...d.querySelectorAll("details.identify")].every((x) => [...x.querySelectorAll("p")].some((p) => p.textContent === "Got a SRAM 10-52 cassette? There are two kinds. Count the teeth on the second-largest sprocket: 44 means Eagle Transmission (T-Type), 42 means the older Eagle. The model number on the cassette tells you too: XS-12xx is T-Type, XG-12xx is the older Eagle." && p.firstElementChild && p.firstElementChild.tagName === "STRONG" && p.firstElementChild.textContent === "Got a SRAM 10-52 cassette?")),
+    "SETUP-002: \"Help me identify my gearing\" has the SRAM 10-52 paragraph, word for word, in all four places (the bar, both Compare cards, the Edit dialog)");
+  check(d.getElementById("copyCurrent").textContent === "Copy my bike" && d.getElementById("copyCurrent").previousElementSibling === d.getElementById("editB"), "MATCH-003/CMP-V04: Copy my bike sits beside Edit on the Compare with card");
   // V10-04: Edit dialog help, word for word (the cassette-list words came back with the V10-03 picker)
   const rear = d.getElementById("rearHelp"), paras = rear ? [...rear.querySelectorAll("p")].map((p) => p.textContent) : [];
   check(d.querySelector("#customEditor details.identify") && paras.length === 3 && rear.querySelector("p:first-child > strong:first-child").textContent === "Not sure of every sprocket?"
@@ -245,28 +216,34 @@ async function load(address) {
   const pick = (id, value) => { const s = d.getElementById(id); s.focus(); s.value = value; s.dispatchEvent(new w.Event("change", { bubbles: true })); return s; };
   const radios = (id) => [...d.querySelectorAll(`#${id} input[type=radio]`)];
   const checkedValue = (id) => (radios(id).find((r) => r.checked) || {}).value;
-  // AT-063: a Mountain preset compared with a Road Current Setup defaults to its own 61-622 wheel
+  // AT-063: a Mountain preset compared with a Road bike defaults to its own 61-622 wheel
   const before = ev("current().tire.join('-')");
   pick("setupB", "mtb-1x12-32-1051");
   check(before === "28-622" && radios("setupBWheel").length === 2 && checkedValue("setupBWheel") === "typical"
-    && d.querySelector("#setupBWheel input[value=keep]").parentElement.textContent === "Keep the wheel/tire from Example Road Bike: 700×28c (ISO 28-622)"
-    && d.querySelector("#setupBWheel input[value=typical]").parentElement.textContent === "Use this bike’s typical wheel/tire: 29×2.4 in (ISO 61-622)" && ev("state.comparison.B.data.tire.join('-')") === "61-622",
-    "AT-063: Mountain preset as Comparison Setup with Road Current Setup shows the wheel choice, defaulting to the preset's 61-622 wheel");
+    && d.querySelector("#setupBWheel input[value=keep]").parentElement.textContent === "Keep the wheel/tire from your bike: 700×28c (ISO 28-622)"
+    && d.querySelector("#setupBWheel input[value=typical]").parentElement.textContent === "Use this bike’s typical wheel/tire: 29×2.4 in (ISO 61-622)" && ev("state.comparison.B.data.tire.join('-')") === "61-622"
+    && d.getElementById("setupBWheel").closest("details").open,
+    "AT-063/CMP-V03: a Mountain preset to compare with a Road bike opens Wheels and tires with the choice, defaulting to the preset's 61-622 wheel");
   radios("setupBWheel").find((r) => r.value === "keep").click();
   check(ev("state.comparison.B.data.tire.join('-')") === "28-622" && checkedValue("setupBWheel") === "keep" && /^Wheel\/tire set to 700×28c/.test(d.getElementById("status").textContent),
     "SETUP-005: switching the radio applies the kept wheel at once and says so");
-  // SETUP-006: choosing Current Setup keeps the current wheel by default, on every Current Setup picker
+  // SETUP-006 (v0.12): for the rider's bike too, a preset from another category brings its typical wheel; the choice to go back stays.
   pick("preset", "mtb-1x12-32-1052");
-  check(["presetWheel"].every((id) => radios(id).length === 2 && checkedValue(id) === "keep") && ev("current().tire.join('-')") === "28-622",
-    "SETUP-006: a Mountain preset for Current Setup keeps the current wheel by default, shown in the Your bike bar");
+  const cross = checkedValue("presetWheel") === "typical" && ev("current().tire.join('-')") === "61-622";
+  radios("presetWheel").find((r) => r.value === "keep").click();
+  const back = ev("current().tire.join('-')") === "28-622" && checkedValue("presetWheel") === "keep";
+  radios("presetWheel").find((r) => r.value === "typical").click();
+  pick("preset", "mtb-2x10-3622-1136");
+  check(cross && back && radios("presetWheel").length === 2 && checkedValue("presetWheel") === "keep" && ev("current().tire.join('-')") === "61-622",
+    "AT-063/SETUP-006: a Mountain preset on a Road bike uses its 61-622 wheel, and the choice to keep the old one applies; a second Mountain preset keeps the current wheel");
   // Identical sizes: one line, no radios
-  pick("preset", "road-2x11-5034-1128");
+  pick("preset", "road-2x12-5034-hg710"); pick("preset", "road-2x11-5034-1128");
   check(radios("presetWheel").length === 0 && d.getElementById("presetWheel").textContent === "Wheel/tire: 700×28c (ISO 28-622)", "SETUP-006: identical sizes show one line and no radio group");
   // A11Y-003: focus stays on the dropdown and one polite message says what changed
   const liveBefore = d.getElementById("liveResults").textContent;
   const s = pick("preset", "gravel-1x12-40-apex");
   const others = [...d.querySelectorAll("[aria-live]")];
-  check(d.activeElement === s && d.getElementById("status").textContent === "Loaded Gravel · 1×12 · Front 40 · Rear 11–44. Wheel/tire: 700×28c (ISO 28-622)."
+  check(d.activeElement === s && d.getElementById("status").textContent === "Loaded Gravel · 1×12 · Front 40 · Rear 11–44. Wheel/tire: 700×40c (ISO 40-622)."
     && others.length > 0 && others.every((r) => r.getAttribute("aria-live") === "off"),
     `A11Y-003: loading a preset keeps focus on the dropdown and announces once ("${d.getElementById("status").textContent}"), other live regions muted`);
   await wait(800);
@@ -316,7 +293,7 @@ async function load(address) {
     ["bikes/road/index.html", "Explore a road bike's gears", "understanding", "Road · 2×12", [50, 17], null],
     ["bikes/road/index.html", "Check yours against your hills", "climb", "Road · 2×12", [34, 28], null],
     ["bikes/mountain/index.html", "Explore a mountain bike's gears", "understanding", "Mountain · 1×12", [32, 21], null],
-    ["choose/used/index.html", "Compare two bikes", "compare", "Road · 2×11", [34, 28], [34, 36]],
+    ["choose/used/index.html", "Compare two bikes", "compare", "Road · 2×11", [34, 28], [34, 28]] /* the link carries 34 × 36; MATCH-002 shows the closest match */,
   ];
   for (const [page, text, screen, label, sel, selB] of presetLinks) {
     const html = fs.readFileSync(path.join(site.dir, page), "utf8");
@@ -340,25 +317,23 @@ async function load(address) {
     ld.querySelector('a[data-mode="compare"]').click();
     const visible = () => ld.body.textContent + " " + [...ld.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")).join(" ");
     const noOldName = () => !/current setup/i.test(visible());
-    const shows = (label) => ld.getElementById("setupTitle").textContent === label && ld.getElementById("setupAHead").textContent === label
-      && ld.getElementById("copyCurrent").textContent === `Start from ${label}` && ld.getElementById("matchCurrent").textContent === "Match gear"
-      && ld.getElementById("matchCurrent").getAttribute("aria-label") === `Match the gear selected on ${label}`
-      && ld.getElementById("matchBadge").textContent === `Closest match to the gear on ${label}`
-      && ld.querySelector(".compare-table thead th:nth-child(2)").textContent === label;
+    // On Compare the bike is "Your bike" even while it is the example (CMP-V05).
+    const shows = (label) => ld.getElementById("setupTitle").textContent === label && ld.getElementById("climbOwnHead").textContent === label
+      && ld.getElementById("setupAHead").textContent === "Your bike" && ld.getElementById("copyCurrent").textContent === "Copy my bike";
     check(lev("state.labelOrigin") === "example" && shows("Example Road Bike") && noOldName(),
-      'AT-080/LABEL-001: fresh load says "Example Road Bike" on Explore, the Compare card, table, Start from and Match gear; "Current Setup" appears nowhere');
+      'AT-080/LABEL-001: fresh load says "Example Road Bike" on the bar and Plan a Climb, "Your bike" on Compare; "Current Setup" appears nowhere');
     const pickL = (id, v) => { const s = ld.getElementById(id); s.value = v; s.dispatchEvent(new lw.Event("change", { bubbles: true })); };
     ld.getElementById("frontLarger").click(); ld.getElementById("grade").value = "8"; ld.getElementById("grade").dispatchEvent(new lw.Event("input", { bubbles: true }));
     ld.getElementById("rider").value = "190"; ld.getElementById("rider").dispatchEvent(new lw.Event("input", { bubbles: true }));
     pickL("setupB", "gravel-1x12-40-apex");
-    check(lev("state.labelOrigin") === "example" && shows("Example Road Bike"), "AT-080/LABEL-002: shifting, grade, rider weight and a Comparison Setup change keep the example label");
+    check(lev("state.labelOrigin") === "example" && shows("Example Road Bike"), "AT-080/LABEL-002: shifting, grade, rider weight and a change to the other bike keep the example label");
     ld.getElementById("bikeToggle").click();
     pickL("preset", "road-2x12-5236-r7100");
     check(lev("state.labelOrigin") === "user" && shows("Your Bike") && noOldName(), 'AT-080/LABEL-002: choosing a preset for the bike switches to "Your Bike"');
     lev("renderGX()");
-    check(/52\/36/.test(ld.getElementById("setupADetail").textContent) && ld.getElementById("gxSetupName").textContent === "Setup shown: Your Bike · Road · 2×12 · 700×28c (ISO 28-622)"
+    check(ld.getElementById("tableCompactA").textContent === "52/36 · 11–34" && ld.getElementById("gxSetupName").textContent === "Setup shown: Your Bike · Road · 2×12 · 700×28c (ISO 28-622)"
       && ld.getElementById("bikeShort").textContent === "52/36 · 11–34 · 700×28c (ISO 28-622)" && !ld.getElementById("bikeBody").hidden,
-      "AT-079: a bike chosen in the bar shows on the Compare card and Gears Explained; the bar stays open while you work in it");
+      "AT-079: a bike chosen in the bar shows on Compare and Gears Explained; the bar stays open while you work in it");
     ld.querySelector('a[data-mode="understanding"]').click();
     check(ld.getElementById("bikeBody").hidden && ld.getElementById("bikeToggle").getAttribute("aria-expanded") === "false" && ld.getElementById("bikeToggle").textContent === "Change", 'BIKE-003: the bar collapses when you move to another screen, and its button reads "Change" once the bike is the user\'s');
     ld.getElementById("bikeToggle").click();
@@ -375,14 +350,14 @@ async function load(address) {
       'LABEL-002: "This is my bike" makes it "Your Bike" without changing the setup, collapses the bar, and moves focus to the bar toggle');
     ld.getElementById("reset").click();
     check(!notice.hidden && lev("state.labelOrigin") === "example", "Reset shows the example notice again");
-    check(/^Put your bike next to another bike or an upgrade\./.test(ld.querySelector("#compare .intro").textContent), "Compare Bikes intro: \"Put your bike next to another bike or an upgrade.\"");
+    check(ld.querySelector("#compare .intro").textContent === "See how another bike or a gearing change stacks up against yours.", "CMP-V01: the Compare intro");
     ld.getElementById("editCustom").click();
     ld.getElementById("customForm").dispatchEvent(new lw.Event("submit", { bubbles: true, cancelable: true }));
     check(lev("state.labelOrigin") === "user" && shows("Your Bike"), 'AT-080/LABEL-002: applying the Edit dialog switches to "Your Bike"');
     const keep = new URL("https://site.test/calculator/"); keep.searchParams.set("state", lev("JSON.stringify(serializeState())")); keep.hash = "#/compare";
     lw.close();
     const K = await load(keep.pathname + keep.search + keep.hash);
-    check(K.dom.window.eval("state.labelOrigin") === "user" && K.dom.window.document.getElementById("setupAHead").textContent === "Your Bike", "AT-080/FUNC-011: a link carries the label");
+    check(K.dom.window.eval("state.labelOrigin") === "user" && K.dom.window.document.getElementById("setupTitle").textContent === "Your Bike", "AT-080/FUNC-011: a link carries the label");
     K.dom.window.close();
     const mtb = new URL(Quiz.presetLink("mountain-explore"), "https://site.test"), M = await load(mtb.pathname + mtb.search + mtb.hash);
     check(M.dom.window.eval("state.labelOrigin") === "example" && M.dom.window.document.getElementById("setupTitle").textContent === "Example Mountain Bike",
@@ -421,12 +396,12 @@ async function load(address) {
     check(["What do you want to figure out?", "Make climbing easier", "Compare two setups", "Explore my gears", "Gears Explained", "Put your bike next to another bike or an upgrade."].every((t) => html.includes(t))
       && !/href="#\/" data-(nav|mode)="explained"/.test(html), "NAV-003: the delivered HTML holds the start screen and every screen heading; no link sends #/ to Gears Explained");
     // TASK-004 and INPUT-003: one Advanced Settings dialog, opened from every task's summary line
-    go("compare");
-    const change = sd.querySelector("#compare .open-advanced"), dlg = sd.getElementById("advancedDialog");
+    go("understanding");
+    const change = sd.querySelector("#understanding .open-advanced"), dlg = sd.getElementById("advancedDialog");
     check(sd.querySelectorAll("#advancedDialog").length === 1 && dlg.tagName === "DIALOG" && dlg.contains(sd.getElementById("aero")) && dlg.contains(sd.getElementById("elevation")) && !sd.getElementById("advancedDetails")
-      && JSON.stringify([...sd.querySelectorAll("[data-settings]")].map((e) => [e.closest("main > section").id, e.textContent])) === JSON.stringify([["understanding", "Rider 175 lb · Bike 22 lb · Sea level · Typical road · Typical road position"], ["compare", "Rider 175 lb · Bike 22 lb · Sea level · Typical road · Typical road position"], ["climb", "Sea level · Typical road · Typical road position"]])
-      && sd.querySelectorAll(".open-advanced").length === 3,
-      'TASK-004/INPUT-007: Explore and Compare summaries name both weights ("Rider 175 lb · Bike 22 lb · Sea level · …"), Plan a Climb\'s does not (its weights are on screen), and the settings live in one <dialog>');
+      && JSON.stringify([...sd.querySelectorAll("[data-settings]")].map((e) => [e.closest("main > section").id, e.textContent])) === JSON.stringify([["understanding", "Rider 175 lb · Bike 22 lb · Sea level · Typical road · Typical road position"], ["climb", "Sea level · Typical road · Typical road position"]])
+      && sd.querySelectorAll(".open-advanced").length === 2,
+      'TASK-004/INPUT-007/CMP-V11: the Explore summary names both weights ("Rider 175 lb · Bike 22 lb · Sea level · …"), Compare has no summary line, Plan a Climb\'s does not (its weights are on screen), and the settings live in one <dialog>');
     change.focus(); change.click();
     const opened = dlg.open && sd.activeElement === sd.getElementById("closeAdvanced");
     sd.getElementById("elevation").value = "ft5000"; sd.getElementById("elevation").dispatchEvent(new sw.Event("change", { bubbles: true }));
@@ -602,13 +577,13 @@ async function load(address) {
     check(JSON.stringify(headRow) === JSON.stringify(["Setup", "Recommended gear", "Cadence in that gear", "Easier gears left", "Verdict", "Cadence in lowest gear", "Action"])
       && cd.querySelector("#climbBody tr:not(.group) th").textContent.startsWith("Example Road Bike") && [...cd.querySelectorAll("#climbBody tr:not(.group) td:nth-child(5)")].every((td) => /^(Low enough|Workable|Too hard)$/.test(td.textContent)),
       "CLIMB-007: the full table's columns, {label} first, and CALC-I09 verdicts");
-    // Compare side by side: the candidate becomes Comparison Setup at its recommended gear; your bike is unchanged.
+    // Compare side by side: the candidate goes into "Compare with"; the comparison gear is the closest match; your bike is unchanged.
     const firstAlt = cd.querySelector("#climbCards > li:nth-child(2) button.small-action"), want0 = JSON.parse(cev("JSON.stringify(lastCards.sel.cards[0].candidate)"));
     const activeBefore = cev("JSON.stringify(state.active)"); firstAlt.click();
     const B = JSON.parse(cev("JSON.stringify(state.comparison.B)"));
     check(!cd.getElementById("compare").hidden && cev("JSON.stringify(state.active)") === activeBefore && B.data.front.join() === want0.setup.front.join() && B.data.rear.join() === want0.setup.rear.join()
-      && B.fi === want0.rec.fi && B.ri === want0.rec.ri && B.data.tire.join() === "28,622" && /^Comparison Setup set to Smaller chainrings: /.test(cd.getElementById("status").textContent),
-      `CLIMB-006: Compare side by side opens Compare Bikes with ${B.data.front.slice().reverse().join("/")} at its recommended gear; your bike is unchanged`);
+      && cev("(()=>{const g=closestGear(state.comparison.B.data,activeCalculation().dev);return g.fi===state.comparison.B.fi&&g.ri===state.comparison.B.ri})()") && B.data.tire.join() === "28,622" && /^Comparing your bike with the \d\d\/\d\d version\. Smaller chainrings: /.test(cd.getElementById("status").textContent),
+      `CLIMB-006: Compare side by side opens Compare Bikes with ${B.data.front.slice().reverse().join("/")} at the closest matching gear; your bike is unchanged`);
     cev("navigate('climb')");
     cd.getElementById("tryClimbGear").click();
     const rec = JSON.parse(cev("JSON.stringify(lastCards.cur.rec)"));
@@ -623,27 +598,9 @@ async function load(address) {
     C.dom.window.close();
   }
 
-  // Headlines (v0.11 THEME-006, LAYOUT-003, TASK-005, UX-001, CMP-S04, CALC-C01, CALC-C02, CALC-N04, EXPL-009, CLIMB-004; AT-089, AT-090)
+  // Headlines (THEME-006, LAYOUT-003, TASK-005, UX-001, CLIMB-004; AT-089). Compare is in compare.test.js.
   {
-    const H = await load("/calculator/#/compare"), hw = H.dom.window, hd = hw.document, hev = (x) => hw.eval(x);
-    const easierB = "Comparison Setup has the easier lowest gear. Distance per pedal turn includes wheel size, so this holds even when the wheels differ.";
-    const J = [["J1", "mtb-1x12-32-1051", 27.097, -22.747, "Lowest gear: 27% easier on Comparison Setup · Top gear: 23% lower", easierB],
-      ["J2", "road-2x12-5034-r7100", -5.882, 0, "Lowest gear: 5.9% harder on Comparison Setup · Top gear: the same", "Example Road Bike has the easier lowest gear. Distance per pedal turn includes wheel size, so this holds even when the wheels differ."],
-      ["J3", "gravel-2x10-4630-hg500", 3.267, -4.743, "Lowest gear: 3.3% easier on Comparison Setup · Top gear: 4.7% lower", easierB]];
-    for (const [id, key, p, q, line, sentence] of J) {
-      hev(`seedComparison();state.comparison.B=makePreset('${key}');renderCompare();`);
-      const got = JSON.parse(hev("JSON.stringify(compareHeadline(summarize(state.comparison.A.data),summarize(state.comparison.B.data)))"));
-      const shown = hd.getElementById("compareLow").textContent + " · " + hd.getElementById("compareTop").textContent, said = hd.getElementById("compareLive").textContent;
-      check(Math.abs(got.p - p) <= 0.01 && Math.abs(got.q - q) <= 0.01 && shown === line && hd.getElementById("compareExplanation").textContent === sentence
-        && said.startsWith(line.replace(" · ", ". ") + ". " + sentence),
-        `AT-090 ${id}: p ${got.p.toFixed(3)}, q ${got.q.toFixed(3)} (TOL-010); "${shown}"; EXPL-009 "${sentence.split(".")[0]}."; the announcement reads them`);
-    }
-    hev("state.comparison.B=copy(state.active);renderCompare();");
-    check(hd.getElementById("compareLow").textContent === "Lowest gear: the same" && hd.getElementById("compareTop").textContent === "Top gear: the same" && hd.getElementById("compareExplanation").textContent === "Both have the same lowest gear.",
-      'CALC-N04, EXPL-009: identical setups read "Lowest gear: the same", "Top gear: the same", "Both have the same lowest gear."');
-    const res = hd.querySelector("#compare .task-results"), firstH2 = [...res.querySelectorAll("h2")][0];
-    check(res.firstElementChild.id === "compareHeadline" && firstH2.textContent === "Selected Gears Compared" && hd.querySelectorAll("#compare .hl-num").length === 1 && !hd.querySelector("#compareBody").closest("section").contains(hd.getElementById("compareExplanation")),
-      "CMP-S04: the headline opens the results column, above Selected Gears Compared, with one headline number; the sentence is no longer under the full-setup table");
+    const H = await load("/calculator/#/explore"), hw = H.dom.window, hd = hw.document, hev = (x) => hw.eval(x);
     // Explore Gears: cadence in SPEED mode, speed in CADENCE mode; ratio and distance at the secondary size.
     hev("navigate('understanding')");
     const ex = () => ["headlineLabel", "headlineValue", "enteredLabel", "enteredValue"].map((i) => hd.getElementById(i).textContent);
@@ -655,12 +612,10 @@ async function load(address) {
       && liveSpeed.startsWith("Required cadence 73 RPM. At the same speed, an easier gear makes you pedal faster"),
       `UX-001/AT-032: Explore headline ${speedMode.slice(0, 2).join(" ")} (SPEED) and ${cadMode.slice(0, 2).join(" ")} (CADENCE); ratio and distance are secondary; the announcement opens with the headline and lesson`);
     hev("switchDrive()");
-    // Repeated text removed (v0.11 UX-001, SETUP-001): the Explore results name no weights (the summary line does); the read-only
-    // {label} card on Compare has no sequence status line, which stays in the Comparison Setup control group.
+    // Repeated text removed (v0.11 UX-001): the Explore results name no weights (the summary line does).
     const resultsText = hd.querySelector("#understanding .results").textContent;
-    check(!hd.getElementById("resultWeight") && !/Rider \d+ (lb|kg) · Bike/.test(resultsText) && /^Rider 175 lb · Bike 22 lb · /.test(hd.querySelector("#understanding [data-settings]").textContent)
-      && !/sequence/.test(hd.getElementById("setupADetail").textContent) && /Front: 50\/34 teeth/.test(hd.getElementById("setupADetail").textContent) && /Verified sequence/.test(hd.getElementById("setupBDetail").textContent),
-      "UX-001/SETUP-001: no weights line in the Explore results; the {label} card detail has no status line; Comparison Setup keeps its own");
+    check(!hd.getElementById("resultWeight") && !/Rider \d+ (lb|kg) · Bike/.test(resultsText) && /^Rider 175 lb · Bike 22 lb · /.test(hd.querySelector("#understanding [data-settings]").textContent),
+      "UX-001: no weights line in the Explore results; the summary line names them");
     // Plan a Climb: E2 and E3 headlines.
     hev("navigate('climb')");
     const head = () => hd.getElementById("climbHeadline").textContent;

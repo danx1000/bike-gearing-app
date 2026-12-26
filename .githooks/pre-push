@@ -16,9 +16,13 @@ fi
 # has sh but no bash, so "npm" fails there with "/usr/bin/env: 'bash': No such file or directory".
 # npm.cmd needs no bash, so use it when it runs. Keep this: plain "npm" works in Git Bash but not
 # in GitHub Desktop. Elsewhere (macOS, Linux) plain npm is used.
+# On a Mac, an app can start with only the basic system folders on PATH, so if neither runs, look in
+# the usual Node install folders too.
 if npm.cmd --version >/dev/null 2>&1; then
   NPM=npm.cmd
 elif npm --version >/dev/null 2>&1; then
+  NPM=npm
+elif PATH="$PATH:/usr/local/bin:/opt/homebrew/bin"; export PATH; npm --version >/dev/null 2>&1; then
   NPM=npm
 else
   echo "Push blocked: npm could not run, so npm run check could not run. Install Node.js 22 or later, or in an emergency push from a terminal with git push --no-verify."

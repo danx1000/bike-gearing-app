@@ -1467,13 +1467,14 @@ function climbChange(c){const p=c.setup,one=p.front.length===1;
  if(c.type==='cassette'){const name=catalog[c.cassette]?catalog[c.cassette].name:`Rear ${p.rear[0]}–${p.rear.at(-1)}`;return {change:`Bigger cassette: ${name}`,stays:`Keeps your ${one?'chainring':'chainrings'} and wheels`};}
  return {change:one?`Smaller chainring: ${p.front[0]}T`:`Smaller chainrings: ${[...p.front].reverse().join('/')}`,stays:'Keeps your cassette and wheels'};}
 function verdictLine(v){const p=el('p','','verdict v-'+v),s=el('span','','sev');s.setAttribute('aria-hidden','true');p.append(s,document.createTextNode(CalcEngine.VERDICTS[v]));return p;}
-function climbFacts(dl,setup,ev,withLowest){dl.replaceChildren();const add=(t,d,cls)=>{dl.append(el('dt',t),el('dd',d,cls));};
- add('Recommended gear',`${gearId(setup,ev.rec.fi,ev.rec.ri)} at about ${Math.round(ev.rec.cadence)} RPM`);add('Easier gears left',String(ev.rec.easier));
- if(withLowest)add('Cadence in lowest gear',Math.round(ev.lowCadence)+' RPM','secondary');}
+/** The recommended gear and what is left below it; an alternative also gives its easiest ratio against the rider's (CLIMB-V03). No RPM (CLIMB-V02). */
+function climbFacts(dl,setup,ev,versus){dl.replaceChildren();const add=(t,d)=>{dl.append(el('dt',t),el('dd',d));};
+ add('Recommended gear',gearId(setup,ev.rec.fi,ev.rec.ri));add('Easier gears left',String(ev.rec.easier));
+ if(versus){const now=summarize(versus).min,min=summarize(setup).min,p=100*(1-min/now),ps=pctChange(p);add('Easiest gear ratio',`${min.toFixed(2)}, ${ps?`${ps} ${p>0?'easier':'harder'} than now`:'the same as now'}`);}}
 /** One alternative card (CLIMB-006): heading, change and what stays, verdict, gear, note, Compare side by side. */
 function altCard(head,c,id,headIsChange){const li=el('li'),art=el('article','', 'card climb-card'),h=el('h3',head);h.id=id;art.setAttribute('aria-labelledby',id);const ch=climbChange(c);
  art.append(h);if(!headIsChange)art.append(el('p',ch.change,'climb-change'));art.append(el('p',ch.stays,'small climb-stays'),verdictLine(c.verdict));
- const dl=el('dl','','climb-facts');climbFacts(dl,c.setup,c,false);art.append(dl);
+ const dl=el('dl','','climb-facts');climbFacts(dl,c.setup,c,current());art.append(dl);
  const note=el('p','Gearing calculation only. Check that your derailleur, chain length, and crank work with this part. ','small fit-note');
  if(FIT_PAGE){const a=el('a','Will it fit my bike?');a.href=FIT_PAGE;note.append(a);}else note.append(el('span','Will it fit my bike?','fit-link'));
  const b=el('button','Compare side by side','small-action');b.type='button';b.setAttribute('aria-label','Compare side by side: '+ch.change);b.addEventListener('click',()=>compareCandidate(c));
@@ -1482,29 +1483,30 @@ function renderClimbCards(r){
  const cur=CalcEngine.evaluateCandidate(current(),r.speed,r.dev,climbCadence);
  const cands=climbCandidateSource().map(c=>({...c,...CalcEngine.evaluateCandidate(c.setup,r.speed,r.dev,climbCadence)}));
  const sel=CalcEngine.selectCards(cur,cands);lastCards={cur,cands,sel};
- $('climbOwnVerdict').replaceWith(Object.assign(verdictLine(cur.verdict),{id:'climbOwnVerdict'}));const lowEnough=cur.verdict==='low';$('climbOwnFacts').hidden=!lowEnough;$('climbOwnRec').hidden=lowEnough;
- if(lowEnough){climbFacts($('climbOwnFacts'),current(),cur,false);$('climbOwnRec').replaceChildren();}else{$('climbOwnFacts').replaceChildren();$('climbOwnRec').replaceChildren('Use your easiest gear: ',el('strong',gearId(current(),cur.rec.fi,cur.rec.ri)));}$('climbHeadlineNum').textContent=Math.round(cur.lowCadence)+' RPM';$('climbTarget').textContent=`Target ${climbCadence} RPM`;
- setStrip('climbHeadlineNum',`${CalcEngine.VERDICTS[cur.verdict]} · ${Math.round(cur.lowCadence)} RPM in easiest gear`,cur.verdict);
- const sentence=climbSentence(cur);$('climbSentence').textContent=sentence;$('climbSentence').hidden=false;
+ const head=$('climbHeadline');head.className='hl-line verdict v-'+cur.verdict;$('climbHeadlineNum').textContent=CalcEngine.VERDICTS[cur.verdict]; // CLIMB-V01
+ const lowEnough=cur.verdict==='low';$('climbOwnFacts').hidden=!lowEnough;$('climbOwnRec').hidden=lowEnough;
+ if(lowEnough){climbFacts($('climbOwnFacts'),current(),cur);$('climbOwnRec').replaceChildren();}else{$('climbOwnFacts').replaceChildren();$('climbOwnRec').replaceChildren('Use your easiest gear: ',el('strong',gearId(current(),cur.rec.fi,cur.rec.ri)));}
+ setStrip('climbHeadlineNum',`${CalcEngine.VERDICTS[cur.verdict]} · ${climbGrade()}% climb${climbEffort==='watts'?` at ${climbTarget} W`:`, ${climbEffort} effort`}`,cur.verdict);
+ $('climbSentence').textContent=climbLine();
+ // CLIMB-V02: apart from the full table and its target field, the only place that names RPM.
+ $('climbWorkedText').textContent=`In your easiest gear you’d pedal at about ${Math.round(cur.lowCadence)} RPM. RPM is how many times the pedals go around in a minute. ${climbCadence} RPM or more counts as low enough, 50 up to ${climbCadence} as workable, and anything under 50 as too hard.`;
  $('tryClimbGear').onclick=()=>tryClimbGear({rec:cur.rec},r);$('tryClimbGear').setAttribute('aria-label',`Try this gear: ${gearId(current(),cur.rec.fi,cur.rec.ri)}, in Explore Gears`);
  const list=$('climbCards');while(list.children.length>1)list.lastElementChild.remove();
  sel.cards.forEach(({slot,candidate},i)=>list.append(altCard(CARD_HEADS[slot],candidate,'climbAlt'+i,false)));
  $('climbEasier').hidden=!sel.easier.length;$('climbEasierList').replaceChildren(...sel.easier.map((c,i)=>altCard(climbChange(c).change,c,'climbEasy'+i,true)));
  $('climbExplain').hidden=sel.case!=='closest';
- if(sel.case==='closest')$('climbExplain').textContent=`None of these changes gets you to ${climbCadence} RPM. Even in its easiest gear, ${bikeLabel()} needs about ${Math.round(cur.lowCadence)} RPM on this climb. Bigger rear sprockets, smaller chainrings, an easier effort, or a lower target cadence would help.`;
+ if(sel.case==='closest')$('climbExplain').textContent='None of these changes makes this climb low enough. Bigger rear sprockets, smaller chainrings, or an easier effort would help.';
  $('climbNone').hidden=sel.case!=='none';
  renderClimbTable(r,cur,cands);
- $('climbLive').textContent=`${climbSentence(cur,true)} ${climbOutcome(sel)}`;
+ $('climbLive').textContent=`${bikeLabel()}: ${CalcEngine.VERDICTS[cur.verdict].toLowerCase()} ${climbLine()}. ${climbOutcome(sel)}`;
 }
-/** TASK-005, EXPL-013: the sentence that answers Plan a Climb. A grade keeps its half step (5.5%); "an" before 8, 11 and 18; one easier gear is "1 easier gear left".
-    For Workable and Too hard the screen has no second sentence (the headline gives the cadence); the announcement (spoken) still adds it. */
-function climbSentence(cur,spoken=false){const effort=climbEffort==='watts'?`at ${climbTarget} W`:`at ${climbEffort==='easy'?'an easy':climbEffort==='steady'?'a steady':'a hard'} effort`;
- const g=String(+state.ride.grade.toFixed(1)),article=/^(8|11|18)(\.|$)/.test(g)?'an':'a';
- const first=`${bikeLabel()}: ${CalcEngine.VERDICTS[cur.verdict].toLowerCase()} on ${article} ${g}% climb ${effort}.`;
- if(cur.verdict!=='low')return spoken?`${first} Your easiest gear needs about ${Math.round(cur.lowCadence)} RPM.`:first;
- const k=cur.rec.easier;return `${first} Your recommended gear is ${gearId(current(),cur.rec.fi,cur.rec.ri)} at about ${Math.round(cur.rec.cadence)} RPM, with ${k} easier ${k===1?'gear':'gears'} left.`;}
+/** The grade as shown: it keeps its half step (5.5). */
+function climbGrade(){return String(+state.ride.grade.toFixed(1));}
+/** CLIMB-V01, EXPL-013: the line under the verdict; "an" before 8, 11 and 18. */
+function climbLine(){const g=climbGrade(),effort=climbEffort==='watts'?`${climbTarget} W`:`${climbEffort==='easy'?'an easy':climbEffort==='steady'?'a steady':'a hard'} effort`;
+ return `on ${/^(8|11|18)(\.|$)/.test(g)?'an':'a'} ${g}% climb at ${effort}`;}
 /** The short outcome in the polite announcement (CLIMB-008). */
-function climbOutcome(sel){const n=sel.cards.length,s=n===1?'':'s';return sel.case==='meets'?`${n} suggested change${s}.`:sel.case==='closest'?`No change gets you to ${climbCadence} RPM. ${n===1?'Showing the closest option.':`Showing the ${n} closest options.`}`:sel.case==='lowEnough'?'No change needed.':'No suggested change.';}
+function climbOutcome(sel){const n=sel.cards.length,s=n===1?'':'s';return sel.case==='meets'?`${n} suggested change${s}.`:sel.case==='closest'?`No change makes this climb low enough. ${n===1?'Showing the closest option.':`Showing the ${n} closest options.`}`:sel.case==='lowEnough'?'No change needed.':'No suggested change.';}
 /** CLIMB-007: every setup compared, in row groups. */
 function renderClimbTable(r,cur,cands){
  const body=$('climbBody');body.replaceChildren();

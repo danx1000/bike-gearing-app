@@ -85,7 +85,7 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
     // sits beneath it when tabbing. None at 1024 px; no fade under reduced motion.
     const settle = "new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,30))))";
     const STRIP = [["#/explore", "understanding", "headlineValue", "73 RPM at 7.0 mph", "Explore Gears"], ["#/compare", "compare", "compareNum", "Mountain 1×12: 27% easier in the easiest gear", "Compare Bikes"],
-      ["#/climb", "climb", "climbHeadlineNum", "Workable · 65 RPM in easiest gear", "Plan a Climb"]];
+      ["#/climb", "climb", "climbHeadlineNum", "Workable · 5% climb, steady effort", "Plan a Climb"]];
     for (const [w, h] of [[390, 844], [768, 1024]]) {
       await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true });
       for (const [hash, id, num, want, name] of STRIP) {

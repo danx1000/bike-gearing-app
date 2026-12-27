@@ -691,13 +691,15 @@ These five rules govern every task screen (Plan a Climb, Compare Bikes, Explore 
 
 At narrow and medium widths the screen is one column in TASK-003 reading order, with the result strip (LAYOUT-002). Gears Explained keeps its own layout (RESP-001). Measured on a fresh load with defaults and the bike chip collapsed: at 1440 × 900 and 1280 × 720 CSS px, each task screen's headline (LAYOUT-003) is entirely inside the viewport without scrolling; at 390 × 844 CSS px, at every scroll position where any input of the task is visible, either the whole headline or the result strip is visible too.
 
-**LAYOUT-002 [ALL] [P1] Result strip at narrow and medium widths.** Below 1024 CSS px, a one-line result strip sticks to the top of the viewport whenever the task's headline number is not entirely inside the viewport, and hides once all of it is visible. Both may show for a moment while the number scrolls into view; that is intended, because a partly visible number cannot be read. Visibility is driven by an IntersectionObserver, not by polling scroll position. The strip is 44 to 56 CSS px tall, shows the verdict icon where the task has a verdict (A11Y-004), and reads:
+**LAYOUT-002 [ALL] [P1] Result strip at narrow and medium widths.** Below 1024 CSS px, a result strip, one line where the text fits, sticks to the top of the viewport whenever the task's headline number is not entirely inside the viewport, and hides once all of it is visible. Both may show for a moment while the number scrolls into view; that is intended, because a partly visible number cannot be read. Visibility is driven by an IntersectionObserver, not by polling scroll position. The strip is 44 to 56 CSS px tall, shows the verdict icon where the task has a verdict (A11Y-004), and reads:
 
 | **Screen** | **Strip text** | **Example with defaults** |
 | --- | --- | --- |
 | Plan a Climb | {verdict} · {grade}% climb, {effort} effort (or "at {W} W") | Workable · 5% climb, steady effort |
-| Compare Bikes | {name}: {p}% easier in the easiest gear (or harder, or "same easiest gear"). Below 360 CSS px, leave out "{name}: " and start with a capital | Mountain 1×12: 27% easier in the easiest gear |
+| Compare Bikes | {name}: {p}% easier in the easiest gear (or harder, or "same easiest gear"). Below 375 CSS px, "in the easiest gear" becomes "uphill"; "same easiest gear" stays | Mountain 1×12: 27% easier in the easiest gear |
 | Explore Gears | Gear ratio {ratio} | Gear ratio 1.21 |
+
+The Compare Bikes strip keeps {name} at every width. Text that does not fit on one line wraps and is never cut off. The A11Y-003 announcement keeps the full wording at every width.
 
 The strip is not interactive in Phase 1. It carries aria-hidden="true" and never takes focus, because the same content is in the headline and in the A11Y-003 announcement. Page scroll padding accounts for its height so that a focused control is never hidden beneath it (WCAG 2.2 success criterion 2.4.11, Focus Not Obscured (Minimum)). It appears and disappears without motion under prefers-reduced-motion, and otherwise with a fade of at most 150 ms.
 
@@ -1160,7 +1162,7 @@ S1 [SPEED] has development 5 m per pedal turn and speed 5 m/s: cadence 60 RPM. S
 | AT-084 [ALL] | Inspect every SRAM 10–52 option | SETUP-007, PRESET-003: every SRAM 10–52 option ends in its cassette (T-Type or XG-1275), and only options whose cassette shares speed count and endpoints with another catalog entry carry a suffix (apart from the identical-text fallback). |
 | AT-085 [CLIMB] | Load a setup whose cassette has no fit group, and a custom cassette | CALC-I08, CAT-006, CLIMB-005: only chainring alternatives appear; with no candidates at all, the no-suggestion message and Compare Bikes link appear. |
 | AT-086 [ALL] **[P1]** | Load each task screen fresh at 1440 × 900 and 1280 × 720 CSS px | LAYOUT-001, LAYOUT-003, THEME-006: two columns at 40/60 inside a container no wider than 1440 px; the headline entirely in the viewport without scrolling; the results column stays in view while the input column scrolls, where it fits; exactly one headline at the headline size; full tables, Next row, quote band, and footer below both columns. |
-| AT-087 [ALL] **[P1]** | Scroll each task screen at 390 × 844 and 768 × 1024 CSS px | LAYOUT-001, LAYOUT-002, A11Y-010: wherever an input is visible, the headline or the strip is visible; strip text matches the LAYOUT-002 table with defaults (Plan a Climb "Workable · 5% climb, steady effort"; Compare Bikes "Mountain 1×12: 27% easier in the easiest gear", or "27% easier in the easiest gear" below 360; Explore Gears "Gear ratio 1.21"); strip is aria-hidden, never focused, never covers a focused control when tabbing; no strip at 1024 px and wider; no motion under reduced motion. |
+| AT-087 [ALL] **[P1]** | Scroll each task screen at 390 × 844 and 768 × 1024 CSS px | LAYOUT-001, LAYOUT-002, A11Y-010: wherever an input is visible, the headline or the strip is visible; strip text matches the LAYOUT-002 table with defaults (Plan a Climb "Workable · 5% climb, steady effort"; Compare Bikes "Mountain 1×12: 27% easier in the easiest gear", or "Mountain 1×12: 27% easier uphill" below 375, never cut off with the longest name; Explore Gears "Gear ratio 1.21"); strip is aria-hidden, never focused, never covers a focused control when tabbing; no strip at 1024 px and wider; no motion under reduced motion. |
 | AT-088 [SPEED] **[P1]** | Tap each rear gear on Explore Gears at 390 × 844 | LAYOUT-001, LAYOUT-002: after every tap the current gear ratio is visible without scrolling, in the headline or the strip, and matches the full results. |
 | AT-089 [CLIMB] **[P1]** | Run E2 and E3 on Plan a Climb | CLIMB-V01, CLIMB-V02, CLIMB-004, INPUT-007: E2 headline "Workable", then "on a 5% climb at a steady effort" and the Workable sentence, recommended gear row "Use your easiest gear: Small ring, gear 1 · 34 × 36", and 65 RPM only in "How this was worked out"; E3 headline "Low enough" with 87 RPM in the disclosure and 1 easier gear left; rider and bike weight fields below effort; climbing speed line below the cards. |
 | AT-090 [ALL] **[P1]** | Run J1 to J3 on Compare Bikes | CALC-C01, CALC-C02, CALC-N04, CMP-V06, CMP-V08, DISPLAY-001: values within TOL-010; displayed as in K1 to K3, including "the same" for J2's hardest gear. |
@@ -1402,7 +1404,7 @@ Approved by Daniel December 26, 2026, as a follow-up:
 | Gear chart | CMP-V07 | Stronger band and darker orange in Light; orange ticks taller in both themes |
 | Disabled shift buttons | FUNC-002 | Readable text in Light |
 | Wheel size | CMP-V03, CMP-V04 | The closed "Wheels and tires" line shows the size |
-| Result strip | LAYOUT-002, AT-087 | No bike name on Compare Bikes below 360 CSS px |
+| Result strip | LAYOUT-002, AT-087 | Compare Bikes keeps the bike name at every width; below 375 CSS px it ends in "uphill"; long text wraps |
 
 # Appendix B The thirteen decisions resolved in v0.9
 

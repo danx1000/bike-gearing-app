@@ -1170,7 +1170,7 @@ function renderCompare(){if(!state.comparison)return;state.comparison.A=state.ac
  for(const e of document.querySelectorAll('#compare [data-name]'))e.textContent=e.dataset.name.replace('{name}',name);
  const easier=c.p>0?'easier':'harder',sentence=compareSentence(c.p,ps,c.q,qs);
  $('compareTitleB').textContent='On the '+name;$('compareNum').textContent=ps?`${ps} ${easier}`:'The same';$('compareExplanation').textContent=sentence;
- setStrip('compareNum',`${ps?`${ps} ${easier} in the`:'same'} easiest gear`,undefined,name+': ');
+ setStrip('compareNum',`${name}: ${ps?`${ps} ${easier}`:'same easiest gear'}`,undefined,ps?[' in the easiest gear',' uphill']:[]);
  renderGearChart(a,b,c,name);
  renderBikeTable(a,b,name,ps?`${ps} ${easier}`:'the same',qs?`${qs} ${c.q>0?'faster':'slower'}`:'the same');
  const note=wheelNote(a,b,c,name);$('wheelNote').textContent=note;$('wheelNote').hidden=!note;
@@ -1775,7 +1775,8 @@ function fitResults(){for(const col of document.querySelectorAll('.task-results'
 // An IntersectionObserver watches each headline number; nothing polls the scroll position.
 const headlineSeen=new Map();
 function updateStrips(){for(const s of document.querySelectorAll('.result-strip')){const hl=$(s.dataset.headline),sec=s.closest('main > section');s.classList.toggle('is-on',!!sec&&!sec.hidden&&hl.getClientRects().length>0&&headlineSeen.get(hl.id)!==true&&!!s.textContent);}}
-function setStrip(id,text,verdict,name){const s=document.querySelector(`.result-strip[data-headline="${id}"]`);if(!s)return;s.querySelector('.strip-text').replaceChildren(...(name?[el('span',name,'strip-name')]:[]),text);
+// ending: the full and the short ending; CSS shows the short one below 375 px.
+function setStrip(id,text,verdict,ending=[]){const s=document.querySelector(`.result-strip[data-headline="${id}"]`);if(!s)return;s.querySelector('.strip-text').replaceChildren(text,...ending.map((t,i)=>el('span',t,i?'strip-short':'strip-full')));
  if(verdict){s.classList.remove('v-low','v-workable','v-tooHard');s.classList.add('v-'+verdict);}updateStrips();}
 function installStrips(){if(typeof IntersectionObserver!=='function')return;const io=new IntersectionObserver(es=>{for(const e of es)headlineSeen.set(e.target.id,e.isIntersecting&&e.intersectionRatio>=.99);updateStrips();},{threshold:[0,1]});for(const s of document.querySelectorAll('.result-strip'))io.observe($(s.dataset.headline));}
 function installResultsFit(){WIDE.addEventListener('change',fitResults);addEventListener('resize',fitResults);if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(fitResults);for(const col of document.querySelectorAll('.task-results'))ro.observe(col);}fitResults();}

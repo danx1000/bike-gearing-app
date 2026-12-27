@@ -33,8 +33,8 @@ let threw = false; try { E.effortPower("brisk", rider); } catch (e) { threw = tr
 check(threw, "CALC-I00", "an unknown effort is an error, not a silent default");
 
 console.log("\n=== CALC-I09 verdicts ===");
-check(E.climbVerdict(75, 75) === "low" && E.climbVerdict(74.999, 75) === "workable" && E.climbVerdict(50, 75) === "workable" && E.climbVerdict(49.999, 75) === "tooHard",
-  "CALC-I09", "Low enough at or above the target; Workable from 50 RPM; Too hard below 50");
+check(E.climbVerdict(72, 75) === "low" && E.climbVerdict(71.999, 75) === "workable" && E.climbVerdict(57, 60) === "low" && E.climbVerdict(86.999, 90) === "workable" && E.climbVerdict(50, 75) === "workable" && E.climbVerdict(49.999, 75) === "tooHard",
+  "CALC-I09", "Low enough from 3 RPM below the target, unrounded; Workable from 50 RPM; Too hard below 50");
 check(E.VERDICTS.low === "Low enough" && E.VERDICTS.workable === "Workable" && E.VERDICTS.tooHard === "Too hard", "CALC-I09", "verdict labels");
 
 console.log("\n=== E1–E3: effort levels on the fresh-load defaults (5%) ===");
@@ -44,7 +44,7 @@ const E_FIX = [ // effort, W, mph, m per pedal turn, recommended gear, cadence, 
   ["E3", "hard", 150.8, 6.5, 2.33, "Small ring, gear 2 · 34 × 32", 77.2, 86.9, "low", 1],
 ];
 for (const [id, effort, w, mph, dev, gear, cad, low, verdict, left] of E_FIX) {
-  const power = E.effortPower(effort, rider), r = E.solveClimb(ride(5), power, 75, [road]), c = E.evaluateCandidate(road, r.speed, r.dev, 75);
+  const power = E.effortPower(effort, rider), r = E.solveClimb(ride(5), power, 75, [road]), c = E.evaluateCandidate(road, r.speed, 75);
   const got = [round1(power), round1(r.speed / MPH), Math.round(r.dev * 100) / 100, gearId(road, c.rec.fi, c.rec.ri), round1(c.rec.cadence), round1(c.lowCadence), c.verdict, c.rec.easier];
   check(JSON.stringify(got) === JSON.stringify([w, mph, dev, gear, cad, low, verdict, left]), id, `${effort}: ${got.join(" | ")}`);
 }
@@ -57,13 +57,13 @@ const CANDS = [
 ].map(([name, type, s], order) => ({ name, type, order, p: { ...s, tire: [28, 622], measuredM: null } }));
 function scenario(effort, grade) {
   const r = E.solveClimb(ride(grade), E.effortPower(effort, rider), 75, [road]);
-  const current = E.evaluateCandidate(road, r.speed, r.dev, 75);
-  const candidates = CANDS.map((c) => ({ ...c, teethChange: E.changedTeeth(road, c.p, c.type), ...E.evaluateCandidate(c.p, r.speed, r.dev, 75) }));
+  const current = E.evaluateCandidate(road, r.speed, 75);
+  const candidates = CANDS.map((c) => ({ ...c, teethChange: E.changedTeeth(road, c.p, c.type), ...E.evaluateCandidate(c.p, r.speed, 75) }));
   return { current, out: E.selectCards(current, candidates) };
 }
 const card = (c) => `${c.name}, ${E.VERDICTS[c.verdict]}, ${gearId(c.p, c.rec.fi, c.rec.ri)} at ${round1(c.rec.cadence).toFixed(1)} RPM, ${c.rec.easier} left`;
 const CL = [
-  ["CL1", "steady", 5, "workable", 65.2, "meets", ["A: 11–44, Low enough, Small ring, gear 1 · 34 × 44 at 79.7 RPM, 0 left", "B: 46/30, Workable, Small ring, gear 1 · 30 × 36 at 73.9 RPM, 0 left", "C: 10–51, Low enough, Small ring, gear 3 · 34 × 39 at 70.6 RPM, 2 left"], []],
+  ["CL1", "steady", 5, "workable", 65.2, "meets", ["A: 46/30, Low enough, Small ring, gear 1 · 30 × 36 at 73.9 RPM, 0 left", "B: 11–44, Low enough, Small ring, gear 1 · 34 × 44 at 79.7 RPM, 0 left", "C: 10–51, Low enough, Small ring, gear 3 · 34 × 39 at 70.6 RPM, 2 left"], []],
   ["CL2", "hard", 8, "workable", 58.0, "meets", ["A: 10–51, Low enough, Small ring, gear 2 · 34 × 45 at 72.6 RPM, 1 left", "B: 46/30, Workable, Small ring, gear 1 · 30 × 36 at 65.8 RPM, 0 left"], []],
   ["CL3", "hard", 5, "low", 86.9, "lowEnough", [], ["10–51", "11–44"]],
   ["CL4", "steady", 8, "tooHard", 43.0, "closest", ["closest: 10–51, Workable, Small ring, gear 1 · 34 × 51 at 60.9 RPM, 0 left", "closest: 46/30, Too hard, Small ring, gear 1 · 30 × 36 at 48.7 RPM, 0 left"], []],
@@ -74,6 +74,11 @@ for (const [id, effort, grade, verdict, lowCad, kase, cards, easier] of CL) {
   const ok = current.verdict === verdict && round1(current.lowCadence) === lowCad && out.case === kase && JSON.stringify(got) === JSON.stringify(cards)
     && JSON.stringify(out.easier.map((c) => c.name)) === JSON.stringify(easier) && out.explain === (kase === "closest");
   check(ok, id, `${effort} at ${grade}%: ${E.VERDICTS[current.verdict]} (${round1(current.lowCadence)} RPM); ${out.case}; ${got.join(" | ") || "no cards"}${out.easier.length ? "; easier options " + out.easier.map((c) => c.name).join(" and ") : ""}`);
+}
+for (const effort of ["easy", "steady", "hard"]) for (const target of [60, 75, 90]) {
+  const r = E.solveClimb(ride(5), E.effortPower(effort, rider), target, [road]);
+  const all = CANDS.map((c) => E.evaluateCandidate(c.p, r.speed, target));
+  check(all.every((c) => c.meets === (c.verdict === "low") && c.meets === (c.lowCadence >= target - 3)), "CLIMB-005", `${effort}, target ${target}: a candidate meets exactly when its verdict is Low enough`);
 }
 // CL3's Current Setup result also matches E3: Small ring, gear 2 · 34 × 32 at 77.2 RPM.
 { const { current } = scenario("hard", 5); check(gearId(road, current.rec.fi, current.rec.ri) === "Small ring, gear 2 · 34 × 32" && round1(current.rec.cadence) === 77.2, "CL3", "Low enough card names Small ring, gear 2 · 34 × 32 at 77.2 RPM"); }

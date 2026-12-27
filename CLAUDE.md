@@ -66,9 +66,11 @@
 - docs/ holds specifications. Not built, not served.
 - docs/BikesExplained_Full_Site_Specification_v5.0.md is the site authority:
   architecture, page content, and ARCH requirement IDs.
-- docs/Bike_Gearing_Phase_1_Calculation_and_Functional_Specification_v0.11.md
-  is the calculator authority. v0.10 and v0.9 are superseded and kept for history.
+- docs/Bike_Gearing_Phase_1_Calculation_and_Functional_Specification_v0.12.md
+  is the calculator authority. v0.11, v0.10 and v0.9 are superseded and kept for history,
+  as is Bike_Gearing_Specification_v0.12_Changes.md, the change list v0.12 was built from.
   Its Section 10 fixtures are the reference for engine tests.
+- "docs/Compare Option A reference.html" is the approved look of Compare. Never ship or copy it.
 - Where the two specs conflict, the site spec decides, except for calculator
   formulas, test vectors, and acceptance tests, where the calculator spec decides.
 - Never edit a spec from a code task. Report disagreements instead.

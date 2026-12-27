@@ -22,7 +22,7 @@ Plain-language help for choosing, fitting, and understanding bikes, plus an inte
 
 ## Commands
 
-Node.js 22 or later. Run `npm install` once.
+Node.js 22 or later. Run `npm ci` once; it installs the exact locked versions.
 
 | Command | What it does |
 | --- | --- |
@@ -34,7 +34,7 @@ Node.js 22 or later. Run `npm install` once.
 | `npm run check` | Everything: `npm test`, `npm run test:site`, the build, and a link check of `_site/`. Takes about 4 minutes |
 | `npm run reviewed` | Lists content pages by review date, oldest first |
 
-The site checks need Chrome or Edge installed. On Windows, run commands from `C:\GitHub\...` with that exact letter case; Eleventy builds nothing from a differently cased path, and the tests stop with a message if you try.
+The site checks need Google Chrome installed, or `CHROME_PATH` set to its executable. On Windows, run commands from `C:\GitHub\...` with that exact letter case; Eleventy builds nothing from a differently cased path, and the tests stop with a message if you try.
 
 ## Branches and deploy
 
@@ -46,7 +46,7 @@ The site checks need Chrome or Edge installed. On Windows, run commands from `C:
 ## Specifications
 
 - `docs/BikesExplained_Full_Site_Specification_v5.0.md` is the site authority: architecture, page content, and ARCH requirement IDs.
-- `docs/Bike_Gearing_Phase_1_Calculation_and_Functional_Specification_v0.10.md` is the calculator authority. Its Section 10 fixtures are the reference for calculation tests. Appendix A.5 records changes and their implementation status.
+- The calculator authority is the calculation and functional specification in `docs/`; `CLAUDE.md` names the current version. Its Section 10 fixtures are the reference for calculation tests. Appendix A.5 records changes and their implementation status.
 - Where the two conflict, the site spec decides, except for calculator formulas, test vectors, and acceptance tests, where the calculator spec decides.
 - `docs/CHANGELOG.md` lists notable changes. `CLAUDE.md` holds the working rules for this project.
 

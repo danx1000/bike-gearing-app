@@ -19,6 +19,20 @@ function numberedGears(p){return p.front.flatMap((f,fi)=>p.rear.map((r,ri)=>({f,
 function crossChain(p,fi,ri){return p.front.length===2&&((fi===1&&ri>=p.rear.length-2)||(fi===0&&ri<=1));}
 /** Ratio and development range of a setup (CMP-D). */
 function summarize(p){const min=Math.min(...p.front)/Math.max(...p.rear),max=Math.max(...p.front)/Math.min(...p.rear);return {min,max,range:max/min*100,minDev:circumference(p)*min,maxDev:circumference(p)*max};}
+/** How far past the other bike's range, as a fraction, a gear must sit to count as beyond it (CMP-V07: 0.05%). */
+const BEYOND = 0.0005;
+/**
+ * Whole-setup comparison of b against a, by development, so wheel size counts (CALC-C01, CALC-C02, CMP-V07, CMP-V09).
+ * @returns {{p:number, q:number, wheel:number, beyond:Array<'easier'|'harder'|null>, easier:number, harder:number}}
+ *   p: lowest-gear change in % (positive is easier); q: top-gear change in % (positive is higher); wheel: circumference
+ *   difference in %; beyond: for each of b's gears in numberedGears order, whether it lies outside a's range
+ */
+function compareSetups(a,b){
+ const sa=summarize(a),sb=summarize(b);
+ const beyond=numberedGears(b).map(g=>g.dev<sa.minDev*(1-BEYOND)?'easier':g.dev>sa.maxDev*(1+BEYOND)?'harder':null);
+ return {p:100*(1-sb.minDev/sa.minDev),q:100*(sb.maxDev/sa.maxDev-1),wheel:100*(circumference(b)/circumference(a)-1),beyond,
+  easier:beyond.filter(x=>x==='easier').length,harder:beyond.filter(x=>x==='harder').length};
+}
 /** Recommended gear for a climbing speed and target cadence, and the easier gears left (CALC-I06, CALC-I07). */
 function recommendGear(p,speed,target){
  const rows=numberedGears(p),pool=rows.filter(g=>!crossChain(p,g.fi,g.ri)),use=pool.length?pool:rows,cad=g=>60*speed/g.dev;
@@ -62,29 +76,30 @@ function effortPower(effort, riderKg, watts) {
 /** Verdict labels (CALC-I09). */
 const VERDICTS = Object.freeze({ low: 'Low enough', workable: 'Workable', tooHard: 'Too hard' });
 
+/** How far below the target cadence, in RPM, an easiest gear still counts as low enough (CALC-I09, D-11.1). */
+const LOW_ENOUGH_MARGIN = 3;
 /**
- * CALC-I09: climb verdict from the cadence in the lowest gear. Low enough at or above the target cadence;
- * Workable from 50 RPM up to the target; Too hard below 50 RPM (D-10.3, matching CAD-001).
+ * CALC-I09: climb verdict from the unrounded cadence in the lowest gear. Low enough from 3 RPM below the target
+ * cadence (D-11.1); Workable from 50 RPM up to there; Too hard below 50 RPM (D-10.3, matching CAD-001).
  * @param {number} lowestGearCadence RPM
  * @param {number} targetCadence RPM (RIDE-006)
  * @returns {'low'|'workable'|'tooHard'}
  */
 function climbVerdict(lowestGearCadence, targetCadence) {
-  if (lowestGearCadence >= targetCadence) return 'low';
+  if (lowestGearCadence >= targetCadence - LOW_ENOUGH_MARGIN) return 'low';
   return lowestGearCadence >= 50 ? 'workable' : 'tooHard';
 }
 
 /**
- * CALC-I05 to CALC-I07 and CALC-I09 for one setup at a solved climbing speed.
+ * CALC-I05 to CALC-I07 and CALC-I09 for one setup at a solved climbing speed. "Meets" (CLIMB-005) is the Low enough verdict.
  * @param {object} p setup
  * @param {number} speed solved climbing speed, m/s (CALC-I02)
- * @param {number} dev required development, m per pedal turn (CALC-I03)
  * @param {number} targetCadence RPM
  * @returns {{minDev:number, meets:boolean, lowCadence:number, verdict:'low'|'workable'|'tooHard', rec:{fi:number,ri:number,cadence:number,dev:number,easier:number}}}
  */
-function evaluateCandidate(p, speed, dev, targetCadence) {
-  const s = summarize(p), lowCadence = 60 * speed / s.minDev;
-  return { minDev: s.minDev, meets: s.minDev <= dev, lowCadence, verdict: climbVerdict(lowCadence, targetCadence), rec: recommendGear(p, speed, targetCadence) };
+function evaluateCandidate(p, speed, targetCadence) {
+  const s = summarize(p), lowCadence = 60 * speed / s.minDev, verdict = climbVerdict(lowCadence, targetCadence);
+  return { minDev: s.minDev, meets: verdict === 'low', lowCadence, verdict, rec: recommendGear(p, speed, targetCadence) };
 }
 
 /**
@@ -188,6 +203,6 @@ function selectCards(current, candidates) {
   return { case: 'closest', cards, easier: [], explain: true };
 }
 
-return { G, circumference, numberedGears, crossChain, summarize, recommendGear, solveClimb,
-  EFFORT_WKG, effortPower, VERDICTS, climbVerdict, evaluateCandidate, changedTeeth, climbCandidates, selectCards };
+return { G, circumference, numberedGears, crossChain, summarize, compareSetups, recommendGear, solveClimb,
+  EFFORT_WKG, effortPower, VERDICTS, LOW_ENOUGH_MARGIN, climbVerdict, evaluateCandidate, changedTeeth, climbCandidates, selectCards };
 });

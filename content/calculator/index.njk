@@ -46,8 +46,9 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
    and goes. Not interactive and aria-hidden; scroll padding keeps a focused control from sitting beneath it. */
 .result-strip{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;min-height:48px;margin:0 -24px 16px;padding:4px 24px;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 6px 14px -8px #0008;font:800 1.05rem/1.2 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
 .result-strip.is-on{opacity:1;visibility:visible}.strip-text{min-width:0;overflow:hidden;text-overflow:ellipsis}.result-strip .sev{flex:none}
-/* LAYOUT-002: below 360 px the Compare strip leaves out the bike's name. */
-@media(max-width:359.98px){.strip-name{display:none}.strip-text::first-letter{text-transform:uppercase}}
+/* LAYOUT-002: below 375 px the Compare strip uses its short ending ("uphill"). A line that is still too long wraps. */
+#compare .strip-text{white-space:normal}.strip-short{display:none}
+@media(max-width:374.98px){.strip-full{display:none}.strip-short{display:inline}}
 @media(max-width:620px){.result-strip{margin:0 -12px 14px;padding:4px 12px;font-size:1rem}}
 @media(max-width:1023.98px){html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 60px)}}
 @media(min-width:1024px){.result-strip{display:none}}@media print{.result-strip{display:none}}

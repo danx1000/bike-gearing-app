@@ -55,10 +55,10 @@ const NONE = "No gear here goes beyond what your bike already has.", SAME = "The
   for (const [id, key, name, up, fast, sentence, wheel, p, q] of K) {
     if (key) choose("setupB", key); else $("copyCurrent").click();
     const c = Engine.compareSetups(...JSON.parse(ev("JSON.stringify([state.active.data,state.comparison.B.data])")));
-    const big = up[2] === "the same" ? "The same" : up[2], strip = `${name}: ${up[2] === "the same" ? "same" : up[2] + " in the"} easiest gear`;
+    const big = up[2] === "the same" ? "The same" : up[2], strip = up[2] === "the same" ? [`${name}: same easiest gear`] : [`${name}: ${up[2]}`, " in the easiest gear", " uphill"]; // LAYOUT-002: the full, then the short ending
     check(eq(row(0), up) && eq(row(1), fast) && text("compareNum") === big && d.querySelector("#compareHeadline .hl-line").textContent === big + " in the easiest gear" && text("compareTitleB") === "On the " + name
       && text("compareExplanation") === sentence && text("wheelNote") === wheel && $("wheelNote").hidden === !wheel && Math.abs(c.p - p) <= 0.01 && Math.abs(c.q - q) <= 0.01
-      && d.querySelector("#compare .strip-text").textContent === strip && text("compareLive") === `On the ${name}: ${up[2]} in the easiest gear. ${sentence}`,
+      && eq([...d.querySelector("#compare .strip-text").childNodes].map((n) => n.textContent), strip) && text("compareLive") === `On the ${name}: ${up[2]} in the easiest gear. ${sentence}`,
       `AT-099 ${id}: On the ${text("compareTitleB").slice(7)}: ${text("compareNum")}; ${row(0).join(" / ")}; ${row(1).join(" / ")}; ${text("compareExplanation")} ${text("wheelNote") || "(no wheel note)"}`);
     // AT-103 on K1 and K5
     if (id === "K1") check(orange() === 3 && text("chartText") === "3 gears easier than anything on your bike." && !$("chartKey").hidden && d.querySelectorAll("#chartA .gear-tick").length === 24 && d.querySelectorAll("#chartB .gear-tick").length === 12 && !d.querySelector("#chartA .beyond")

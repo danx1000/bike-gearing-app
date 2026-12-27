@@ -90,7 +90,7 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
       await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true });
       for (const [hash, id, num, want, name] of STRIP) {
         await chrome.open(base + hash);
-        const info = await chrome.evaluate(`(()=>{const s=document.querySelector('#${id} .result-strip');return {text:s.textContent,h:Math.round(s.getBoundingClientRect().height),hidden:s.getAttribute('aria-hidden')==='true'&&s.tabIndex<0&&!s.querySelector('a,button,input,select,[tabindex]'),
+        const info = await chrome.evaluate(`(()=>{const s=document.querySelector('#${id} .result-strip');return {text:[...s.querySelector('.strip-text').childNodes].filter(n=>n.nodeType===3||getComputedStyle(n).display!=='none').map(n=>n.textContent).join(''),h:Math.round(s.getBoundingClientRect().height),hidden:s.getAttribute('aria-hidden')==='true'&&s.tabIndex<0&&!s.querySelector('a,button,input,select,[tabindex]'),
           end:Math.min(document.documentElement.scrollHeight-innerHeight,Math.round(document.querySelector('#${id} .task-end').getBoundingClientRect().bottom+scrollY))}})()`);
         const gaps = [];
         for (let y = 0; y <= info.end; y += 60) {
@@ -145,12 +145,19 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
       check(r.first && r.focus && r.noBar && r.a <= h && r.b <= 2 * h && r.inside && r.small.length === 0 && r.over <= 0 && (w < 600 ? r.cards : r.table),
         `AT-091/AT-107: Compare at ${w} px, all sections open: Your bike first, its dropdown ends at ${r.a} px and the other at ${r.b} px, ${w < 600 ? "rows are cards with the two ratios side by side" : "a table"}, no sideways scroll${r.small.length ? "; too small: " + r.small.join(", ") : ""}${r.over > 0 ? `; ${r.over} px too wide` : ""}`);
     }
-    // LAYOUT-002: below 360 px the Compare strip leaves out the bike's name, and its text fits.
-    for (const [w, want] of [[320, "27% easier in the easiest gear"], [359, "27% easier in the easiest gear"], [390, "Mountain 1×12: 27% easier in the easiest gear"]]) {
+    // LAYOUT-002: below 375 px the Compare strip ends in "uphill". Every pair of listed bikes is tried, so the longest name is
+    // too: one line below 375 px, never cut off at any width, and the screen reader message keeps the full wording.
+    for (const [w, end] of [[320, " uphill"], [374, " uphill"], [375, " in the easiest gear"], [390, " in the easiest gear"]]) {
       await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: 667, deviceScaleFactor: 1, mobile: true });
       await chrome.open(base + "?strip" + w + "#/compare");
-      const s = await chrome.evaluate("(()=>{const t=document.querySelector('#compare .strip-text');return {text:t.innerText,fits:t.scrollWidth<=t.clientWidth}})()");
-      check(s.text === want && s.fits, `LAYOUT-002: the Compare strip at ${w} px reads "${s.text}"${s.fits ? "" : " but is cut off"}`);
+      const s = await chrome.evaluate(`(()=>{const q=document.querySelector('#compare .result-strip'),t=q.querySelector('.strip-text'),first=t.innerText,keys=Object.keys(presets),all=[];
+        for(const a of keys)for(const b of keys){state.active=makePreset(a);state.comparison.B=makePreset(b);renderCompare();const g=document.createRange();g.selectNodeContents(t);const r=[...g.getClientRects()].filter(x=>x.width>1);
+          all.push({text:t.innerText,w:r.reduce((n,x)=>n+x.width,0),lines:new Set(r.map(x=>Math.round(x.top))).size,h:q.offsetHeight,cut:t.scrollWidth>t.clientWidth||t.scrollHeight>t.clientHeight+1,live:document.getElementById('compareLive').textContent})}
+        const same=x=>x.text.endsWith(': same easiest gear');
+        return {first,n:all.length,longest:all.reduce((m,x)=>x.w>m.w?x:m).text,harder:all.some(x=>/harder/.test(x.text)),same:all.some(same),wording:all.every(x=>same(x)||(/^.+: [\\d.]+% (easier|harder)/.test(x.text)&&x.text.endsWith(${JSON.stringify(end)}))),
+          live:all.every(x=>/ in the easiest gear\\. /.test(x.live)&&!/uphill/.test(x.live)),cut:all.filter(x=>x.cut).length,wrapped:all.filter(x=>x.lines>1).length,tall:all.some(x=>x.h<44||x.h>56)}})()`);
+      check(s.first === "Mountain 1×12: 27% easier" + end && s.wording && s.harder && s.same && s.live && !s.cut && !s.tall && (w >= 375 || !s.wrapped),
+        `LAYOUT-002: the Compare strip at ${w} px reads "${s.first}"; over ${s.n} bike pairs the longest is "${s.longest}", ${s.wrapped} wrap, ${s.cut} cut off; the screen reader message keeps the full wording`);
     }
     // CMP-V07, FUNC-002, A11Y-004, A11Y-007: chart marks and unavailable shift buttons, measured in both themes.
     for (const theme of ["light", "dark"]) {

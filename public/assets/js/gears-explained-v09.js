@@ -1304,7 +1304,7 @@ syncRideInputs=function(){baseSyncRide();for(const [id,key] of Object.entries(WE
 openEditor=function(target,focus){baseOpenEditor(target,focus);$('confirmMeasured').checked=false;};
 function loadPresetFor(target,key,keepWheel){
  const setup=makePreset(key);if(keepWheel){const own=state.active.data;setup.data.tire=[...own.tire];setup.data.measuredM=own.measuredM??null;}
- if(target==='active'){const g=state.ride.inputMode==='speed'?startingGear(setup.data,state.ride.speedMps):closestGear(setup.data,activeCalculation().dev);setup.fi=g.fi;setup.ri=g.ri;teaching='Your selected setup determines distance per pedal turn; the active ride input determines cadence or speed.';installActive(setup);}
+ if(target==='active'){const g=state.ride.inputMode==='speed'?startingGear(setup.data,state.ride.speedMps):closestGear(setup.data,activeCalculation().dev);setup.fi=g.fi;setup.ri=g.ri;teaching='New bike loaded. Pick a gear to see how it feels.';installActive(setup);}
  else{seedComparison();state.comparison.B=setup;matchComparison();renderCompare();}renderGX();
  renderClimb();
 }

@@ -1604,9 +1604,9 @@ function renderWheelLines(){
  for(const [id,target] of WHEEL_LINES){const box=$(id);if(!box)continue;const s=targetSetup(target);if(!s){box.replaceChildren();delete box.dataset.offer;continue;}
   const o=liveOffer(target);
   if(!o){const text=`Wheel/tire: ${tireLabel(s.data)}${s.data.measuredM?', measured':''}`;if(box.dataset.offer||box.textContent!==text){delete box.dataset.offer;box.replaceChildren(el('p',text));}continue;}
-  const who=id==='presetWheel'?bikeLabel():'your bike',offerKey=o.id+'|'+who;if(box.dataset.offer!==offerKey){box.dataset.offer=offerKey;const fold=box.closest('details');if(fold)fold.open=true; // CMP-V03: a wheel choice opens "Wheels and tires"
+  const keep=target==='B'?'Keep the wheel/tire from your bike':'Keep the previous wheel/tire';if(box.dataset.offer!==o.id){box.dataset.offer=o.id;
    const set=el('fieldset',undefined,'wheel-choice');set.append(el('legend','Wheel and tire'));
-   for(const [value,text] of [['keep',`Keep the wheel/tire from ${who}: ${tireLabel({tire:o.keepTire})}${o.keepMeasured?', measured':''}`],['typical',`Use this bike’s typical wheel/tire: ${tireLabel({tire:o.presetTire})}`]]){const label=el('label',undefined,'radio'),input=el('input');input.type='radio';input.name=id+'Pick';input.value=value;input.addEventListener('change',()=>{if(input.checked)chooseWheel(target,value);});label.append(input,el('span',text));set.append(label);}
+   for(const [value,text] of [['keep',`${keep}: ${tireLabel({tire:o.keepTire})}${o.keepMeasured?', measured':''}`],['typical',`Use this bike’s typical wheel/tire: ${tireLabel({tire:o.presetTire})}`]]){const label=el('label',undefined,'radio'),input=el('input');input.type='radio';input.name=id+'Pick';input.value=value;input.addEventListener('change',()=>{if(input.checked)chooseWheel(target,value);});label.append(input,el('span',text));set.append(label);}
    set.append(el('p','A larger wheel travels farther per pedal turn, so using the wrong size misstates distance, speed, and cadence.','hint'));box.replaceChildren(set);}
   const typical=sameTire(s.data.tire,o.presetTire)&&s.data.measuredM==null;for(const input of box.querySelectorAll('input'))input.checked=(input.value==='typical')===typical;
  }

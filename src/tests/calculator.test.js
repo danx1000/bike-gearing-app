@@ -222,14 +222,14 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
   check(before === "28-622" && radios("setupBWheel").length === 2 && checkedValue("setupBWheel") === "typical"
     && d.querySelector("#setupBWheel input[value=keep]").parentElement.textContent === "Keep the wheel/tire from your bike: 700×28c (ISO 28-622)"
     && d.querySelector("#setupBWheel input[value=typical]").parentElement.textContent === "Use this bike’s typical wheel/tire: 29×2.4 in (ISO 61-622)" && ev("state.comparison.B.data.tire.join('-')") === "61-622"
-    && d.getElementById("setupBWheel").closest("details").open,
-    "AT-063/CMP-V03: a Mountain preset to compare with a Road bike opens Wheels and tires with the choice, defaulting to the preset's 61-622 wheel");
+    && !d.getElementById("setupBWheel").closest("details").open,
+    "AT-063/CMP-V03: a Mountain preset to compare with a Road bike puts the choice inside Wheels and tires, which stays closed, defaulting to the preset's 61-622 wheel");
   radios("setupBWheel").find((r) => r.value === "keep").click();
   check(ev("state.comparison.B.data.tire.join('-')") === "28-622" && checkedValue("setupBWheel") === "keep" && /^Wheel\/tire set to 700×28c/.test(d.getElementById("status").textContent),
     "SETUP-005: switching the radio applies the kept wheel at once and says so");
   // SETUP-006 (v0.12): for the rider's bike too, a preset from another category brings its typical wheel; the choice to go back stays.
   pick("preset", "mtb-1x12-32-1052");
-  const cross = checkedValue("presetWheel") === "typical" && ev("current().tire.join('-')") === "61-622";
+  const cross = checkedValue("presetWheel") === "typical" && ["presetWheel", "setupAWheel"].every((id) => d.querySelector(`#${id} input[value=keep]`).parentElement.textContent === "Keep the previous wheel/tire: 700×28c (ISO 28-622)") && ev("current().tire.join('-')") === "61-622";
   radios("presetWheel").find((r) => r.value === "keep").click();
   const back = ev("current().tire.join('-')") === "28-622" && checkedValue("presetWheel") === "keep";
   radios("presetWheel").find((r) => r.value === "typical").click();
@@ -629,6 +629,8 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
       && ["dev", "enteredValue", "resultValue"].every((i) => sec.contains(hd.getElementById(i))) && !/Gear ratio/.test(sec.textContent) && hd.querySelectorAll("#understanding .hl-num").length === 1
       && liveSpeed.startsWith("Gear ratio 1.21. One pedal turn turns the wheel 1.21 times. At the same speed, an easier gear makes you pedal faster"),
       `AT-032/EXP-V01/EXP-V02: Explore leads with "${first.slice(0, 2).join(" ")}" in both modes; distance, speed and cadence are secondary; the announcement opens the same way`);
+    const how = hd.getElementById("howLink");
+    check(how.textContent === "How gears work" && how.getAttribute("href") === "#/gears", "EXP-004: the link below the drawing says How gears work and opens #/gears");
     // AT-109, EXP-V03: rear chips easier to harder, front chips as before, shift buttons kept
     const chips = (id) => [...hd.getElementById(id).children].map((b) => b.textContent), ends = [...hd.getElementById("rearGears").nextElementSibling.children].map((e) => e.textContent);
     check(chips("rearGears").join() === "36T,32T,28T,24T,21T,19T,17T,15T,14T,13T,12T,11T" && chips("frontGears").join() === "34T,50T" && /Easier/.test(ends[0]) && /Harder/.test(ends[1]) && ends.length === 2

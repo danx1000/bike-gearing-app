@@ -68,6 +68,7 @@ const NONE = "No gear here goes beyond what your bike already has.", SAME = "The
   }
   check(eq(under(0), ["Lower gear ratios make climbs easier.", "Easiest gear ratio", "Easiest gear ratio", "in its easiest gear"]) && eq(under(1), ["Higher gear ratios give you more speed.", "Hardest gear ratio", "Hardest gear ratio", "in its hardest gear"])
     && eq([...$("bikeTableBody").querySelectorAll("th")].map((t) => t.firstChild.textContent), ["Up the hill", "Going fast"]), "CMP-V08: two rows with their labels and lines");
+  check(text("fitLine") === "Gearing math only. Check that any new part fits your bike." && $("wheelNote").nextElementSibling === $("fitLine"), "SITE-002/CMP-V08: the fit line sits under the table and the wheel note");
   // CMP-V06: every sentence in the table, and CMP-V07's counts in the singular and both ways
   const say = (p, ps, q, qs) => ev(`compareSentence(${p},${JSON.stringify(ps)},${q},${JSON.stringify(qs)})`);
   check(eq([say(5, "5.0%", 5, "5.0%"), say(5, "5.0%", 0, null), say(-5, "5.0%", 12, "12%"), say(-5, "5.0%", -5, "5.0%"), say(0, null, 12, "12%"), say(0, null, -12, "12%")],
@@ -111,7 +112,7 @@ const NONE = "No gear here goes beyond what your bike already has.", SAME = "The
   choose("setupA", MTB); choose("setupB", ROAD);
   check(eq(row(0), ["0.63", "0.94", "37% harder"]) && eq(row(1), ["3.20", "4.55", "29% faster"]) && text("compareExplanation") === "Climbing gets harder. In return, the hardest gear is 29% harder, for more speed." && text("wheelNote") === note("Road 2×12", "narrower", false, "26.7 in vs 29.3 in", 9)
     && text("chartText") === "4 gears harder than anything on your bike.", `AT-101: Mountain against Road by dropdown alone: ${row(0)[2]}, ${row(1)[2]}; ${text("wheelNote")}`);
-  check($("setupAWheel").closest("details").open && $("setupBWheel").closest("details").open && $("setupAWheel").querySelector("input[value=keep]").parentElement.textContent === "Keep the wheel/tire from your bike: 700×28c (ISO 28-622)", "CMP-V03: the wheel choice opens Wheels and tires by itself, on both cards");
+  check(["A", "B"].every((x) => $(`setup${x}Wheel`).querySelectorAll("input").length === 2 && !$(`setup${x}Wheel`).closest("details").open) && $("setupAWheel").querySelector("input[value=keep]").parentElement.textContent === "Keep the previous wheel/tire: 700×28c (ISO 28-622)" && $("setupBWheel").querySelector("input[value=keep]").parentElement.textContent.startsWith("Keep the wheel/tire from your bike: "), "CMP-V03/SETUP-005: the wheel choice waits inside Wheels and tires, which stays closed, on both cards, each with its own wording");
   $("setupAWheel").querySelector("input[value=keep]").click();
   check(ev("current().tire.join()") === "28,622" && !$("setupBWheel").querySelector("input"), "SETUP-005: keeping the old wheel applies at once; the other card drops its offer of a wheel your bike no longer has");
 

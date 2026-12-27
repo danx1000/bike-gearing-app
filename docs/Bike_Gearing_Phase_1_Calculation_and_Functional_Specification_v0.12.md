@@ -131,7 +131,7 @@ When Enter watts is selected, label RIDE-005 "Power you want to use on a sustain
 
 **SETUP-005 [ALL]** When a preset loads whose typical wheel/tire differs from the current one, the wheel/tire line in that setup control group (SETUP-002) becomes a required two-option radio group that always has a selection, so no confirmation click is needed. Switching options applies at once and keeps the selected tooth pair. The radio group stays until that setup changes again: **[D-F5]**
 
-- "Keep the wheel/tire from {label}: [size]", where {label} is the LABEL-001 label and [size] is Current Setup's tire label from SETUP-004, for example "Keep the wheel/tire from Your Bike: 700×28c (ISO 28-622)". On Compare Bikes {label} is "your bike" (CMP-V05). This option offers Current Setup's wheel/tire on both cards, including when the preset loads into Comparison Setup.
+- For Current Setup, on every screen: "Keep the previous wheel/tire: [size]", for example "Keep the previous wheel/tire: 700×28c (ISO 28-622)". On the "Compare with" card: "Keep the wheel/tire from your bike: [size]" (CMP-V05). [size] is Current Setup's tire label from SETUP-004, before the change when the preset loads into Current Setup. This option offers Current Setup's wheel/tire on both cards.
 
 - "Use this bike's typical wheel/tire: [size]", where [size] is the preset's tire.
 
@@ -477,7 +477,8 @@ Below the cards, a text link reads "New to gears? See how they work" and opens G
 | --- | --- |
 | Compare Bikes card, chart, and table names | "Your bike", even while labelOrigin is example, and {name} (CMP-V05) |
 | MATCH-003 copy action | Copy my bike |
-| SETUP-005 wheel option | Keep the wheel/tire from {label}: [size]; on Compare Bikes, "from your bike" |
+| SETUP-005 wheel option for Current Setup, on every screen | Keep the previous wheel/tire: [size] |
+| SETUP-005 wheel option on the "Compare with" card | Keep the wheel/tire from your bike: [size] |
 | Plan a Climb first card heading | {label} |
 | Accessible names and announcements | {label} wherever earlier editions said "Current Setup" or "your current" |
 
@@ -549,7 +550,7 @@ In this section p is CALC-C01, q is CALC-C02, A is Current Setup, and B is Compa
 
 **CMP-V02 [ALL] No bike bar here.** The Your bike bar (BIKE-001) is not shown on this screen, because the "Your bike" card does its job. It stays on every other screen.
 
-**CMP-V03 [ALL] "Your bike" card.** Holds the Current Setup preset dropdown labeled "Bike or gearing", the line "Shared with the other tabs.", Edit, "Help me identify my gearing" (collapsed; it opens with the SETUP-003 sequence status line, for example "Verified sequence (…); confirm your components."), and "Wheels and tires" (collapsed; SETUP-004 to SETUP-006). It changes the same shared Current Setup as the bar on other screens (STATE-012). Any change here sets labelOrigin to user (LABEL-002). When SETUP-005 needs a wheel/tire choice, "Wheels and tires" opens by itself.
+**CMP-V03 [ALL] "Your bike" card.** Holds the Current Setup preset dropdown labeled "Bike or gearing", the line "Shared with the other tabs.", Edit, "Help me identify my gearing" (collapsed; it opens with the SETUP-003 sequence status line, for example "Verified sequence (…); confirm your components."), and "Wheels and tires" (collapsed; SETUP-004 to SETUP-006). It changes the same shared Current Setup as the bar on other screens (STATE-012). Any change here sets labelOrigin to user (LABEL-002). When SETUP-005 needs a wheel/tire choice, the choice waits inside "Wheels and tires", which never opens by itself on either card; the SETUP-006 default applies meanwhile.
 
 **CMP-V04 [ALL] "Compare with" card.** The same controls for Comparison Setup, plus "Copy my bike" beside Edit. "Copy my bike" is the MATCH-003 action. Each Edit, help, and wheels control has an accessible name that says which bike it belongs to.
 
@@ -584,7 +585,9 @@ In this section p is CALC-C01, q is CALC-C02, A is Current Setup, and B is Compa
 | Up the hill | Lower gear ratios make climbs easier. | Minimum ratio, with "Easiest gear ratio" below | CALC-C01 as "{p}% easier", "{p}% harder", or "the same", with "in its easiest gear" below |
 | Going fast | Higher gear ratios give you more speed. | Maximum ratio, with "Hardest gear ratio" below | CALC-C02 as "{q}% faster", "{q}% slower", or "the same", with "in its hardest gear" below |
 
-Ratios show 2 decimals. The last column is bold. "Faster" and "slower" mean speed at the same pedaling pace. There is no Gear range, distance, cadence, speed, or power row. Below 600 CSS px each row becomes a card with the same content, "Your bike" first.
+Ratios show 2 decimals. The last column is bold. "Faster" and "slower" mean speed at the same pedaling pace. There is no Gear range, distance, cadence, speed, or power row. Below 600 CSS px each row becomes a card with the same content: the two ratios side by side, "Your bike" first, and the "{name} is…" result below them.
+
+Under the table, after the CMP-V09 note when it shows, always say: "Gearing math only. Check that any new part fits your bike." (SITE-002)
 
 **CMP-V09 [ALL] Wheel size note.** Percentages always use development (CALC-C01, CALC-C02), so they include wheel size and can differ from the ratios alone. When the two circumferences differ by more than 0.5%, show below the table:
 
@@ -668,7 +671,7 @@ Ties within 0.000001 m per pedal turn prefer the cassette candidate, then the ca
 
 **SITE-001 [ALL]** Content pages link into the calculator with a preset already loaded, using an ordinary link (FUNC-011) with labelOrigin example: each bike type page opens Explore Gears at that category's baseline preset; the "Easier climbs" upgrade page and quiz results for hilly areas open Plan a Climb; the buying-used page opens Compare Bikes with both bikes loaded. Content pages that teach gearing may link to the start screen.
 
-**SITE-002 [ALL]** The calculator links out: Gears Explained links to the /gears/ primer, Plan a Climb links to the "Easier climbs" upgrade page, and Compare Bikes and every Plan a Climb alternative card link to "Will it fit my bike?" beside the statement that compatibility is not checked (MATCH-003, CLIMB-006).
+**SITE-002 [ALL]** The calculator links out: Gears Explained links to the /gears/ primer, Plan a Climb links to the "Easier climbs" upgrade page, and Compare Bikes and every Plan a Climb alternative card link to "Will it fit my bike?" beside the statement that compatibility is not checked (CMP-V08, CLIMB-006). Until that page exists, Compare Bikes shows the CMP-V08 statement alone and the climb cards show the page name as plain text; the links come with the page.
 
 **SITE-003 [ALL]** Calculator terms link to the site glossary on first use on each screen, starting with Cross-chained (GEAR-003), then distance per pedal turn, cadence, ratio, and gear range.
 
@@ -1133,7 +1136,7 @@ S1 [SPEED] has development 5 m per pedal turn and speed 5 m/s: cadence 60 RPM. S
 | AT-060 [ALL] | Gear numbering and lists | GEAR-004–005, GN1–GN5: identifiers exact; View all gears grouped by ring; Sort by ratio shows overlaps across rings. |
 | AT-061 [SPEED, CADENCE] | Shift buttons at middle gears and endpoints, 2× and 1× | FUNC-002: two-line labels and tooth counts; Easier before Harder; disabled endpoints omit counts; front buttons replaced by the stepper on 1×. After Phase 2 this runs on Gears Explained only, and Explore Gears shows no shift buttons (EXP-005). |
 | AT-062 [ALL] | Load an older link whose two bikes have different weights | RIDE-008, INPUT-006, CMP-V11, CW1: the link loads and its weight is kept in state; Compare Bikes shows no weight or power. |
-| AT-063 [ALL] | Load Current and Comparison presets across categories | SETUP-005–006: the radio group appears beside the picker after a preset with a different wheel loads, with defaults per rule; a Mountain preset uses its 61-622 wheel by default in either setup when the rider's bike was a Road bike; a preset in the same category keeps the current wheel; switching back applies at once; "Wheels and tires" opens by itself on Compare Bikes. |
+| AT-063 [ALL] | Load Current and Comparison presets across categories | SETUP-005–006: the radio group appears beside the picker after a preset with a different wheel loads, with defaults per rule; a Mountain preset uses its 61-622 wheel by default in either setup when the rider's bike was a Road bike; a preset in the same category keeps the current wheel; switching back applies at once; on Compare Bikes the choice is inside "Wheels and tires", which stays closed; the option reads "Keep the previous wheel/tire" for the rider's bike and "Keep the wheel/tire from your bike" on the "Compare with" card. |
 | AT-064 [CLIMB] | Run I1, I5, I6 in Enter watts; use Try this gear and Compare side by side | CALC-I06–007, CLIMB-002, CLIMB-006, CLIMB-007, RG1–RG12: recommended gears and counts exact in the full table; actions open the right screens without changing Current Setup components. |
 | AT-065 [SPEED, CADENCE, CLIMB] | Run PT1–PT6 and PB1; check stopped, coasting, and target context | POWER-003–004, CLIMB-003: messages exact; no W/kg number shown; suppression and BAND replacement correct; no PWR message beside effort options. |
 | AT-066 [SPEED, CADENCE] | Shift easier, harder, and nearly equal in both modes, including a zero-power descent | EXPL-000–003: exact lesson-line copy; power clause omitted at zero power in CADENCE. |
@@ -1161,7 +1164,7 @@ S1 [SPEED] has development 5 m per pedal turn and speed 5 m/s: cadence 60 RPM. S
 | AT-088 [SPEED] **[P1]** | Tap each rear gear on Explore Gears at 390 × 844 | LAYOUT-001, LAYOUT-002: after every tap the current gear ratio is visible without scrolling, in the headline or the strip, and matches the full results. |
 | AT-089 [CLIMB] **[P1]** | Run E2 and E3 on Plan a Climb | CLIMB-V01, CLIMB-V02, CLIMB-004, INPUT-007: E2 headline "Workable", then "on a 5% climb at a steady effort" and the Workable sentence, recommended gear row "Use your easiest gear: Small ring, gear 1 · 34 × 36", and 65 RPM only in "How this was worked out"; E3 headline "Low enough" with 87 RPM in the disclosure and 1 easier gear left; rider and bike weight fields below effort; climbing speed line below the cards. |
 | AT-090 [ALL] **[P1]** | Run J1 to J3 on Compare Bikes | CALC-C01, CALC-C02, CALC-N04, CMP-V06, CMP-V08, DISPLAY-001: values within TOL-010; displayed as in K1 to K3, including "the same" for J2's hardest gear. |
-| AT-091 [ALL] **[P1]** | Open Compare Bikes at 375 × 667 and 390 × 844 | CMP-V01, CMP-V03, CMP-V08: "Your bike" card first in visual, reading, and focus order; its preset dropdown inside the first screenful; the "Compare with" dropdown inside the first two; each table row is a card. |
+| AT-091 [ALL] **[P1]** | Open Compare Bikes at 375 × 667 and 390 × 844 | CMP-V01, CMP-V03, CMP-V08: "Your bike" card first in visual, reading, and focus order; its preset dropdown inside the first screenful; the "Compare with" dropdown inside the first two; each table row is a card with the two ratios side by side and the result below. |
 | AT-092 [ALL] **[P1]** | Use Advanced Settings and the summary line | INPUT-003, INPUT-007, TASK-004: "Rider and bike" fields first in the dialog; edits there change Plan a Climb's weight fields and power results on every screen; the Explore Gears summary line names both weights, and Compare Bikes has no summary line; the dialog fills the viewport below 600 px. |
 | AT-093 [SPEED, CADENCE] **[P2]** | Fresh load of Explore Gears, then open "Estimate effort" | LAYOUT-004, POWER-001, GUIDE-001, S3: no PWR message, flag, or band before opening; after opening, S3 shows 163 W with PWR-003, and the disclosure stays open across screens until Reset. |
 | AT-094 [SPEED, CADENCE] **[P2]** | Use Explore Gears gear chips by touch and keyboard | EXP-005, EXP-006, FUNC-002: chips ordered easier to harder with end labels; arrow keys move selection; accessible names give teeth and position; no shift buttons on Explore Gears; drawing no taller than 200 px below 600 px. |
@@ -1388,6 +1391,9 @@ Approved by Daniel December 26, 2026, after reviewing v0.12 on the preview site.
 | Climb verdict | CALC-I05, CALC-I09, CLIMB-005, D-11.1, CL1, AT-082 | Low enough starts 3 RPM below the target, unrounded; "meets" is the same rule. CL1 becomes A 46/30, B 11–44, C 10–51 |
 | Climb wording | CLIMB-V01, CLIMB-V02, CLIMB-V04, CLIMB-004, CLIMB-007, CLIMB-008, EXPL-008, EXPL-013, DISPLAY-001, AT-089 | A sentence for each verdict; new EXPL-008 text; the explanation gives the 3 RPM rule; one decimal when a whole number would contradict the verdict |
 | Climb cards | CLIMB-005, CLIMB-006, AT-081 | No letters in headings or accessible names |
+| Wheel choice | CMP-V03, SETUP-005, LABEL-003, AT-063 | "Wheels and tires" never opens by itself on Compare Bikes; "Keep the previous wheel/tire" for the rider's bike |
+| Compare table | CMP-V08, SITE-002, AT-091 | Side-by-side ratios on narrow cards; a fit statement under the table |
+| Explore link | EXP-004 | The page now says "How gears work", as EXP-004 already required |
 
 # Appendix B The thirteen decisions resolved in v0.9
 

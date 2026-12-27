@@ -141,9 +141,9 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
         const inside=['A','B'].every(x=>{const t=R(q('#chart'+x));return [...document.querySelectorAll('#chart'+x+' .gear-tick')].every(k=>R(k).left>=t.left&&R(k).right<=t.right)});
         const row=q('#bikeTableBody tr'),who=row.querySelector('.cell-who');
         return {a,b,first:!!(own.compareDocumentPosition(other)&4)&&R(own).bottom<=R(other).top+1||R(own).left<R(other).left,focus:controls[0]===q('#setupA'),small,inside,noBar:!vis(q('#yourBike')),
-          cards:getComputedStyle(row).display==='block'&&vis(who)&&!vis(q('.bike-table thead')),table:getComputedStyle(row).display==='table-row'&&!vis(who)&&vis(q('.bike-table thead')),over:document.documentElement.scrollWidth-innerWidth}})()`);
+          cards:vis(who)&&!vis(q('.bike-table thead'))&&[...document.querySelectorAll('#bikeTableBody tr')].every(t=>{const [h,a,b,is]=[...t.children].map(R);return Math.abs(a.top-b.top)<1&&a.right<=b.left&&h.bottom<=a.top+1&&is.top>=Math.max(a.bottom,b.bottom)-1&&is.width>a.width+b.width}),table:getComputedStyle(row).display==='table-row'&&!vis(who)&&vis(q('.bike-table thead')),over:document.documentElement.scrollWidth-innerWidth}})()`);
       check(r.first && r.focus && r.noBar && r.a <= h && r.b <= 2 * h && r.inside && r.small.length === 0 && r.over <= 0 && (w < 600 ? r.cards : r.table),
-        `AT-091/AT-107: Compare at ${w} px, all sections open: Your bike first, its dropdown ends at ${r.a} px and the other at ${r.b} px, ${w < 600 ? "rows are cards" : "a table"}, no sideways scroll${r.small.length ? "; too small: " + r.small.join(", ") : ""}${r.over > 0 ? `; ${r.over} px too wide` : ""}`);
+        `AT-091/AT-107: Compare at ${w} px, all sections open: Your bike first, its dropdown ends at ${r.a} px and the other at ${r.b} px, ${w < 600 ? "rows are cards with the two ratios side by side" : "a table"}, no sideways scroll${r.small.length ? "; too small: " + r.small.join(", ") : ""}${r.over > 0 ? `; ${r.over} px too wide` : ""}`);
     }
     // AT-107: Compare by keyboard alone: open "Compare one gear at a time" and pick a gear.
     {

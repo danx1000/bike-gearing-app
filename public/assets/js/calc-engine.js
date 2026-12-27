@@ -76,29 +76,30 @@ function effortPower(effort, riderKg, watts) {
 /** Verdict labels (CALC-I09). */
 const VERDICTS = Object.freeze({ low: 'Low enough', workable: 'Workable', tooHard: 'Too hard' });
 
+/** How far below the target cadence, in RPM, an easiest gear still counts as low enough (CALC-I09, D-11.1). */
+const LOW_ENOUGH_MARGIN = 3;
 /**
- * CALC-I09: climb verdict from the cadence in the lowest gear. Low enough at or above the target cadence;
- * Workable from 50 RPM up to the target; Too hard below 50 RPM (D-10.3, matching CAD-001).
+ * CALC-I09: climb verdict from the unrounded cadence in the lowest gear. Low enough from 3 RPM below the target
+ * cadence (D-11.1); Workable from 50 RPM up to there; Too hard below 50 RPM (D-10.3, matching CAD-001).
  * @param {number} lowestGearCadence RPM
  * @param {number} targetCadence RPM (RIDE-006)
  * @returns {'low'|'workable'|'tooHard'}
  */
 function climbVerdict(lowestGearCadence, targetCadence) {
-  if (lowestGearCadence >= targetCadence) return 'low';
+  if (lowestGearCadence >= targetCadence - LOW_ENOUGH_MARGIN) return 'low';
   return lowestGearCadence >= 50 ? 'workable' : 'tooHard';
 }
 
 /**
- * CALC-I05 to CALC-I07 and CALC-I09 for one setup at a solved climbing speed.
+ * CALC-I05 to CALC-I07 and CALC-I09 for one setup at a solved climbing speed. "Meets" (CLIMB-005) is the Low enough verdict.
  * @param {object} p setup
  * @param {number} speed solved climbing speed, m/s (CALC-I02)
- * @param {number} dev required development, m per pedal turn (CALC-I03)
  * @param {number} targetCadence RPM
  * @returns {{minDev:number, meets:boolean, lowCadence:number, verdict:'low'|'workable'|'tooHard', rec:{fi:number,ri:number,cadence:number,dev:number,easier:number}}}
  */
-function evaluateCandidate(p, speed, dev, targetCadence) {
-  const s = summarize(p), lowCadence = 60 * speed / s.minDev;
-  return { minDev: s.minDev, meets: s.minDev <= dev, lowCadence, verdict: climbVerdict(lowCadence, targetCadence), rec: recommendGear(p, speed, targetCadence) };
+function evaluateCandidate(p, speed, targetCadence) {
+  const s = summarize(p), lowCadence = 60 * speed / s.minDev, verdict = climbVerdict(lowCadence, targetCadence);
+  return { minDev: s.minDev, meets: verdict === 'low', lowCadence, verdict, rec: recommendGear(p, speed, targetCadence) };
 }
 
 /**
@@ -203,5 +204,5 @@ function selectCards(current, candidates) {
 }
 
 return { G, circumference, numberedGears, crossChain, summarize, compareSetups, recommendGear, solveClimb,
-  EFFORT_WKG, effortPower, VERDICTS, climbVerdict, evaluateCandidate, changedTeeth, climbCandidates, selectCards };
+  EFFORT_WKG, effortPower, VERDICTS, LOW_ENOUGH_MARGIN, climbVerdict, evaluateCandidate, changedTeeth, climbCandidates, selectCards };
 });

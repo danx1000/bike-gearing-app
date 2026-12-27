@@ -455,10 +455,10 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
     }
     // AT-082, CLIMB-V01, CLIMB-V02: the verdict is the headline, its line follows, and RPM is only in "How this was worked out".
     const sentence = () => cd.getElementById("climbSentence"), verdict = () => cd.getElementById("climbHeadlineNum").textContent, worked = () => cd.getElementById("climbWorkedText").textContent;
-    const S = [["easy", "Too hard", "on a 5% climb at an easy effort", 47], ["steady", "Workable", "on a 5% climb at a steady effort", 65], ["hard", "Low enough", "on a 5% climb at a hard effort", 87]];
-    S.forEach(([v, want, text, rpm], i) => { pick(v);
-      check(verdict() === want && sentence().textContent === text && worked() === `In your easiest gear you’d pedal at about ${rpm} RPM. RPM is how many times the pedals go around in a minute. 75 RPM or more counts as low enough, 50 up to 75 as workable, and anything under 50 as too hard.`,
-        `E${i + 1}, CLIMB-V01, CLIMB-V02: "${verdict()}" "${sentence().textContent}"; ${rpm} RPM in How this was worked out`); });
+    const S = [["easy", "Too hard", "on a 5% climb at an easy effort", 47, "Even your easiest gear would have you grinding."], ["steady", "Workable", "on a 5% climb at a steady effort", 65, "You can ride it, but you’d be pushing harder and pedaling slower than ideal."], ["hard", "Low enough", "on a 5% climb at a hard effort", 87, "You have a gear easy enough to keep a good pedaling pace."]];
+    S.forEach(([v, want, text, rpm, meaning], i) => { pick(v);
+      check(verdict() === want && sentence().textContent === text && cd.getElementById("climbMeaning").textContent === meaning && worked() === `In your easiest gear you’d pedal at about ${rpm} RPM. RPM is how many times the pedals go around in a minute. The target is 75 RPM. 72 RPM or more (up to 3 below the target) counts as low enough, 50 up to 72 as workable, and anything under 50 as too hard.`,
+        `E${i + 1}, CLIMB-V01, CLIMB-V02: "${verdict()}" "${sentence().textContent}" "${meaning}"; ${rpm} RPM in How this was worked out`); });
     // EXPL-013 (amended): "an" before 8, 8.5, 11, 11.5, 18 and 18.5%; "a" otherwise. Half steps show as 5.5%.
     const g = cd.getElementById("climbGrade"), setGrade = (x) => { g.value = String(x); g.dispatchEvent(new cw.Event("input", { bubbles: true })); return sentence().textContent; };
     const grades = [0, 0.5, 1, 5.5, 8, 8.5, 10, 11, 11.5, 12, 18, 18.5, 19, 20];
@@ -525,15 +525,19 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
         note: (art.querySelector(".fit-note") || {}).textContent, action: (art.querySelector("button.small-action") || {}).textContent, links: art.querySelectorAll("a").length }; };
     const own = () => card(cd.querySelector("#climbCards > li"));
     const alts = () => [...cd.querySelectorAll("#climbCards > li")].slice(1).map(card);
+    // CALC-I09, D-11.1: on a fresh load 46/30 (73.9 RPM) is within 3 RPM of the target, so it works.
+    const fresh = alts();
+    check(own().verdict === "Workable" && fresh.length === 1 && fresh[0].head === "Smallest change that works" && fresh[0].change === "Smaller chainrings: 46/30" && fresh[0].verdict === "Low enough" && cd.getElementById("climbExplain").hidden,
+      `CALC-I09/CLIMB-005: a fresh load suggests "${fresh.map((c) => `${c.head}: ${c.change}, ${c.verdict}`).join("; ")}"`);
     // CL1–CL4 candidates (spec Section 10): cassettes 11–34, 11–44, 10–51 on 50/34; chainrings 48/31 and 46/30 with 11–36.
     cev(`climbCandidateSource=()=>{const cur=current(),mk=(type,ch,order)=>{const setup={...cur,front:[...(ch.front||cur.front)],rear:[...(ch.rear||cur.rear)],cassette:ch.cassette||cur.cassette};return {type,setup,cassette:ch.cassette,order,teethChange:CalcEngine.changedTeeth(cur,setup,type)};};
       return [...['shimano_r7100_12_11_34','sram_pg1231_12_11_44','shimano_m8100_12_10_51'].map((k,i)=>mk('cassette',{rear:catalog[k].teeth,cassette:k},i)),mk('chainring',{front:[31,48]},3),mk('chainring',{front:[30,46]},4)];}`);
     const C44 = "Bigger cassette: SRAM Apex XPLR PG-1231 11–44", C51 = "Bigger cassette: Shimano XT CS-M8100-12 10–51", R4630 = "Smaller chainrings: 46/30";
     const NOTE = "Gearing calculation only. Check that your derailleur, chain length, and crank work with this part. Will it fit my bike?";
     const CL = [
-      ["CL1", "steady", 5, "Workable", [["A. Smallest change that works", C44, "Low enough", "Small ring, gear 1 · 34 × 44", "0", "0.77, 18% easier than now"], ["B. Another way", R4630, "Workable", "Small ring, gear 1 · 30 × 36", "0", "0.83, 12% easier than now"],
-        ["C. Most room to spare", C51, "Low enough", "Small ring, gear 3 · 34 × 39", "2", "0.67, 29% easier than now"]]],
-      ["CL2", "hard", 8, "Workable", [["A. Smallest change that works", C51, "Low enough", "Small ring, gear 2 · 34 × 45", "1", "0.67, 29% easier than now"], ["B. Another way", R4630, "Workable", "Small ring, gear 1 · 30 × 36", "0", "0.83, 12% easier than now"]]],
+      ["CL1", "steady", 5, "Workable", [["Smallest change that works", R4630, "Low enough", "Small ring, gear 1 · 30 × 36", "0", "0.83, 12% easier than now"], ["Another way", C44, "Low enough", "Small ring, gear 1 · 34 × 44", "0", "0.77, 18% easier than now"],
+        ["Most room to spare", C51, "Low enough", "Small ring, gear 3 · 34 × 39", "2", "0.67, 29% easier than now"]]],
+      ["CL2", "hard", 8, "Workable", [["Smallest change that works", C51, "Low enough", "Small ring, gear 2 · 34 × 45", "1", "0.67, 29% easier than now"], ["Another way", R4630, "Workable", "Small ring, gear 1 · 30 × 36", "0", "0.83, 12% easier than now"]]],
       ["CL3", "hard", 5, "Low enough", []],
       ["CL4", "steady", 8, "Too hard", [["Closest available", C51, "Workable", "Small ring, gear 1 · 34 × 51", "0", "0.67, 29% easier than now"], ["Closest available", R4630, "Too hard", "Small ring, gear 1 · 30 × 36", "0", "0.83, 12% easier than now"]]],
     ];
@@ -552,7 +556,7 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
       check(okOwn && okCards && okCase && okExplain, `AT-081 ${id}: ${effort}, ${g}%: Example Road Bike ${o.verdict} (no RPM on any card; ${id === "CL3" ? o.facts[0] : rec.textContent}); cards ${got.map((c) => `${c.head} [${c.change}: ${c.verdict}, ${c.facts[0]}, ${c.facts[1]} left, ${c.facts[2]}]`).join("; ") || "none"}`
         + (id === "CL3" ? `; See easier options (collapsed): ${easierHeads.join(", ")}` : "") + (id === "CL4" ? "; EXPL-008 shown" : ""));
     }
-    check(cd.getElementById("climbExplain").textContent === "None of these changes makes this climb low enough. Bigger rear sprockets, smaller chainrings, or an easier effort would help.",
+    check(cd.getElementById("climbExplain").textContent === "None of these changes gets your gears low enough for this climb. Bigger rear sprockets, smaller chainrings, or an easier effort would help.",
       `EXPL-008: "${cd.getElementById("climbExplain").textContent}"`);
     const lis = [...cd.querySelectorAll("#climbCards > li")];
     check(cd.getElementById("climbCards").tagName === "UL" && lis.every((li) => { const a = li.querySelector("article"), hd = a && cd.getElementById(a.getAttribute("aria-labelledby")); return hd && a.contains(hd) && /^H[23]$/.test(hd.tagName); }),
@@ -560,8 +564,8 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
     // CLIMB-008: changes update the cards live, with one polite announcement.
     const live = cd.getElementById("climbLive");
     pick("steady"); grade(5); const before = live.textContent; grade(8);
-    check(live.getAttribute("aria-live") === "polite" && before === "Example Road Bike: workable on a 5% climb at a steady effort. 3 suggested changes."
-      && live.textContent === "Example Road Bike: too hard on an 8% climb at a steady effort. No change makes this climb low enough. Showing the 2 closest options.",
+    check(live.getAttribute("aria-live") === "polite" && before === "Example Road Bike: workable on a 5% climb at a steady effort. You can ride it, but you’d be pushing harder and pedaling slower than ideal. 3 suggested changes."
+      && live.textContent === "Example Road Bike: too hard on an 8% climb at a steady effort. Even your easiest gear would have you grinding. No change gets your gears low enough for this climb. Showing the 2 closest options.",
       `CLIMB-008: the cards update with the grade, and the polite announcement says so ("${before}" then "${live.textContent}")`);
     // AT-085: the real candidates. No cassette has a fit group, so only chainring alternatives appear.
     cev("climbCandidateSource=()=>CalcEngine.climbCandidates(current(),{presetFronts:PRESET_FRONTS,catalog})");
@@ -570,12 +574,26 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
     check(real.length > 0 && real.every((c) => /^Smaller chainrings: /.test(c.change)) && JSON.stringify(groups) === JSON.stringify(["Smaller chainrings", "Other bike types, for reference"])
       && cd.getElementById("climbAllSummary").textContent === "Show all 11 setups compared" && !all.open && cd.querySelectorAll("#climbBody tr:not(.group)").length === 11,
       `AT-085, CLIMB-007: the Road baseline gets chainring cards only (${real.map((c) => c.head + ": " + c.change).join("; ")}); "Show all 11 setups compared" is collapsed, with {label}, 6 chainring rows and 4 baselines`);
-    check(real.length === 1 && real[0].head === "Closest available" && live.textContent.endsWith(" No change makes this climb low enough. Showing the closest option."),
+    check(live.textContent.endsWith(" 1 suggested change."), `CLIMB-008: one suggestion is announced in the singular ("${live.textContent}")`);
+    // CLIMB-V02: a whole number that would contradict the verdict shows one decimal: 48/31 is 71.5 RPM, Workable, not 72.
+    const rowOf = (t) => [...[...cd.querySelectorAll("#climbBody tr:not(.group)")].find((tr) => tr.textContent.startsWith(t)).querySelectorAll("td")].map((td) => td.textContent);
+    const near = rowOf("Smaller chainrings: 48/31"), meets = rowOf("Smaller chainrings: 46/30"), keep = cev("JSON.stringify(state.active)");
+    cev("installActive({...state.active,data:{...current(),sourceId:null,front:[31,48]}})"); const nearText = cd.getElementById("climbWorkedText").textContent; cev(`installActive(${keep})`);
+    check(near[1] === "71.5 RPM" && near[3] === "Workable" && near[4] === "71.5 RPM" && meets[1] === "74 RPM" && meets[3] === "Low enough" && meets[4] === "74 RPM" && nearText.includes("about 71.5 RPM."),
+      `CLIMB-V02: 48/31 shows ${near[4]}, ${near[3]}; 46/30 shows ${meets[4]}, ${meets[3]}`);
+    grade(8); const one = alts();
+    check(one.length === 1 && one[0].head === "Closest available" && live.textContent.endsWith(" No change gets your gears low enough for this climb. Showing the closest option."),
       `CLIMB-008: one closest option is announced in the singular ("${live.textContent}")`);
+    grade(5);
     const headRow = [...cd.querySelectorAll(".climb-table thead th")].map((x) => x.textContent);
     check(JSON.stringify(headRow) === JSON.stringify(["Setup", "Recommended gear", "Cadence in that gear", "Easier gears left", "Verdict", "Cadence in lowest gear", "Action"])
       && cd.querySelector("#climbBody tr:not(.group) th").textContent.startsWith("Example Road Bike") && [...cd.querySelectorAll("#climbBody tr:not(.group) td:nth-child(5)")].every((td) => /^(Low enough|Workable|Too hard)$/.test(td.textContent)),
       "CLIMB-007: the full table's columns, {label} first, and CALC-I09 verdicts");
+    const rule = () => cd.getElementById("climbRule").textContent, target = cd.getElementById("climbCadence"), rule75 = rule();
+    target.value = "80"; target.dispatchEvent(new cw.Event("input", { bubbles: true })); const rule80 = rule(), worked80 = cd.getElementById("climbWorkedText").textContent;
+    target.value = "75"; target.dispatchEvent(new cw.Event("input", { bubbles: true }));
+    check(/ 72 RPM or more, up to 3 below your target; Workable means 50 RPM up to 72; /.test(rule75) && / 77 RPM or more, .* up to 77; /.test(rule80) && worked80.includes("The target is 80 RPM. 77 RPM or more") && !/at your target cadence or faster/.test(cd.getElementById("climb").textContent),
+      `CALC-I09: the note under the full table and How this was worked out give the 3 RPM rule and follow the target ("${rule75}")`);
     // Compare side by side: the candidate goes into "Compare with"; the comparison gear is the closest match; your bike is unchanged.
     const firstAlt = cd.querySelector("#climbCards > li:nth-child(2) button.small-action"), want0 = JSON.parse(cev("JSON.stringify(lastCards.sel.cards[0].candidate)"));
     const activeBefore = cev("JSON.stringify(state.active)"); firstAlt.click();
@@ -636,7 +654,7 @@ const check = (c, m) => { c ? pass++ : fail++; console.log((c ? "✓ " : "✗ ")
     const e2 = head(); hev("climbEffort='hard';renderClimb()"); const e3 = head(); hev("climbEffort='steady';renderClimb()");
     const card = hd.querySelector("#climbCards article.own"), order = [...card.children].filter((e) => !e.hidden).map((e) => e.id || e.tagName);
     check(e2 === "Workable on a 5% climb at a steady effort" && e3 === "Low enough on a 5% climb at a hard effort" && hd.querySelector("#climbHeadline .sev[aria-hidden=true]") && hd.getElementById("climbHeadline").classList.contains("v-workable")
-      && JSON.stringify(order) === JSON.stringify(["climbOwnHead", "climbHeadline", "climbSentence", "climbOwnRec", "tryClimbGear", "climbWorked"]) && hd.querySelectorAll("#climb .hl-num").length === 1,
+      && JSON.stringify(order) === JSON.stringify(["climbOwnHead", "climbHeadline", "climbSentence", "climbMeaning", "climbOwnRec", "tryClimbGear", "climbWorked"]) && hd.querySelectorAll("#climb .hl-num").length === 1,
       `AT-089/CLIMB-V01: E2 "${e2}", E3 "${e3}"; then the gear, Try this gear, and How this was worked out`);
     const shut = hd.getElementById("climb").cloneNode(true); for (const x of shut.querySelectorAll("details:not([open])")) for (const c of [...x.children]) if (c.tagName !== "SUMMARY") c.remove();
     const worked = hd.getElementById("climbWorked");

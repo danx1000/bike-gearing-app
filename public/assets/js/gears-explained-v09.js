@@ -1018,6 +1018,8 @@ function syncElevation(){
 const distance=m=>state.units==='imperial'?(m/.3048).toFixed(1)+' ft':m.toFixed(2)+' m';
 const roadSpeed=v=>state.units==='imperial'?(v/.44704).toFixed(1)+' mph':(v*3.6).toFixed(1)+' km/h';
 const weight=kg=>state.units==='imperial'?(kg/LB_KG).toFixed(0):kg.toFixed(1);
+/** The familiar size alone, or the ISO size for a tire without one: the closed "Wheels and tires" line (CMP-V03). */
+function tireSize(p){const label=tireLabel(p);return label.startsWith('Custom tire')?label.replace(/^Custom tire \((.+)\)$/,'$1'):label.replace(/ \(ISO .+\)$/,'');}
 function tireLabel(p){
  const [w,b]=p.tire;const named={'63,622':'29×2.5 in','61,622':'29×2.4 in','60,622':'29×2.35 in','61,584':'27.5×2.4 in','57,584':'27.5×2.25 in','50,559':'26×2.0 in','54,559':'26×2.1 in'};
  let name=named[p.tire.join(',')]||(b===622&&w<=50?`700×${w}c`:b===584&&w<=50?`650B×${w}`:'Custom tire');
@@ -1162,13 +1164,13 @@ function renderCompare(){if(!state.comparison)return;state.comparison.A=state.ac
  const {A,B}=state.comparison,a=A.data,b=B.data,name=compName(),c=CalcEngine.compareSetups(a,b),ps=pctChange(c.p),qs=pctChange(c.q);
  fillPresetPicker($('setupA'),A);fillPresetPicker($('setupB'),B);renderWheelLines();
  for(const [side,p,who] of [['A',a,'your bike'],['B',b,'the '+name]]){
-  $('setupStatus'+side).textContent=presetStatus(p);$('setupWheelNote'+side).textContent=`Circumference ${(circumference(p)*1000).toFixed(0)} mm, ${p.measuredM?'measured':'estimated'}.`;
+  $('setupStatus'+side).textContent=presetStatus(p);$('setupWheelSize'+side).textContent=' · '+tireSize(p);$('setupWheelNote'+side).textContent=`Circumference ${(circumference(p)*1000).toFixed(0)} mm, ${p.measuredM?'measured':'estimated'}.`;
   $('edit'+side).setAttribute('aria-label','Edit '+who);for(const e of document.querySelectorAll(`#compare [data-for="${side}"]`))e.textContent=' for '+who;
  }
  for(const e of document.querySelectorAll('#compare [data-name]'))e.textContent=e.dataset.name.replace('{name}',name);
  const easier=c.p>0?'easier':'harder',sentence=compareSentence(c.p,ps,c.q,qs);
  $('compareTitleB').textContent='On the '+name;$('compareNum').textContent=ps?`${ps} ${easier}`:'The same';$('compareExplanation').textContent=sentence;
- setStrip('compareNum',`${name}: ${ps?`${ps} ${easier} in the`:'same'} easiest gear`);
+ setStrip('compareNum',`${ps?`${ps} ${easier} in the`:'same'} easiest gear`,undefined,name+': ');
  renderGearChart(a,b,c,name);
  renderBikeTable(a,b,name,ps?`${ps} ${easier}`:'the same',qs?`${qs} ${c.q>0?'faster':'slower'}`:'the same');
  const note=wheelNote(a,b,c,name);$('wheelNote').textContent=note;$('wheelNote').hidden=!note;
@@ -1773,7 +1775,7 @@ function fitResults(){for(const col of document.querySelectorAll('.task-results'
 // An IntersectionObserver watches each headline number; nothing polls the scroll position.
 const headlineSeen=new Map();
 function updateStrips(){for(const s of document.querySelectorAll('.result-strip')){const hl=$(s.dataset.headline),sec=s.closest('main > section');s.classList.toggle('is-on',!!sec&&!sec.hidden&&hl.getClientRects().length>0&&headlineSeen.get(hl.id)!==true&&!!s.textContent);}}
-function setStrip(id,text,verdict){const s=document.querySelector(`.result-strip[data-headline="${id}"]`);if(!s)return;s.querySelector('.strip-text').textContent=text;
+function setStrip(id,text,verdict,name){const s=document.querySelector(`.result-strip[data-headline="${id}"]`);if(!s)return;s.querySelector('.strip-text').replaceChildren(...(name?[el('span',name,'strip-name')]:[]),text);
  if(verdict){s.classList.remove('v-low','v-workable','v-tooHard');s.classList.add('v-'+verdict);}updateStrips();}
 function installStrips(){if(typeof IntersectionObserver!=='function')return;const io=new IntersectionObserver(es=>{for(const e of es)headlineSeen.set(e.target.id,e.isIntersecting&&e.intersectionRatio>=.99);updateStrips();},{threshold:[0,1]});for(const s of document.querySelectorAll('.result-strip'))io.observe($(s.dataset.headline));}
 function installResultsFit(){WIDE.addEventListener('change',fitResults);addEventListener('resize',fitResults);if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(fitResults);for(const col of document.querySelectorAll('.task-results'))ro.observe(col);}fitResults();}

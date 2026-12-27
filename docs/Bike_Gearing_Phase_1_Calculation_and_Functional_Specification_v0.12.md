@@ -174,7 +174,7 @@ Use a colon before the size, never nested parentheses.
 | Front, smaller chainring | Easier gear | Smaller front chainring · [teeth]T | Lowers ratio |
 | Front, larger chainring | Harder gear | Larger front chainring · [teeth]T | Raises ratio |
 
-Place the Easier button before the Harder button in reading order. Disable unavailable endpoint shifts without wrapping and omit the tooth count when disabled. Hide front shifting for 1× setups and show the chainring stepper defined in STEP-001 in its place. Never use array-index direction as user meaning. **[P2]** Shift buttons appear in Gears Explained only. Explore Gears uses tooth chips (EXP-005) and has no shift buttons.
+Place the Easier button before the Harder button in reading order. Disable unavailable endpoint shifts without wrapping and omit the tooth count when disabled. In Light a disabled shift button looks unavailable through a flat fill, a dashed border, and regular-weight secondary text, not fading, and its text keeps at least 4.5:1. Hide front shifting for 1× setups and show the chainring stepper defined in STEP-001 in its place. Never use array-index direction as user meaning. **[P2]** Shift buttons appear in Gears Explained only. Explore Gears uses tooth chips (EXP-005) and has no shift buttons.
 
 ## 3.3 Cassette catalog and example presets
 
@@ -550,7 +550,7 @@ In this section p is CALC-C01, q is CALC-C02, A is Current Setup, and B is Compa
 
 **CMP-V02 [ALL] No bike bar here.** The Your bike bar (BIKE-001) is not shown on this screen, because the "Your bike" card does its job. It stays on every other screen.
 
-**CMP-V03 [ALL] "Your bike" card.** Holds the Current Setup preset dropdown labeled "Bike or gearing", the line "Shared with the other tabs.", Edit, "Help me identify my gearing" (collapsed; it opens with the SETUP-003 sequence status line, for example "Verified sequence (…); confirm your components."), and "Wheels and tires" (collapsed; SETUP-004 to SETUP-006). It changes the same shared Current Setup as the bar on other screens (STATE-012). Any change here sets labelOrigin to user (LABEL-002). When SETUP-005 needs a wheel/tire choice, the choice waits inside "Wheels and tires", which never opens by itself on either card; the SETUP-006 default applies meanwhile.
+**CMP-V03 [ALL] "Your bike" card.** Holds the Current Setup preset dropdown labeled "Bike or gearing", the line "Shared with the other tabs.", Edit, "Help me identify my gearing" (collapsed; it opens with the SETUP-003 sequence status line, for example "Verified sequence (…); confirm your components."), and "Wheels and tires" (collapsed; SETUP-004 to SETUP-006), whose closed line also shows the current size, for example "Wheels and tires · 29×2.4 in" (the familiar name, or the ISO size when there is none), and updates when the bike changes. It changes the same shared Current Setup as the bar on other screens (STATE-012). Any change here sets labelOrigin to user (LABEL-002). When SETUP-005 needs a wheel/tire choice, the choice waits inside "Wheels and tires", which never opens by itself on either card; the SETUP-006 default applies meanwhile.
 
 **CMP-V04 [ALL] "Compare with" card.** The same controls for Comparison Setup, plus "Copy my bike" beside Edit. "Copy my bike" is the MATCH-003 action. Each Edit, help, and wheels control has an accessible name that says which bike it belongs to.
 
@@ -572,9 +572,9 @@ In this section p is CALC-C01, q is CALC-C02, A is Current Setup, and B is Compa
 
 "Same" follows CALC-N04. This table replaces the retired EXPL-009.
 
-**CMP-V07 [ALL] Gear chart, "Every gear, side by side".** Always visible, never collapsed. Two rows, "Your bike" and {name}. Each gear combination is one vertical tick on a shared logarithmic scale of distance per pedal turn, from 0.93 × the smaller minimum to 1.07 × the larger maximum, over a band spanning that bike's range. Ends are labeled "← Easier" and "Harder →".
+**CMP-V07 [ALL] Gear chart, "Every gear, side by side".** Always visible, never collapsed. Two rows, "Your bike" and {name}. Each gear combination is one vertical tick on a shared logarithmic scale of distance per pedal turn, from 0.93 × the smaller minimum to 1.07 × the larger maximum, over a band spanning that bike's range. In Light the band uses the Divider color with a Control boundary outline. Ends are labeled "← Easier" and "Harder →".
 
-- Comparison ticks easier than Your bike's easiest gear, or harder than its hardest, use brand orange. A difference of 0.05% or less does not count. All other ticks use the secondary text color.
+- Comparison ticks easier than Your bike's easiest gear, or harder than its hardest, use brand orange in Dark and the Orange text color in Light (THEME-002), and are taller than the other ticks, so they differ by shape as well as color. They keep at least 3:1 contrast against the band. A difference of 0.05% or less does not count. All other ticks use the secondary text color.
 - Below the chart, one line with an orange key mark: "{n} gears easier than anything on your bike.", "{n} gears harder than anything on your bike.", or "{n} gears easier and {m} gears harder than anything on your bike." Use "gear" when a count is 1. If there are none, drop the key mark and say "No gear here goes beyond what your bike already has."
 - Each row has role="img" and an accessible name with the bike and its easiest and hardest ratios. The line of text carries the meaning, so nothing depends on color.
 
@@ -696,7 +696,7 @@ At narrow and medium widths the screen is one column in TASK-003 reading order, 
 | **Screen** | **Strip text** | **Example with defaults** |
 | --- | --- | --- |
 | Plan a Climb | {verdict} · {grade}% climb, {effort} effort (or "at {W} W") | Workable · 5% climb, steady effort |
-| Compare Bikes | {name}: {p}% easier in the easiest gear (or harder, or "same easiest gear") | Mountain 1×12: 27% easier in the easiest gear |
+| Compare Bikes | {name}: {p}% easier in the easiest gear (or harder, or "same easiest gear"). Below 360 CSS px, leave out "{name}: " and start with a capital | Mountain 1×12: 27% easier in the easiest gear |
 | Explore Gears | Gear ratio {ratio} | Gear ratio 1.21 |
 
 The strip is not interactive in Phase 1. It carries aria-hidden="true" and never takes focus, because the same content is in the headline and in the A11Y-003 announcement. Page scroll padding accounts for its height so that a focused control is never hidden beneath it (WCAG 2.2 success criterion 2.4.11, Focus Not Obscured (Minimum)). It appears and disappears without motion under prefers-reduced-motion, and otherwise with a fade of at most 150 ms.
@@ -1160,7 +1160,7 @@ S1 [SPEED] has development 5 m per pedal turn and speed 5 m/s: cadence 60 RPM. S
 | AT-084 [ALL] | Inspect every SRAM 10–52 option | SETUP-007, PRESET-003: every SRAM 10–52 option ends in its cassette (T-Type or XG-1275), and only options whose cassette shares speed count and endpoints with another catalog entry carry a suffix (apart from the identical-text fallback). |
 | AT-085 [CLIMB] | Load a setup whose cassette has no fit group, and a custom cassette | CALC-I08, CAT-006, CLIMB-005: only chainring alternatives appear; with no candidates at all, the no-suggestion message and Compare Bikes link appear. |
 | AT-086 [ALL] **[P1]** | Load each task screen fresh at 1440 × 900 and 1280 × 720 CSS px | LAYOUT-001, LAYOUT-003, THEME-006: two columns at 40/60 inside a container no wider than 1440 px; the headline entirely in the viewport without scrolling; the results column stays in view while the input column scrolls, where it fits; exactly one headline at the headline size; full tables, Next row, quote band, and footer below both columns. |
-| AT-087 [ALL] **[P1]** | Scroll each task screen at 390 × 844 and 768 × 1024 CSS px | LAYOUT-001, LAYOUT-002, A11Y-010: wherever an input is visible, the headline or the strip is visible; strip text matches the LAYOUT-002 table with defaults (Plan a Climb "Workable · 5% climb, steady effort"; Compare Bikes "Mountain 1×12: 27% easier in the easiest gear"; Explore Gears "Gear ratio 1.21"); strip is aria-hidden, never focused, never covers a focused control when tabbing; no strip at 1024 px and wider; no motion under reduced motion. |
+| AT-087 [ALL] **[P1]** | Scroll each task screen at 390 × 844 and 768 × 1024 CSS px | LAYOUT-001, LAYOUT-002, A11Y-010: wherever an input is visible, the headline or the strip is visible; strip text matches the LAYOUT-002 table with defaults (Plan a Climb "Workable · 5% climb, steady effort"; Compare Bikes "Mountain 1×12: 27% easier in the easiest gear", or "27% easier in the easiest gear" below 360; Explore Gears "Gear ratio 1.21"); strip is aria-hidden, never focused, never covers a focused control when tabbing; no strip at 1024 px and wider; no motion under reduced motion. |
 | AT-088 [SPEED] **[P1]** | Tap each rear gear on Explore Gears at 390 × 844 | LAYOUT-001, LAYOUT-002: after every tap the current gear ratio is visible without scrolling, in the headline or the strip, and matches the full results. |
 | AT-089 [CLIMB] **[P1]** | Run E2 and E3 on Plan a Climb | CLIMB-V01, CLIMB-V02, CLIMB-004, INPUT-007: E2 headline "Workable", then "on a 5% climb at a steady effort" and the Workable sentence, recommended gear row "Use your easiest gear: Small ring, gear 1 · 34 × 36", and 65 RPM only in "How this was worked out"; E3 headline "Low enough" with 87 RPM in the disclosure and 1 easier gear left; rider and bike weight fields below effort; climbing speed line below the cards. |
 | AT-090 [ALL] **[P1]** | Run J1 to J3 on Compare Bikes | CALC-C01, CALC-C02, CALC-N04, CMP-V06, CMP-V08, DISPLAY-001: values within TOL-010; displayed as in K1 to K3, including "the same" for J2's hardest gear. |
@@ -1394,6 +1394,15 @@ Approved by Daniel December 26, 2026, after reviewing v0.12 on the preview site.
 | Wheel choice | CMP-V03, SETUP-005, LABEL-003, AT-063 | "Wheels and tires" never opens by itself on Compare Bikes; "Keep the previous wheel/tire" for the rider's bike |
 | Compare table | CMP-V08, SITE-002, AT-091 | Side-by-side ratios on narrow cards; a fit statement under the table |
 | Explore link | EXP-004 | The page now says "How gears work", as EXP-004 already required |
+
+Approved by Daniel December 26, 2026, as a follow-up:
+
+| **Area** | **Requirements** | **Change** |
+| --- | --- | --- |
+| Gear chart | CMP-V07 | Stronger band and darker orange in Light; orange ticks taller in both themes |
+| Disabled shift buttons | FUNC-002 | Readable text in Light |
+| Wheel size | CMP-V03, CMP-V04 | The closed "Wheels and tires" line shows the size |
+| Result strip | LAYOUT-002, AT-087 | No bike name on Compare Bikes below 360 CSS px |
 
 # Appendix B The thirteen decisions resolved in v0.9
 

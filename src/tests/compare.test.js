@@ -38,7 +38,7 @@ const NONE = "No gear here goes beyond what your bike already has.", SAME = "The
     check(card.querySelector("label").firstChild.textContent === "Bike or gearing" && $("edit" + side).textContent === "Edit" && $("edit" + side).getAttribute("aria-label") === "Edit " + names[side]
       && visible(help.querySelector("summary")) === "Help me identify my gearing" && help.querySelector("summary").textContent.endsWith(" for " + names[side]) && !help.open
       && /^Verified sequence \(.+\); confirm your components\.$/.test(help.querySelector("summary + p").textContent) && !/sequence/.test(wheels.textContent)
-      && visible(wheels.querySelector("summary")) === "Wheels and tires" && wheels.querySelector("summary").textContent.endsWith(" for " + names[side]) && !wheels.open
+      && visible(wheels.querySelector("summary")) === "Wheels and tires" && wheels.querySelector("summary").textContent === `Wheels and tires for ${names[side]} · ${{ A: "700×28c", B: "29×2.4 in" }[side]}` && !wheels.open
       && /^Wheel\/tire: .+Circumference \d+ mm, estimated\.$/.test(wheels.textContent.replace(/^.*?(?=Wheel\/tire)/, "")),
       `CMP-V03/CMP-V04: the "${card.querySelector("h2").textContent}" card's controls are named for ${names[side]}; the sequence status opens the help, and the wheels section has none`);
   }
@@ -113,8 +113,12 @@ const NONE = "No gear here goes beyond what your bike already has.", SAME = "The
   check(eq(row(0), ["0.63", "0.94", "37% harder"]) && eq(row(1), ["3.20", "4.55", "29% faster"]) && text("compareExplanation") === "Climbing gets harder. In return, the hardest gear is 29% harder, for more speed." && text("wheelNote") === note("Road 2×12", "narrower", false, "26.7 in vs 29.3 in", 9)
     && text("chartText") === "4 gears harder than anything on your bike.", `AT-101: Mountain against Road by dropdown alone: ${row(0)[2]}, ${row(1)[2]}; ${text("wheelNote")}`);
   check(["A", "B"].every((x) => $(`setup${x}Wheel`).querySelectorAll("input").length === 2 && !$(`setup${x}Wheel`).closest("details").open) && $("setupAWheel").querySelector("input[value=keep]").parentElement.textContent === "Keep the previous wheel/tire: 700×28c (ISO 28-622)" && $("setupBWheel").querySelector("input[value=keep]").parentElement.textContent.startsWith("Keep the wheel/tire from your bike: "), "CMP-V03/SETUP-005: the wheel choice waits inside Wheels and tires, which stays closed, on both cards, each with its own wording");
+  const sizes = () => ["A", "B"].map((x) => text("setupWheelSize" + x)), swapped = sizes();
   $("setupAWheel").querySelector("input[value=keep]").click();
   check(ev("current().tire.join()") === "28,622" && !$("setupBWheel").querySelector("input"), "SETUP-005: keeping the old wheel applies at once; the other card drops its offer of a wheel your bike no longer has");
+
+  const kept = sizes(), iso = ev("tireSize({tire:[99,559]})");
+  check(eq(swapped, [" · 29×2.4 in", " · 700×28c"]) && eq(kept, [" · 700×28c", " · 700×28c"]) && iso === "ISO 99-559", `CMP-V03: the closed Wheels and tires lines follow each bike (${swapped.join(",")}; after keeping the old wheel${kept.join(",")}; no familiar name: ${iso})`);
 
   // AT-102: the bike is shared; the bar is on every screen but Compare
   const bar = [!$("yourBike").hidden];

@@ -145,6 +145,25 @@ const TASKS = [["#/explore", "desiredSpeed", "Explore Gears"], ["#/compare", "se
       check(r.first && r.focus && r.noBar && r.a <= h && r.b <= 2 * h && r.inside && r.small.length === 0 && r.over <= 0 && (w < 600 ? r.cards : r.table),
         `AT-091/AT-107: Compare at ${w} px, all sections open: Your bike first, its dropdown ends at ${r.a} px and the other at ${r.b} px, ${w < 600 ? "rows are cards with the two ratios side by side" : "a table"}, no sideways scroll${r.small.length ? "; too small: " + r.small.join(", ") : ""}${r.over > 0 ? `; ${r.over} px too wide` : ""}`);
     }
+    // LAYOUT-002: below 360 px the Compare strip leaves out the bike's name, and its text fits.
+    for (const [w, want] of [[320, "27% easier in the easiest gear"], [359, "27% easier in the easiest gear"], [390, "Mountain 1×12: 27% easier in the easiest gear"]]) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: 667, deviceScaleFactor: 1, mobile: true });
+      await chrome.open(base + "?strip" + w + "#/compare");
+      const s = await chrome.evaluate("(()=>{const t=document.querySelector('#compare .strip-text');return {text:t.innerText,fits:t.scrollWidth<=t.clientWidth}})()");
+      check(s.text === want && s.fits, `LAYOUT-002: the Compare strip at ${w} px reads "${s.text}"${s.fits ? "" : " but is cut off"}`);
+    }
+    // CMP-V07, FUNC-002, A11Y-004, A11Y-007: chart marks and unavailable shift buttons, measured in both themes.
+    for (const theme of ["light", "dark"]) {
+      await chrome.cmd("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+      await chrome.open(base + "?marks" + theme + "#/compare");
+      const m = await chrome.evaluate(`(()=>{document.documentElement.dataset.theme='${theme}';for(const a of document.getAnimations())a.finish();const q=s=>document.querySelector(s),cs=s=>getComputedStyle(q(s)),H=s=>q(s).getBoundingClientRect().height;
+        const lum=c=>{const [r,g,b]=c.match(/[\\d.]+/g).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b},C=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return Math.round(100*(x+.05)/(y+.05))/100};
+        const band=cs('#chartB .gear-band'),card=getComputedStyle(q('#chartB').closest('.card')).backgroundColor,orange=cs('#chartB .beyond').backgroundColor,grey=cs('#chartB .gear-tick:not(.beyond)').backgroundColor;
+        const r={orange:C(orange,band.backgroundColor),orangeCard:C(orange,card),key:C(cs('#chartKey').backgroundColor,card),grey:C(grey,band.backgroundColor),fill:C(band.backgroundColor,card),line:C(band.borderTopColor,card),tall:H('#chartB .beyond'),short:H('#chartB .gear-tick:not(.beyond)')};
+        navigate('understanding');const off=q('#frontSmaller'),o=getComputedStyle(off),on=cs('#frontLarger');r.offText=off.disabled&&o.opacity==='1'?C(getComputedStyle(off.querySelector('small')).color,o.backgroundColor):0;r.differs=o.borderTopStyle!==on.borderTopStyle&&o.backgroundColor!==on.backgroundColor;return r})()`);
+      check(m.orange >= 3 && m.orangeCard >= 3 && m.key >= 3 && m.grey >= 3 && m.tall >= m.short + 8 && (theme === "dark" || (m.line >= 3 && m.offText >= 4.5 && m.differs)),
+        `CMP-V07/FUNC-002 ${theme}: orange marks ${m.orange}:1 on the band and ${m.orangeCard}:1 on the card, ${m.tall} px tall against ${m.short} px; grey marks ${m.grey}:1; band fill ${m.fill}:1 and outline ${m.line}:1 on the card${theme === "light" ? `; unavailable shift button text ${m.offText}:1` : ""}`);
+    }
     // AT-107: Compare by keyboard alone: open "Compare one gear at a time" and pick a gear.
     {
       const press = async (key, code, vk, text) => { for (const type of ["keyDown", "keyUp"]) await chrome.cmd("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: vk, ...(text && type === "keyDown" ? { text } : {}) }); };

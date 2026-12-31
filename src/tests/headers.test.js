@@ -16,11 +16,11 @@ for (const l of lines.slice(ruleIdx + 1)) { const i = l.indexOf(":"); headers[l.
 const csp = headers["content-security-policy"] || "";
 
 check(/default-src 'none'/.test(csp), "CSP default-src is 'none'");
-check(/script-src 'self'(;|$)/.test(csp), "CSP script-src allows same-origin only");
-check(/connect-src 'none'/.test(csp), "CSP blocks network requests (SEC-001)");
+check(/script-src 'self' https:\/\/static\.cloudflareinsights\.com(;|$)/.test(csp), "CSP script-src allows same-origin plus the Cloudflare Web Analytics beacon only");
+check(/connect-src 'self'(;|$)/.test(csp), "CSP allows same-origin requests only (SEC-001; Web Analytics reports to /cdn-cgi/)");
 check(/frame-ancestors 'none'/.test(csp), "CSP forbids framing (clickjacking)");
 check(/base-uri 'none'/.test(csp) && /form-action 'none'/.test(csp) && /object-src 'none'/.test(csp), "CSP closes base-uri, form-action, object-src");
-check(!/unsafe-eval|https?:|\*/.test(csp.replace(/style-src[^;]*/, "")), "CSP has no eval, wildcard or remote sources");
+check(!/unsafe-eval|https?:|\*/.test(csp.replace(/style-src[^;]*/, "").replace(" https://static.cloudflareinsights.com", "")), "CSP has no eval, wildcard or remote sources beyond the analytics beacon");
 check(headers["x-content-type-options"] === "nosniff", "MIME sniffing disabled");
 check(headers["x-frame-options"] === "DENY", "X-Frame-Options DENY");
 check(headers["referrer-policy"] === "no-referrer", "Referrer-Policy is deliberate (no-referrer)");

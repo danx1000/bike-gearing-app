@@ -45,6 +45,9 @@
     {%- endif %}{% endfor %}
     </ul>
     <p>{{ site.independence }}</p>
+    {%- if site.emailSignupUrl %}
+    <p><a href="{{ site.emailSignupUrl }}">Get new guides by email</a></p>
+    {%- endif %}
   </div>
 </footer>
 <script src="/assets/js/glossary.js" defer></script>

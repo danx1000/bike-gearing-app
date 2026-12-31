@@ -24,5 +24,6 @@
     { "url": "/accessories/", "label": "Accessories" },
     { "url": "/safety/", "label": "Safety" }
   ],
-  "independence": "BikesExplained is independent. I don’t earn commissions, accept payment for coverage, or take free products from brands. If that ever changes, I’ll say so clearly on every page it affects."
+  "independence": "BikesExplained is independent. Some links earn me a small commission if you buy, at no extra cost to you. Nobody pays for a recommendation, and I don’t take payment for coverage or free products from brands.",
+  "emailSignupUrl": ""
 }

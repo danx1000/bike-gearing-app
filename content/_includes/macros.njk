@@ -51,3 +51,8 @@
 {% macro meta(reviewed, note="") -%}
 {%- if note %}<div class="meta"><span>{{ note }}</span></div>{% endif -%}
 {%- endmacro %}
+
+{# Put above the first shopping link on a page (Independence page promise, FTC disclosure). #}
+{% macro shoppingNote() -%}
+<p class="shopping-note">Some links on this page earn me a commission if you buy. It doesn’t change your price or what I recommend. <a href="/independence/">How this site makes money</a></p>
+{%- endmacro %}

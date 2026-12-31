@@ -17,10 +17,12 @@
 
 ## Dependencies and security
 - Pin exact dependency versions (npm install --save-exact). No unpinned npx packages.
-- No third-party scripts, fonts, trackers, or embeds. No CDN links.
-- Analytics: Cloudflare Web Analytics only, and only when turned on.
-- Do not loosen the Content Security Policy in public/_headers.
+- No third-party scripts, fonts, trackers, or embeds. No CDN links. One exception: the Cloudflare
+  Web Analytics beacon that Cloudflare Pages injects (cookieless).
+- Analytics: Cloudflare Web Analytics only. No cookies.
+- Do not loosen the Content Security Policy in public/_headers beyond the Web Analytics entries.
 - No accounts, no backend, no database. The browser stores only the theme choice.
+- Email signup: a link to a signup page hosted by Kit (site.json emailSignupUrl), never a form on the site.
 
 ## Design and copy
 - Brand name is always "BikesExplained" (capital B and E).
@@ -52,7 +54,10 @@
   oldest first. Privacy, Terms, Accessibility and Independence show "Last updated" with
   the build date, and no quote band.
 - Where evidence is weak, the copy says so in plain words. No evidence labels.
-- No product picks, no affiliate links, no prices. Monetization is deferred.
+- Shopping links that earn a commission are allowed. Put ui.shoppingNote() above the first one on a
+  page, and mark each with rel="sponsored noopener". A commission never decides a recommendation
+  (Independence page). No sponsored posts, no paid placement, no ads.
+- No prices, since they go stale.
 - Quotes live in quotes.json. Adding one needs no code change.
 
 ## Git

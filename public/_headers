@@ -1,10 +1,11 @@
 # Cloudflare Pages response headers (applies to every path).
 # Verify after each deploy:  curl -sI https://bikesexplained.com/ | findstr /i "content-security x-content referrer permissions strict x-frame cross-origin"
 # SEC-015: HTTPS only, restrictive CSP, MIME-sniffing protection, clickjacking protection, deliberate referrer policy.
-# SEC-013: no third-party scripts. If Cloudflare Web Analytics is enabled later, review it first, then add
-#   https://static.cloudflareinsights.com to script-src and https://cloudflareinsights.com to connect-src.
+# SEC-013: no third-party scripts, with one exception: Cloudflare Web Analytics (cookieless page counts).
+#   Pages injects its beacon from https://static.cloudflareinsights.com, and the beacon reports to this
+#   site's own /cdn-cgi/ path, so connect-src is 'self' (Cloudflare Web Analytics FAQ, automatic injection).
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer

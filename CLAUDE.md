@@ -55,7 +55,9 @@
   the build date, and no quote band.
 - Where evidence is weak, the copy says so in plain words. No evidence labels.
 - Shopping links that earn a commission are allowed. Put ui.shoppingNote() above the first one on a
-  page, and mark each with rel="sponsored noopener". A commission never decides a recommendation
+  page, and mark each with rel="sponsored noopener".
+- Links to other sites open in a new tab. The build adds target="_blank", noopener and a visually
+  hidden " (opens in a new tab)" (openExternalInNewTab in eleventy.config.mjs); don't add them by hand. A commission never decides a recommendation
   (Independence page). No sponsored posts, no paid placement, no ads.
 - No prices, since they go stale.
 - Quotes live in quotes.json. Adding one needs no code change.

@@ -129,6 +129,29 @@ export function addPageToc(html) {
     `<div class="page-main">${body}</div>\n${nav}\n` + html.slice(end);
 }
 
+/**
+ * Links to other sites open in a new tab, so readers keep their place here. Adds target="_blank",
+ * makes sure rel includes noopener (keeping any rel already there, such as sponsored), and adds a
+ * visually hidden " (opens in a new tab)" for screen reader users. Links to this site, mailto links
+ * and links that already set a target are left alone.
+ */
+export function openExternalInNewTab(html) {
+  return html.replace(/<a\b([^>]*?)>([\s\S]*?)<\/a>/gi, (whole, attrs, inner) => {
+    const href = (attrs.match(/\shref="([^"]*)"/i) || [])[1] || "";
+    if (!/^https?:\/\//i.test(href) || /^https?:\/\/(www\.)?bikesexplained\.com(\/|$)/i.test(href) || /\starget=/i.test(attrs)) return whole;
+    let a = attrs;
+    const rel = a.match(/\srel="([^"]*)"/i);
+    if (rel) {
+      const parts = rel[1].split(/\s+/).filter(Boolean);
+      if (!parts.includes("noopener")) parts.push("noopener");
+      a = a.replace(rel[0], ` rel="${parts.join(" ")}"`);
+    } else {
+      a += ' rel="noopener"';
+    }
+    return `<a${a} target="_blank">${inner}<span class="visually-hidden"> (opens in a new tab)</span></a>`;
+  });
+}
+
 export default function (eleventyConfig) {
   eleventyConfig.addTransform("placeQuoteBand", function (content) {
     return (this.page.outputPath || "").endsWith(".html") ? placeQuoteBand(content) : content;
@@ -136,6 +159,11 @@ export default function (eleventyConfig) {
   // After the quote band is in place, so the band sits inside the main column.
   eleventyConfig.addTransform("addPageToc", function (content) {
     return (this.page.outputPath || "").endsWith(".html") ? addPageToc(content) : content;
+  });
+
+  // Links to other sites open in a new tab (openExternalInNewTab above).
+  eleventyConfig.addTransform("openExternalInNewTab", function (content) {
+    return (this.page.outputPath || "").endsWith(".html") ? openExternalInNewTab(content) : content;
   });
 
   // Copy everything in public/ to the site root unchanged.

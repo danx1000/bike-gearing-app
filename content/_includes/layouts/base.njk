@@ -10,6 +10,7 @@
 {%- if noindex %}
 <meta name="robots" content="noindex">
 {%- endif %}
+{% include "seo-head.njk" %}
 {%- for js in headJs %}
 <script src="{{ js }}"></script>
 {%- endfor %}

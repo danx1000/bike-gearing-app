@@ -20,11 +20,15 @@ cards:
   - { title: "Resources", line: "A glossary, bike registration, and links worth keeping.", url: "/resources/" }
 ---
 {% import "macros.njk" as ui %}
-{{ ui.img("road", photos.road, "(min-width: 56rem) 52rem, 100vw", true) }}
+{#- Hero: photo above the headline on phones; from 64rem the headline sits beside the photo,
+    so the headline and the three starting points show without scrolling on a laptop. -#}
+<div class="home-hero">
+{{ ui.img("road", photos.road, "(min-width: 64rem) 38rem, 100vw", true) }}
 <header>
   <h1>Find the right bike, learn how it works, and skip what you don't need.</h1>
   <p class="lede">Guides and a gearing calculator for new and returning riders. Free to use, with no sign-up.</p>
 </header>
+</div>
 
 <h2>Three ways to start</h2>
 <div class="grid grid-3 start-grid">

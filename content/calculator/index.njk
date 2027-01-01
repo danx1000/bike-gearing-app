@@ -17,7 +17,10 @@ section: "/calculator/"
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Gears Explained | BikesExplained</title>
-<meta name="description" content="BikesExplained shows how bike gears work and lets you explore, compare, and plan gearing for climbs. Prototype v0.9.">
+{%- set title = "Gears Explained" %}
+{%- set description = "See how bike gears work, explore your own gears, compare two setups, and check whether your gearing suits a climb. Free, with no sign-up." %}
+<meta name="description" content="{{ description }}">
+{% include "seo-head.njk" %}
 <script src="/assets/js/theme.js"></script>
 <link rel="stylesheet" href="/assets/css/header.css">
 <style>

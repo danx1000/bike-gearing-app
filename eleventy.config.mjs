@@ -175,6 +175,17 @@ export default function (eleventyConfig) {
     return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   });
 
+  // "2026-11-17" style dates for structured data and the sitemap (front matter dates load as Date).
+  eleventyConfig.addFilter("isoDate", (value) => {
+    if (!value) return "";
+    const d = value instanceof Date ? value : new Date(value + "T12:00:00Z");
+    return isNaN(d) ? "" : d.toISOString().slice(0, 10);
+  });
+
+  // {{ data | jsonLd }}: JSON for a <script type="application/ld+json"> block. "<" is escaped so
+  // page text can never close the script element.
+  eleventyConfig.addFilter("jsonLd", (value) => JSON.stringify(value).replace(/</g, "\\u003c"));
+
   // {% if url | linkExists %}: hide or unlink links to pages that aren't built yet.
   eleventyConfig.addFilter("linkExists", linkExists);
   eleventyConfig.addWatchTarget("content/_data/routes.json");

@@ -103,7 +103,8 @@ try {
   check(w.document.getElementById("quote-text").textContent === safetyPool[safetyPool.length - 1] && !stored,
     "quotes.js swaps in a quote from the page's pool and stores nothing");
   dom.window.close();
-  check(!/<script(?![^>]*\bsrc=)[^>]*>\s*\S/.test(read("index.html").replace(/<template[\s\S]*?<\/template>/g, "")), "no inline scripts on Home (CSP script-src 'self')");
+  // JSON-LD blocks (type="application/ld+json") are data, never run, so CSP script-src doesn't apply to them.
+  check(!/<script(?![^>]*\b(?:src=|type="application\/ld\+json"))[^>]*>\s*\S/.test(read("index.html").replace(/<template[\s\S]*?<\/template>/g, "")), "no inline scripts on Home (CSP script-src 'self')");
 } finally {
   site.cleanup();
 }

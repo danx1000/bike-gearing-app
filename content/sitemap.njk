@@ -1,0 +1,23 @@
+---
+permalink: "/sitemap.xml"
+eleventyExcludeFromCollections: true
+---
+{#- XML sitemap for search engines (robots.txt points here). Lists every built page except
+    those marked noindex (404, design system). The calculator is excluded from collections,
+    so it is added by hand. lastmod comes from each page's "reviewed" date where it has one. -#}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for p in collections.all %}
+{%- if not p.data.noindex and p.url and p.url != false %}
+  <url>
+    <loc>{{ site.url }}{{ p.url }}</loc>
+    {%- if p.data.reviewed %}
+    <lastmod>{{ p.data.reviewed | isoDate }}</lastmod>
+    {%- endif %}
+  </url>
+{%- endif %}
+{%- endfor %}
+  <url>
+    <loc>{{ site.url }}/calculator/</loc>
+  </url>
+</urlset>

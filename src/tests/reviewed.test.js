@@ -2,7 +2,7 @@
  * Page freshness. "Last reviewed" is not shown on pages; each content page keeps the date in its
  * front matter as reviewed: YYYY-MM-DD. This lists every page with its date, oldest first, and checks:
  *  - every content page has a valid, not-future reviewed date (exempt: Home, 404, the four
- *    "Last updated" footer pages, and the calculator, quiz and design tools);
+ *    "Last updated" footer pages, the calculator, quiz and design tools, and the sitemap);
  *  - no built page shows "Last reviewed";
  *  - Privacy, Terms, Accessibility and Independence show "Last updated".
  * Run alone with: npm run reviewed
@@ -13,7 +13,7 @@ const { REPO, buildSite, walk } = require("./site-lib");
 
 const CONTENT = path.join(REPO, "content");
 const UPDATED = ["/privacy/", "/terms/", "/accessibility/", "/independence/"];
-const EXEMPT = new Set(["/", "/404.html", ...UPDATED, "/calculator/", "/choose/quiz/", "/design/"]);
+const EXEMPT = new Set(["/", "/404.html", ...UPDATED, "/calculator/", "/choose/quiz/", "/design/", "/sitemap.xml"]);
 let pass = 0, fail = 0;
 const check = (c, m) => { c ? pass++ : fail++; if (!c) console.log("✗ " + m); };
 

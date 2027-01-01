@@ -1,5 +1,7 @@
 {
   "name": "BikesExplained",
+  "url": "https://bikesexplained.com",
+  "author": { "name": "Daniel Schrader", "url": "/about/" },
   "nav": [
     { "url": "/bikes/", "label": "Types of Bikes" },
     { "url": "/choose/", "label": "Choose a Bike" },

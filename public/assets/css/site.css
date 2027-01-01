@@ -123,6 +123,17 @@ small, .muted { color: var(--muted); }
   .start-grid .button { justify-self: start; align-self: end; }
 }
 
+/* ---------- Home hero ----------
+   Phones: photo, then headline, as before. From 64rem: headline left, photo right, so on a
+   1440 x 900 laptop the headline and the "Three ways to start" row show without scrolling. */
+.home-hero > header { margin-bottom: 2.5rem; }
+@media (min-width: 64rem) {
+  .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; margin-bottom: 3rem; }
+  .home-hero > header { order: -1; margin-bottom: 0; }
+  .home-hero .photo { margin: 0; }
+}
+@media print { .home-hero { display: block; } }
+
 /* ---------- Quote band (QUOTE-01, QUOTE-06): a centered card, hidden in print ----------
    Placed in the page by the placeQuoteBand transform. Contrast on --panel, light / dark:
    quote text 13.5 / 13.3, label 13.5 / 10.6, orange mark 3.2 / 4.6 (graphics need 3:1).
